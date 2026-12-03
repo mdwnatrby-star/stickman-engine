@@ -81,7 +81,7 @@ const TPL={
   hero(360,samFloor,1.0,act(u,[[0,'idle'],[.6,'thumbsup'],[d,'thumbsup']]),t,{expr:'happy',gest:.4});}}};
 Object.assign(TPL,{
  compare(s,i){return (u,t,d)=>{const e=EMO[s.emotion]||EMO.thinking;
-  const q1=popS(u,.3,.4),q2=popS(u,Math.max(1.6,d*.42),.4);
+  const q1=popS(u,.3,.4),q2=popS(u,Math.min(1.1,d*.3),.4);
   [[q1,20,'#F8D7D7','MYTH',s.left,s.licon,'cross',RED],[q2,370,'#D7F0DD','FACT',s.right,s.ricon,'check',GREEN]].forEach(([q,x,bgc,lab,txtS,ic,mark,col])=>{if(q<=0)return;X.save();X.translate(x+165,420);X.scale(q,q);X.fillStyle=bgc;rr(-165,-250,330,520,28);X.fill();txt(lab,0,-205,44,col);icon(ic,0,-60,1.0,u);
    wrapT(txtS,13).slice(0,3).forEach((l,k)=>{const sz=fit(l,300,42);txt(l,0,70+k*52,sz,INK)});icon(mark,110,-200,.45,u);X.restore()});
   hero(360,samFloor,.85,act(u,[[0,'idle'],[1,e[0]],[d,e[0]]]),t,{expr:e[1],gest:.5});}},
