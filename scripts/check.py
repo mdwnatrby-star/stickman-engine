@@ -50,6 +50,7 @@ R=[('Similar or repetitive content with low educational value','max line-text si
 ('AI-generated content made with generic or unoriginal templates','structure composed from seeded parameters (sequence %s), not a fixed template; source-copy %.1f%% of 6-grams'%(meta.get('seq'),100*g.get('source_6gram_copy',0))),
 ('Reused content refers to','script is a retelling: %.1f%% of its 6-grams appear in the source article'%(100*g.get('source_6gram_copy',0)))]
 cl=json.load(open(d+'/claims.json')) if os.path.exists(d+'/claims.json') else []
+if cl and any(n['status']=='UNSUPPORTED' for n in cl):weak.append('unsupported claims: %d'%sum(n['status']=='UNSUPPORTED' for n in cl))
 if cl:info.append('claims: %d factual sentences, %d unsupported (details in claims.txt)'%(sum(n['kind']=='factual' for n in cl),sum(n['status']=='UNSUPPORTED' for n in cl)))
 rep=['SELF-REVIEW '+d,' | '.join(info)]
 for p,m in R:rep+=['RULE: '+rule(p),'  MEASURED: '+m]
