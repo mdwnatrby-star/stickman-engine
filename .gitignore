@@ -5,3 +5,4 @@ build
 *.npy
 __pycache__
 videos/fingerprints.bin
+.cache/
