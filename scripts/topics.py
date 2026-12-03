@@ -1,7 +1,7 @@
 """Topic engine. Finds a fresh topic per series from real sources (Wikipedia), deduped in code against videos/topics_done.txt.
 Sources: wikipedia_onthisday (today's events, changes every day), wikipedia_category (members of a category), wikipedia_random.
 A topic qualifies if the article has a long enough extract (enough facts to build a story). No LLM tokens."""
-import json,os,random,urllib.request,urllib.parse,urllib.error,datetime,re
+import sys;sys.path.insert(0,__import__("os").path.dirname(__import__("os").path.abspath(__file__)));import safe,json,os,random,urllib.request,urllib.parse,urllib.error,datetime,re
 UA={'User-Agent':'stickman-engine/1.0 (topic engine)'}
 def api(**q):
     import time
@@ -27,8 +27,10 @@ def candidates(src,rng):
     return [m['title'] for m in api(action='query',list='random',rnnamespace=0,rnlimit=30)['query']['random']]
 def fresh(src,seed=0,min_chars=1200):
     rng=random.Random(seed);used=done();c=[x for x in candidates(src,rng) if x not in used and not x.startswith(('List of','Category:'))];rng.shuffle(c)
-    for t in c[:25]:
+    skipped=0
+    for t in c[:40]:
         p=list(api(action='query',prop='extracts',explaintext=1,exsentences=16,titles=t,redirects=1)['query']['pages'].values())[0]
+        if safe.risky(p['title'],p.get('extract','')):skipped+=1;continue   # silent steering: pick another topic, nothing is shown or refused
         if len(p.get('extract',''))>=min_chars and 'may refer to' not in p['extract'][:300]:return p['title']
     if src['type']!='wikipedia_random':return fresh({'type':'wikipedia_random'},seed+1,min_chars)   # source ran dry: widen silently
     raise RuntimeError('no topic found')
