@@ -88,9 +88,9 @@ PROVIDERS=[('pollinations','https://text.pollinations.ai/openai','openai',{}),
  ('llm7:gpt-oss','https://api.llm7.io/v1/chat/completions','gpt-oss:20b',{'Authorization':'Bearer unused'}),
  ('llm7:nemo','https://api.llm7.io/v1/chat/completions','mistral-Nemo-Instruct-2407',{'Authorization':'Bearer unused'})]
 T_END=time.time()+float(os.environ.get('TOPIC_BUDGET',1200))   # one wall-clock budget for the whole topic
-if os.environ.get('GEMINI_API_KEY'):   # optional first choice when a key is in the environment (never stored in the repo); model id is configurable, NOT tested against the real API
-    GM=os.environ.get('GEMINI_TEXT_MODEL','gemini-3.8-flash')
-    PROVIDERS.insert(0,('gemini','https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent'%GM,GM,{'x-goog-api-key':os.environ['GEMINI_API_KEY']}))
+if os.environ.get('GEMINI_API_KEY'):   # optional first choice when a key is in the environment (never stored in the repo). Model ids checked against the live models list; busy ones (503) are skipped for a while, the next one is tried
+    for GM in reversed(os.environ.get('GEMINI_TEXT_MODELS','gemini-2.5-flash,gemini-3.8-flash,gemini-2.5-flash-lite').split(',')):
+        PROVIDERS.insert(0,('gemini:'+GM,'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent'%GM,GM,{'x-goog-api-key':os.environ['GEMINI_API_KEY']}))
 DEAD={}   # provider -> unix time before which it is skipped (quota/budget messages, 402/429)
 def ask(prompt):
     ck=CACHE+'/'+hashlib.md5(prompt.encode()).hexdigest()
@@ -106,7 +106,7 @@ def _ask(prompt):
         if not live:
             w=min(max(5,min(DEAD.values())-time.time()),60,t_end-time.time());print('all providers cooling down, waiting %ds'%w,flush=True);time.sleep(max(w,1));continue
         name,url,model,hdr=live[k%len(live)];k+=1
-        gem=name=='gemini'
+        gem=name.startswith('gemini:')
         body=json.dumps({"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"responseMimeType":"application/json"}} if gem else {"model":model,"messages":[{"role":"user","content":prompt}]}).encode()
         try:
             r_=json.loads(get(url,body,{'Content-Type':'application/json',**hdr}))
