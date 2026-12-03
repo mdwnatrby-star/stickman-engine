@@ -1,0 +1,61 @@
+"""Claim-support check. Plain code, no LLM. Every factual sentence of the script must be traceable to a sentence of the source article.
+A sentence counts as FACTUAL when it has a number, a proper name (a capitalised word that is not the first word) or is a long declarative statement.
+Questions, very short sentences and address-the-viewer lines are FRAMING and are recorded as such.
+A factual sentence is SUPPORTED when: (1) all numbers in it appear in the source (digits or number words), (2) at least 70% of its proper names appear in the source,
+(3) its best-matching source sentence shares at least 35% of its content words (light stemming).
+This is lexical overlap. It cannot tell that a sentence turns a source fact upside down while reusing its words. Unsupported sentences make the draft not ready."""
+import re
+STOP=set("a an the and or but if then so of to in on at by for with from as is are was were be been being it its this that these those they them their he she his her we you your i me my our not no do does did have has had can could will would should may might just very also than too into over under about after before while when where which who whom what why how there here more most some any each every one all out up down off again only own same such other because until against between through during again further once".split())
+NUM={'one':'1','two':'2','three':'3','four':'4','five':'5','six':'6','seven':'7','eight':'8','nine':'9','ten':'10','eleven':'11','twelve':'12','twenty':'20','thirty':'30','forty':'40','fifty':'50','hundred':'100','thousand':'1000','million':'1000000','billion':'1000000000','first':'1','second':'2','third':'3','half':'half'}
+def sents(t):
+    t=re.sub(r'\s+',' ',t.replace('\n',' '));return [s.strip() for s in re.split(r'(?<=[.!?])\s+(?=[A-Z0-9"\'])',t) if s.strip()]
+def stem(w):
+    for suf in('ingly','ing','edly','ed','es','s','ly'):
+        if len(w)>4 and w.endswith(suf):return w[:-len(suf)]
+    return w
+def words(s):return [re.sub(r"['\u2019]s$","",w) for w in re.findall(r"[A-Za-z0-9][A-Za-z0-9'\u2019\-]*",s)]
+def content(s):return {stem(w.lower()) for w in words(s) if w.lower() not in STOP and len(w)>2}
+def nums(s):
+    out=set()
+    for w in words(s):
+        lw=w.lower().strip("'-")
+        if re.search(r'\d',lw):out.add(re.sub(r'[^\d.]','',lw).strip('.') or lw)
+        elif lw in NUM and lw not in('one','first','second','third','half'):out.add(NUM[lw])   # 'one'/'first' are too often plain words
+    return out
+def src_nums(t):
+    out=nums(t)
+    for m in re.findall(r'\d[\d,]*\.?\d*',t):out.add(m.replace(',','').strip('.'))
+    return out|{x.replace(',','') for x in out}
+def names(s):
+    w=words(s);return [x for i,x in enumerate(w) if i>0 and x[0].isupper() and not x.isupper() or (i>0 and x.isupper() and len(x)>2 and x not in('I',))]
+def check(lines,src):
+    S=sents(src);SC=[content(x) for x in S];SN=src_nums(src);low=src.lower();notes=[];bad=[]
+    for li,line in enumerate(lines):
+        for sen in sents(line):
+            cw=content(sen);n=nums(sen);nm=[x for x in names(sen) if x.lower() not in STOP]
+            factual=bool(n or nm or (len(words(sen))>=9 and not sen.rstrip().endswith('?')))
+            if sen.rstrip().endswith('?') or len(words(sen))<=5:factual=bool(n)   # questions and short lines are framing unless they state a number
+            best=(0.0,'')
+            for x,xc in zip(S,SC):
+                if cw:
+                    o=len(cw&xc)/len(cw)
+                    if o>best[0]:best=(o,x)
+            miss_n=sorted(x for x in n if x not in SN and x.lstrip('0') not in SN)
+            miss_nm=[x for x in nm if x.lower() not in low]
+            ok_nm=(len(nm)-len(miss_nm))/len(nm)>=0.7 if nm else True
+            sup=(not factual) or (not miss_n and ok_nm and best[0]>=0.35)
+            note={'line':li,'sentence':sen,'kind':'factual' if factual else 'framing','status':'supported' if sup else 'UNSUPPORTED' if factual else 'framing','overlap':round(best[0],2),'source_sentence':best[1] if factual else '','missing_numbers':miss_n,'missing_names':miss_nm}
+            notes.append(note)
+            if not sup:bad.append(note)
+    return notes,bad
+def report(notes):
+    out=[]
+    for n in notes:
+        out.append('[%s] line %d: %s'%(n['status'],n['line'],n['sentence']))
+        if n['kind']=='factual':out.append('    source (overlap %.2f): %s'%(n['overlap'],n['source_sentence'][:240]))
+        if n['missing_numbers'] or n['missing_names']:out.append('    not found in source: numbers %s names %s'%(n['missing_numbers'],n['missing_names']))
+    return '\n'.join(out)
+if __name__=='__main__':
+    import sys,json
+    d=sys.argv[1];L=json.load(open(d+'/lines.json'));src=open(d+'/source.txt',encoding='utf8').read().split('\n\n',1)[-1]
+    notes,bad=check(L,src);print(report(notes));print('factual %d, supported %d, unsupported %d'%(sum(n['kind']=='factual' for n in notes),sum(n['status']=='supported' for n in notes),len(bad)))
