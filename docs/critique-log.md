@@ -65,3 +65,12 @@ What I got wrong or have not fixed, found after the run:
 - gen.py crashed once on an HTTP 429 from Wikipedia (source() has no retry). The outage loop in make_videos.py recovered after a 120s pause, but the fetch needs its own backoff. Not fixed yet.
 - The topic "The Who concert disaster" (crowd crush deaths) passed the topic safety filter and was only dropped later by the claim check. The keyword list in topics.py/safe.py misses it; luck, not design.
 - Hook frame 0 shows only the first word of the hook, which makes a weak thumbnail. Two stat scenes with the same label can sit back to back in one video (Essence). I have not listened to any audio. Loudness is -17 LUFS, inside my own window but on the quiet side.
+
+## 2026-12-03 21:00 UTC, fixes after test 3
+- Hook frame 0 now shows every hook word and the icon (words keep a staggered pop but never start below 70% scale). Checked on a rendered Essence frame 0.
+- Big stat numbers get thousands separators (142,000). Checked on a rendered frame.
+- "Back-to-back stat scenes with the same label": I was wrong. The compose rules already forbid two scenes of one kind in a row. My sheet sampled every 200th frame and one long stat scene (more than 8s) landed in two tiles. The real defect is that a stat scene can last that long; not changed.
+- MYTH box with a check mark: the template draws a cross for myth and a check for fact, but the LLM could pick the check icon as the main icon of the myth side. gen.py now maps check/cross icons on the myth side to cross and on the fact side to check.
+- make_videos.py: a render that is still weak after 3 tries (unsupported claims, duration outside 60-90s, overlap, blank first frame) is now dropped like a rejected draft: logged in rejects.tsv, next topic, 6 picks. check.py now counts unsupported claims as weak. Before, the loop shipped Barnard at 58s.
+- claims.py: spelled-out numbers are read as digits (fifty four = 54, nineteen fifty five = 1955, twenty twenty five = 2025, "December third" = 3, two hundred = 200). Re-checked the Barnard draft: 0 unsupported now (was 4). Re-checked the other three test 3 drafts and three test 2 drafts: still 0. Risk: the check is now more lenient on number words, still lexical only.
+- gen.py source(): Wikipedia 429/5xx is retried with growing waits.
