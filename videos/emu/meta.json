@@ -1,0 +1,16 @@
+{
+ "title": "Emu War",
+ "source_url": "https://en.wikipedia.org/wiki/Emu_War",
+ "seq": "HSNLLLCSX",
+ "hue": 263,
+ "pal": 0,
+ "speed": 1.01,
+ "gap": 0.46,
+ "gates": {
+  "source_6gram_copy": 0.006,
+  "specific_lines": "6/9",
+  "words": 169
+ },
+ "compare": [],
+ "voice": "am_michael"
+}
