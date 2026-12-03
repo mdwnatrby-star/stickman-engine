@@ -15,10 +15,11 @@ for i,line in enumerate(L):
     a=np.asarray(a,dtype=np.float32)
     # trim leading/trailing silence
     nz=np.where(np.abs(a)>0.01)[0];a=a[max(0,nz[0]-int(.02*s)):nz[-1]+int(.12*s)]
-    p=f'{d}/build/audio/l{i}.wav';sf.write(p,a,s)
+    p=f'{d}/build/audio/l{i}.wav';sf.write(p,a,s);s_=s
     ws,_=wm.transcribe(p,word_timestamps=True,language='en');w=[(x.word.strip(),float(x.start)) for sg in ws for x in sg.words]
     n=len(line.split());m=len(w);st=[x[1] for x in w]
     if m!=n:mism.append(i)
+    if m==0:st=[len(a)/s_*j/max(1,n) for j in range(n)];m=n;mism.append(i)
     wt.append(st if m==n else [st[round(j*(m-1)/max(1,n-1))] for j in range(n)])
     starts.append(t);durs.append(len(a)/s);segs.append((int(t*sr),a));t+=len(a)/s+GAP
 end=t-GAP+TAIL;tot=np.zeros(int(end*sr)+sr)
