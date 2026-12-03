@@ -24,7 +24,12 @@ def get(url,body=None,hdr=None):
     return urllib.request.urlopen(r,timeout=120).read().decode()
 def source(t):
     q=urllib.parse.urlencode({'action':'query','prop':'extracts','explaintext':1,'exsentences':16,'titles':t,'format':'json','redirects':1})
-    p=list(json.loads(get('https://en.wikipedia.org/w/api.php?'+q))['query']['pages'].values())[0]
+    for k in range(6):   # Wikipedia answers 429 on busy shared IPs: back off and retry
+        try:raw=get('https://en.wikipedia.org/w/api.php?'+q);break
+        except urllib.error.HTTPError as e:
+            if e.code not in(429,500,502,503,504) or k==5:raise
+            time.sleep(8*2**k+random.random()*3)
+    p=list(json.loads(raw)['query']['pages'].values())[0]
     if 'extract' not in p:sys.exit('no such Wikipedia article: '+t)
     return p['title'],p['extract'],'https://en.wikipedia.org/wiki/'+urllib.parse.quote(p['title'].replace(' ','_'))
 def hexc(h,s,l):r,g,b=colorsys.hls_to_rgb((h%360)/360,l,s);return '#%02x%02x%02x'%(int(r*255),int(g*255),int(b*255))
@@ -140,7 +145,7 @@ def build(seq,j):
         elif t=='step':n+=1;d.update(n=n,icon=ic(s.get('icon'),'star',L),emotion=em(s.get('emotion'),'happy'),tag=clean(s['tag']).upper()[:20])
         elif t=='story':d.update(icon=ic(s.get('icon'),'star',L),emotion=em(s.get('emotion')),tag=clean(s['tag']).upper()[:20])
         elif t=='duo':d.update(icon=ic(s.get('icon'),'star',L),emotion=em(s.get('emotion')),react=em(s.get('react'),'worried'),speaker='b' if s.get('speaker')=='b' else 'a',tag=clean(s.get('tag','')).upper()[:20])
-        elif t=='compare':d.update(left=clean(s['left'])[:30],right=clean(s['right'])[:30],licon=ic(s.get('licon'),'cross'),ricon=ic(s.get('ricon'),'check'),emotion=em(s.get('emotion'),'thinking'))
+        elif t=='compare':d.update(left=clean(s['left'])[:30],right=clean(s['right'])[:30],licon=(lambda x:'cross' if x in('check','cross') else x)(ic(s.get('licon'),'cross')),ricon=(lambda x:'check' if x in('check','cross') else x)(ic(s.get('ricon'),'check')),emotion=em(s.get('emotion'),'thinking'))
         elif t=='stat':d.update(value=clean(s['value'])[:7],unit=clean(s.get('unit',''))[:3],label=clean(s['label'])[:44],icon=ic(s.get('icon'),'star',L),emotion=em(s.get('emotion'),'surprised'))
         elif t=='timeline':d.update(labels=[clean(x).upper()[:16] for x in labels],idx=ti,icon=ic(s.get('icon'),'star',L),tag=clean(s.get('tag','')).upper()[:20]);ti+=1
         elif t=='cta':d.update(tag=clean(s['tag']).upper()[:22],word=clean(s['word'])[:24])
