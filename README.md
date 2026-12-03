@@ -1,20 +1,37 @@
 # stickman-engine
 
-Code-driven 2D stick-figure explainer videos. Everything visual is drawn in code (canvas in headless Chrome). AI is used for the voice only (Kokoro-82M, Apache-2.0, free, CPU). No generative video.
+An installable video factory. Point an outside agent at this repo, say "make 4 videos a day on channel X", and it needs nothing else: no review, no prompts, no questions.
+
+```
+bin/make-videos --channel channel.json --count 4
+```
+
+Each video: a real topic found from a real source, a script written from that source's facts, a composed scene structure, a voice, rendered stick-figure animation (drawn in code), a self-review, and a saved fingerprint. 720x1280, about 75 seconds.
+
+## Philosophy
+1. **The channel is an identity, not a prompt.** `channel.json` holds niche, audience, voice and several distinct series. Videos rotate through series, so a day of four videos is four different kinds of video.
+2. **Fresh topics come from real sources, found by code.** `scripts/topics.py` takes today's Wikipedia "on this day", category members, or random articles, skips anything already used (`videos/topics_done.txt`), and needs an article with enough facts. Every video starts from a different real story or question. No LLM tokens are spent on finding topics.
+3. **Variety is composed, not picked from a list.** `compose()` in `scripts/gen.py` builds each video's scene sequence from weighted rules (never the same scene kind twice in a row, runs of steps or timeline stages, a title before numbered points, 9-12 scenes), then a seeded hue gives the characters' shirt, cap and accent colors, plus palette, number of characters, voice speed and pause length. Scene kinds: hook, story, duo (two characters), compare (myth vs fact), stat (animated number), timeline, step, title, cta. There is no list of templates to run out of.
+4. **The script is a retelling of the source.** The LLM (free, no key) gets the source text and the composed scene order, and fills in words only. Code measures how much of the source it copied and how many lines carry real names or numbers.
+5. **Similarity is plain code, silent, and steers.** Each video leaves a 92-byte fingerprint in `videos/fingerprints.bin` (scene-type letters, hue, palette, speed, 32-slot minhash of the lines' word pairs). A new script is compared against all of them with integer loops (5000 videos in about 0.1 s). If it is too close, generation quietly re-composes and rewrites with a different angle. It never refuses and never shows the user anything.
+6. **Self-review loop.** After rendering, `scripts/check.py` measures length, loudness, caption fit, frozen scenes, word-timing fallbacks, and writes `review.txt`. If something is weak, `make_videos.py` regenerates that video on its own (up to 3 tries). Nothing waits for a human.
+7. **YouTube's conditions are kept exactly as written.** `docs/youtube-policy.md` is the fetched page, unmodified, with the fetch date. `check.py` reads the rule lines from that file and prints each one verbatim next to what it measured for the video. Rules are never paraphrased.
+8. **Free to run.** Kokoro-82M voice (CPU), faster-whisper for word timing, headless Chrome for frames, ffmpeg. No GPU, no paid API.
 
 ## Layout
-- `engine/engine.js` figure renderer (acting layer: breathing, sway, gestures while talking, blink, eye look, expressions), props, captions with real word timing, render loop.
-- `engine/library.js` reusable library: `EXPR` (neutral, happy, sad, worried, angry, surprised, smug, thinking, relieved, sly), `POSES` (idle, point_left, point_up, shrug, present, stop, shock, facepalm, thinking, cheer, thumbsup, crossed, slump, phone...), `act()` pose timeline by name, `walk()`, `WT()` (time of a spoken word), props (door, key, speed lines, zzz).
-- `scripts/tts.py` Kokoro voice per line + faster-whisper word alignment -> `timeline.json`.
-- `scripts/mix.py` voice + soft pad + synthesized SFX (`sfx.json`).
-- `scripts/render.mjs` frame renderer, `scripts/build.sh` full build -> `out.mp4`.
-- `videos/<name>/` `lines.json` (script), `scenes.js` (one function per spoken line), `sfx.json`.
+- `bin/make-videos`, `scripts/make_videos.py` entry point. `channel.json` channel identity.
+- `scripts/topics.py` topic engine. `scripts/gen.py` source -> composed spec -> script. `scripts/fp.py` fingerprints and similarity.
+- `engine/engine.js` figure and renderer; `engine/library.js` poses, expressions, props; `engine/templates.js` generic scene renderers and icon set.
+- `scripts/tts.py`, `mix.py`, `render.mjs`, `build.sh`, `build_parallel.sh` (stages audio / render in parallel Chrome processes / encode), `check.py`, `check.mjs`.
+- `videos/` output: per video `lines.json`, `scenes.js` (generated), `meta.json`, `source.txt`, `review.txt`, `out.mp4`.
 
-## Build
+## Setup
 ```
 npm i puppeteer-core ; pip install kokoro-onnx soundfile faster-whisper numpy pillow
-# models: kokoro-v1.0.onnx + voices-v1.0.bin from github.com/thewh1teagle/kokoro-onnx (release model-files-v1.0) -> $KOKORO_DIR
-scripts/build.sh videos/passwords am_michael
+# Kokoro models (kokoro-v1.0.onnx, voices-v1.0.bin): github.com/thewh1teagle/kokoro-onnx, release model-files-v1.0 -> $KOKORO_DIR (default /tmp/kk)
 ```
-Needs Google Chrome at /usr/bin/google-chrome, ffmpeg, node 20+. Scene N covers spoken line N; scene 0 starts at t=0.
-`videos/scam-text` is the older video (Piper voice timeline kept as-is).
+Needs Google Chrome at /usr/bin/google-chrome, ffmpeg, Python 3.10+, node 20+.
+
+## Known weak spots
+Icons are a fixed set of 19 drawings, so an icon does not always match the topic. Word timing falls back to interpolation on some lines. Facts come from the source article and a free LLM retelling; they are not independently verified.
+`videos/passwords` and `videos/scam-text` are hand-scripted early videos kept as examples.
