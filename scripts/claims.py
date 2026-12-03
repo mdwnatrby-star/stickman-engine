@@ -1,6 +1,6 @@
 """Claim-support check. Plain code, no LLM. Every factual sentence of the script must be traceable to a sentence of the source article.
 A sentence counts as FACTUAL when it has a number, a proper name (a capitalised word that is not the first word) or is a long declarative statement.
-Questions, very short sentences and address-the-viewer lines are FRAMING and are recorded as such.
+Questions, very short sentences, hedged or rhetorical sentences (might, seems, imagine, think and similar) with no number or name, and address-the-viewer lines are FRAMING and are recorded as such.
 A factual sentence is SUPPORTED when: (1) all numbers in it appear in the source (digits or number words), (2) at least 70% of its proper names appear in the source,
 (3) its best-matching source sentence shares at least 20% of its content words (light stemming).
 This is lexical overlap. It cannot tell that a sentence turns a source fact upside down while reusing its words. Unsupported sentences make the draft not ready."""
@@ -33,7 +33,8 @@ def check(lines,src):
     for li,line in enumerate(lines):
         for sen in sents(line):
             cw=content(sen);n=nums(sen);nm=[x for x in names(sen) if x.lower() not in STOP]
-            factual=bool(n or nm or (len(words(sen))>=9 and not sen.rstrip().endswith('?')))
+            hedge=bool(re.search(r"\b(might|may|could|seems?|sounds?|feels?|imagine|picture|think|maybe|perhaps|probably|wonder|ask yourself|looks like|simple)\b",sen,re.I))
+            factual=bool(n or nm or (len(words(sen))>=9 and not sen.rstrip().endswith('?') and not hedge))
             if sen.rstrip().endswith('?') or len(words(sen))<=5:factual=bool(n)   # questions and short lines are framing unless they state a number
             best=(0.0,'')
             for x,xc in zip(S,SC):
