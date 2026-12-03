@@ -90,3 +90,8 @@ Weak, not fixed: loosely matched icons (flame for landscape, sun for Peacock, st
 4 Captions: a one-word chunk merges into the previous chunk when the pair stays within 19 characters (my first try used 24 and the overflow check caught it at 725-787px). Re-run on the Reggae and Chonky drafts: no caption overflow.
 5 MYTH/FACT: the "lone MYTH box" was timing, the FACT box popped at 1.6s or 42% of the scene. It now pops at 1.1s or 30%.
 6 Timeline runs: one run per video, 2-3 scenes (was any number of runs of 2-4).
+
+## 22:30 narration (user feedback: voice unpleasant, must fit each topic)
+- What I got wrong: one fixed Kokoro voice (am_michael) for every video, whatever the topic. I never listened to it either; I only checked timings.
+- Change: scripts/mood.py picks a mood (dramatic, upbeat, calm, energetic, neutral) from the script words, plain keyword count, no LLM. Each mood sets a Gemini voice and style prompt, and a Kokoro fallback voice and speed. mood.txt in a video folder forces one. Default TTS backend is now auto: Gemini when the key is set, Kokoro otherwise.
+- Not verified: I cannot hear audio. Samples were made for the user to judge. The keyword picker is crude (a history topic with no war words falls to neutral).
