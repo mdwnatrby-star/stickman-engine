@@ -100,3 +100,7 @@ Weak, not fixed: loosely matched icons (flame for landscape, sun for Peacock, st
 - Wrong: stat scenes showed years as "1,552" and "1,985" because the formatter put a thousands comma on every number of 1000 or more. I missed it in my own check. Main-style sheet review caught it.
 - Change: a 4-digit value from 1000 to 2100 with no unit gets no comma.
 - Still open: bulb icon fallback, tiny near-empty scenes, lone one-word captions ("A", "PATH."), figure overlapping MYTH/FACT boxes, 5 of 9 topics rejected by the claim gate (Gemini invents numbers; short stubs make it worse).
+
+## 23:20 Gemini TTS hang
+- Wrong: tts.py had no HTTP timeout. In the fresh6 run one Gemini call hung for 10 minutes (process at 1s CPU), so the whole pipeline stalled and the Kokoro fallback never ran. I only found it by looking at CPU time.
+- Change: 60 s client timeout, timeouts retried twice, then the existing whole-video Kokoro fallback.
