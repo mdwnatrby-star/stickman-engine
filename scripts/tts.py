@@ -24,7 +24,7 @@ def gemini_all(L,speed):
         return None
     try:
         from google import genai
-        client=genai.Client(api_key=GKEY,http_options={'api_version':'v1beta'})
+        client=genai.Client(api_key=GKEY,http_options={'api_version':'v1beta','timeout':60000})
     except Exception as e:print('tts: google-genai unavailable (%s), using Kokoro'%type(e).__name__);return None
     style=M['style']+(', at a brisk pace' if speed>1.15 else '')
     out=[]
@@ -39,7 +39,7 @@ def gemini_all(L,speed):
                 out.append(a);break
             except Exception as e:
                 m=str(e)
-                if attempt<2 and ('429' in m or 'RESOURCE_EXHAUSTED' in m or '503' in m):time.sleep(10*(attempt+1));continue
+                if attempt<2 and ('429' in m or 'RESOURCE_EXHAUSTED' in m or '503' in m or 'imeout' in m or 'imed out' in m):time.sleep(10*(attempt+1));continue
                 print('tts: Gemini failed on line %d (%s), using Kokoro for the whole video'%(i,type(e).__name__));return None
     return out
 KD=os.environ.get('KOKORO_DIR','/tmp/kk');GAP=float(os.environ.get('GAP',0.5));LEAD=0.4;TAIL=2.4
