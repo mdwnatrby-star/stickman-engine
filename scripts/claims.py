@@ -15,12 +15,42 @@ def stem(w):
     return w
 def words(s):return [re.sub(r"['\u2019]s$","",w) for w in re.findall(r"[A-Za-z0-9][A-Za-z0-9'\u2019\-]*",s)]
 def content(s):return {stem(w.lower()) for w in words(s) if w.lower() not in STOP and len(w)>2}
+UNITS={w:i for i,w in enumerate('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split())}
+TENS={w:(i+2)*10 for i,w in enumerate('twenty thirty forty fifty sixty seventy eighty ninety'.split())}
+ORD={w:i+1 for i,w in enumerate('first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth seventeenth eighteenth nineteenth twentieth'.split())}
+ORD.update({'twenty-first':21,'twenty-second':22,'twenty-third':23,'twenty-fourth':24,'twenty-fifth':25,'twenty-sixth':26,'twenty-seventh':27,'twenty-eighth':28,'twenty-ninth':29,'thirtieth':30,'thirty-first':31})
+MONTHS='january february march april may june july august september october november december'.split()
+def spelled(s):
+    """Numbers written as words, as the script spells them for the voice: 'fifty four' 54, 'nineteen fifty five' 1955, 'twenty twenty five' 2025, 'December third' 3."""
+    t=re.sub(r'(?<=[a-z])-(?=[a-z])',' ',s.lower());tk=re.findall(r"[a-z]+",t);out=set();i=0
+    while i<len(tk):
+        w=tk[i]
+        if w in UNITS and 11<=UNITS[w]<=19 and i+1<len(tk) and (tk[i+1] in TENS or (tk[i+1]=='oh' and i+2<len(tk) and tk[i+2] in UNITS)):   # year: nineteen fifty five
+            if tk[i+1]=='oh':out.add(str(UNITS[w]*100+UNITS[tk[i+2]]));i+=3;continue
+            v=UNITS[w]*100+TENS[tk[i+1]];j=i+2
+            if j<len(tk) and tk[j] in UNITS and 1<=UNITS[tk[j]]<=9:v+=UNITS[tk[j]];j+=1
+            out.add(str(v));i=j;continue
+        if w=='twenty' and i+1<len(tk) and tk[i+1] in TENS:   # twenty twenty five
+            v=2000+TENS[tk[i+1]];j=i+2
+            if j<len(tk) and tk[j] in UNITS and 1<=UNITS[tk[j]]<=9:v+=UNITS[tk[j]];j+=1
+            out.add(str(v));i=j;continue
+        if w in TENS:
+            v=TENS[w];j=i+1
+            if j<len(tk) and tk[j] in UNITS and 1<=UNITS[tk[j]]<=9:v+=UNITS[tk[j]];j+=1
+            out.add(str(v));i=j;continue
+        if w in UNITS and w not in('zero','one') and i+1<len(tk) and tk[i+1] in('hundred',):out.add(str(UNITS[w]*100));i+=2;continue
+        if w in UNITS and w not in('zero','one'):out.add(str(UNITS[w]));i+=1;continue
+        if w in ORD and ((i>0 and tk[i-1] in MONTHS) or (i+1<len(tk) and tk[i+1] in MONTHS)):out.add(str(ORD[w]))
+        i+=1
+    return out
 def nums(s):
-    out=set()
+    out=set(spelled(s))
+    prev=''
     for w in words(s):
-        lw=w.lower().strip("'-")
+        lw=w.lower().strip("'-");pv,prev=prev,lw
+        if lw=='hundred' and (pv in UNITS or pv in TENS):continue   # 'two hundred' is already 200 in spelled()
         if re.search(r'\d',lw):out.add(re.sub(r'[^\d.]','',lw).strip('.') or lw)
-        elif lw in NUM and lw not in('one','first','second','third','half'):out.add(NUM[lw])   # 'one'/'first' are too often plain words
+        elif lw in NUM and lw not in UNITS and lw not in TENS and lw not in('first','second','third','half'):out.add(NUM[lw])   # 'one'/'first' are too often plain words
     return out
 def src_nums(t):
     out=nums(t)
