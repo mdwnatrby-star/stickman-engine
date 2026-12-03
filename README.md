@@ -41,3 +41,6 @@ Icons are a fixed set of 19 drawings, so an icon does not always match the topic
 
 ## Claim support
 Each video gets `claims.json` and `claims.txt`: every factual sentence of the script, the source sentence it matches, and a verdict. A factual sentence needs its numbers to appear in the source, its proper names to appear in the source, and enough shared content words with one source sentence. Unsupported sentences make the draft not ready: it is rewritten, and if it still fails the topic is dropped and the next topic is tried. This is word overlap. It cannot catch a sentence that reuses source words but changes the meaning, so it narrows the risk of invented facts and does not remove it.
+
+## Optional Gemini voice
+Default voice is Kokoro on CPU, no key. To try Gemini TTS: `export TTS_BACKEND=gemini GEMINI_API_KEY=...` (key from the environment only, never stored in the repo). If the key is missing, the SDK is missing, or the API fails (429 after retries or any error), the whole video is voiced again with Kokoro so a video never mixes two voices. The backend used is recorded in `timeline.json` as `tts_backend`. Needs `pip install google-genai`. The success path has only been tested against a mock, not the real API.
