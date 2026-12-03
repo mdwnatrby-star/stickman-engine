@@ -1,76 +1,150 @@
-"""usage: python3 scripts/gen.py "<topic>" <outDir> [voice]
-Topic in -> finished video out, no hand-written scenes.
-1. Script: free LLM (text.pollinations.ai, no key) writes a structured script as JSON (hook, story lines, N steps, CTA).
-2. Validate/repair: icons from the library, tag length, word budget (150-215 words ~ 60-90 s). Retries with feedback. No offline fallback: if the LLM is unreachable it stops (a template script would be empty content).
-3. Writes lines.json, scenes.js (SPEC + engine/templates.js), sfx.json, then scripts/build.sh, then scripts/check.py.
-"""
-import sys,json,re,os,subprocess,time,urllib.request,urllib.error
-topic,out=sys.argv[1],sys.argv[2];voice=sys.argv[3] if len(sys.argv)>3 else 'am_michael'
+"""usage: python3 scripts/gen.py "<Wikipedia article title>" <outDir> [voice]
+Source question/story -> composed video spec -> script. No fixed arcs and no hand-written scenes.
+1. Source: a real Wikipedia article (extract + URL saved in source.json). The LLM must write from those facts in its own words.
+2. Compose: structure, scene mix, number of characters, hue/palette, pacing come from a seed and RULES (see compose()), not a list of templates.
+3. LLM (free, text.pollinations.ai, no key) fills only the words for the composed scenes.
+4. Plain-code steering (zero LLM tokens, never refuses): fingerprint similarity vs scripts/../videos/fingerprints.bin, source-copy check, specificity check.
+5. Writes lines.json, scenes.js, sfx.json, meta.json. Build + check run next (scripts/build_parallel.sh, scripts/check.py)."""
+import sys,json,re,os,time,hashlib,random,colorsys,urllib.request,urllib.error,urllib.parse
+sys.path.insert(0,os.path.dirname(__file__));import fp
+title,out=sys.argv[1],sys.argv[2];voice=sys.argv[3] if len(sys.argv)>3 else 'am_michael'
+IDX='videos/fingerprints.bin'
 ICONS=['lock','key','phone','money','clock','heart','warning','check','cross','shield','mail','cart','bulb','bed','water','apple','star','moon','screen']
 EMOS=['worried','sad','happy','angry','surprised','thinking','relieved','smug','neutral']
-PROMPT="""You write 75-second vertical explainer videos narrated by one stick figure for a worldwide English-speaking audience. Topic: "%s".
-Return ONLY one JSON object, no markdown, in this exact shape:
-{"hook":{"line":"...","words":["BIG","WORDS","HERE?"],"icon":"ICON"},
- "story":[{"line":"...","tag":"SHORT LABEL","icon":"ICON","emotion":"EMO"}, ...2 or 3 items],
- "title":{"line":"So here are N fixes.","num":"N","word":"FIXES"},
- "steps":[{"line":"...","tag":"SHORT LABEL","icon":"ICON","emotion":"EMO"}, ...N items, N is 3 or 4],
- "cta":{"line":"...","tag":"SEND IT TO SOMEONE","word":"Closing words."}}
-Rules: plain spoken English, short sentences, concrete and accurate, no medical or financial claims you are unsure of, no brand names.
-hook.line is a question or bold claim that grabs in 2 seconds. hook.words = 2 or 3 words (max 10 letters each) that visualise it.
-Each line is 12-28 words. Total words across all lines: 175-205 (count them). Tags are UPPERCASE, max 18 characters.
-icon must be one of: %s. emotion must be one of: %s.
-The story shows the problem (a relatable person, no names needed). Each step is one clear action.
+LET={'hook':'H','story':'S','duo':'D','compare':'C','stat':'N','timeline':'L','step':'P','title':'W','cta':'X'}
+def get(url,body=None,hdr=None):
+    r=urllib.request.Request(url,body,{'User-Agent':'stickman-engine/1.0 (research; contact via repo)',**(hdr or {})})
+    return urllib.request.urlopen(r,timeout=120).read().decode()
+def source(t):
+    q=urllib.parse.urlencode({'action':'query','prop':'extracts','explaintext':1,'exsentences':16,'titles':t,'format':'json','redirects':1})
+    p=list(json.loads(get('https://en.wikipedia.org/w/api.php?'+q))['query']['pages'].values())[0]
+    if 'extract' not in p:sys.exit('no such Wikipedia article: '+t)
+    return p['title'],p['extract'],'https://en.wikipedia.org/wiki/'+urllib.parse.quote(p['title'].replace(' ','_'))
+def hexc(h,s,l):r,g,b=colorsys.hls_to_rgb((h%360)/360,l,s);return '#%02x%02x%02x'%(int(r*255),int(g*255),int(b*255))
+def compose(rng):
+    """Rules, not templates. Sequence = opener + body beats + closer. Body beats are drawn from weighted scene kinds under constraints:
+    never the same kind twice in a row; at most 2 stats; 'steps' and 'timeline' come as runs of 2-4 scenes; a 'steps' run gets a title scene first;
+    body has at least 3 different kinds; length 9-12 scenes. Every choice is seeded, so sequences are combinatorial."""
+    W={'story':3,'duo':2,'compare':2,'stat':2,'timeline':2,'steps':2}
+    for _ in range(200):
+        body=[];last=None;total=1
+        target=rng.randint(9,12)
+        while total<target-1:
+            k=rng.choices(list(W),[W[x] for x in W])[0]
+            if k==last:continue
+            if k=='stat' and body.count('stat')>=2:continue
+            n=rng.randint(2,4) if k in('steps','timeline') else 1
+            if k=='steps':n+=1
+            if total+n>target:continue
+            body.append(k);last=k;total+=n
+        if len(set(body))>=3 and 'steps' not in body[:1]:break
+    seq=['hook'];
+    for k in body:
+        if k=='steps':seq+=['title']+['step']*rng.randint(2,4)
+        elif k=='timeline':seq+=['timeline']*rng.randint(2,4)
+        else:seq.append(k)
+    seq.append('cta')
+    h=rng.randrange(360)
+    sty={'shirt':hexc(h,.65,.5),'shirt2':hexc(h+150,.55,.45),'cap':hexc(h+180,.7,.5) if rng.random()<.5 else None,'accent':hexc(h+60,.55,.38),'pal':rng.randrange(3)}
+    return seq,sty,h,round(rng.uniform(.95,1.08),2),round(rng.uniform(.35,.6),2)
+FIELDS={'hook':'{"line":"...","words":["BIG","WORDS"],"icon":"ICON"}  (2-3 words, max 10 letters each, visualise the opening question)',
+'story':'{"line":"...","tag":"LABEL","icon":"ICON","emotion":"EMO"}','duo':'{"line":"...","tag":"LABEL","icon":"ICON","speaker":"a or b","emotion":"EMO","react":"EMO"}  (two characters; speaker says the line, the other reacts)',
+'compare':'{"line":"...","left":"what people think (max 26 chars)","right":"what really happened (max 26 chars)","licon":"ICON","ricon":"ICON","emotion":"EMO"}',
+'stat':'{"line":"...","value":"a short real number from the source, max 6 chars","unit":"%, or empty","label":"what the number counts (max 40 chars)","icon":"ICON","emotion":"EMO"}',
+'timeline':'{"line":"...","label":"max 16 chars, the stage name","tag":"LABEL","icon":"ICON"}  (consecutive timeline scenes are stages of one process, in order)',
+'step':'{"line":"...","tag":"LABEL","icon":"ICON","emotion":"EMO"}','title':'{"line":"...","word":"ONE UPPERCASE WORD"}  (introduces the numbered points that follow)','cta':'{"line":"...","tag":"closing label max 22 chars","word":"closing words max 24 chars"}  (end with a question or thought for the viewer)'}
+PROMPT="""You write a vertical explainer video (about 75 seconds) narrated by a stick figure, for a worldwide English-speaking audience.
+Use ONLY facts from this source (Wikipedia, "%s"). Retell them in your own words, never copy sentences. Pick the single most surprising question or story in it and build the video around it, with real specifics (names, numbers, dates) from the source. No invented facts.
+SOURCE:
+%s
+
+Write exactly %d scenes in this order: %s.
+Return ONLY JSON: {"scenes":[ one object per scene, in order ]}. Shapes per type:
+%s
+ICON is one of: %s. EMO is one of: %s.
+Each line is spoken aloud: plain short sentences, about %d words (range %d-%d). The lines together must tell one coherent story or argument with a beginning, a turn and an ending. Tags are UPPERCASE, max 18 characters. No markdown.
 %s"""
-def ask(extra=''):
-    body=json.dumps({"model":"openai","messages":[{"role":"user","content":PROMPT%(topic,', '.join(ICONS),', '.join(EMOS),extra)}]}).encode()
-    r=urllib.request.Request('https://text.pollinations.ai/openai',body,{'Content-Type':'application/json','User-Agent':'Mozilla/5.0'})
-    for w in range(6):
-        try:c=json.load(urllib.request.urlopen(r,timeout=120))['choices'][0]['message']['content'];break
+def ask(prompt):
+    ck='/tmp/llmcache/'+hashlib.md5(prompt.encode()).hexdigest()
+    os.makedirs('/tmp/llmcache',exist_ok=True)
+    if os.path.exists(ck):return json.load(open(ck))
+    r=_ask(prompt);json.dump(r,open(ck,'w'));return r
+def _ask(prompt):
+    body=json.dumps({"model":"openai","messages":[{"role":"user","content":prompt}]}).encode()
+    for w in range(8):
+        try:
+            c=json.loads(get('https://text.pollinations.ai/openai',body,{'Content-Type':'application/json'}))['choices'][0]['message']['content'];break
         except urllib.error.HTTPError as e:
-            if e.code not in (402,429,502,503):raise
+            if e.code not in(402,429,502,503):raise
             print('rate limited',e.code,'waiting');time.sleep(25)
     else:raise RuntimeError('LLM rate limited')
-    m=re.search(r'\{.*\}',c,re.S);return json.loads(m.group(0))
-def clean(s):return re.sub(r'\s+',' ',s.replace('—',',').replace('–','-').replace('"',"'")).strip()
-def icon(x,default='star'):return x if x in ICONS else default
-def build(j):
-    sc=[];lines=[];fixes=[]
-    def add(line,**k):lines.append(clean(line));sc.append(k)
-    h=j['hook'];w=[clean(x).upper()[:12] for x in h['words']][:3]
-    add(h['line'],type='hook',icon=icon(h.get('icon')),words=w)
-    for s in j['story'][:3]:
-        e=s.get('emotion') if s.get('emotion') in EMOS else 'neutral'
-        if e!=s.get('emotion'):fixes.append('emotion')
-        add(s['line'],type='story',icon=icon(s.get('icon')),emotion=e,tag=clean(s['tag']).upper()[:20])
-    t=j['title'];add(t['line'],type='title',num=str(t['num'])[:2],word=clean(t['word']).upper()[:10])
-    for n,s in enumerate(j['steps'][:4],1):
-        e=s.get('emotion') if s.get('emotion') in EMOS else 'happy'
-        add(s['line'],type='step',n=n,icon=icon(s.get('icon')),emotion=e,tag=clean(s['tag']).upper()[:20])
-    c=j['cta'];add(c['line'],type='cta',tag=clean(c['tag']).upper()[:22],word=clean(c['word'])[:24])
+    return json.loads(re.search(r'\{.*\}',c,re.S).group(0))
+def clean(s):
+    s=str(s).replace('—',', ').replace('–','-').replace('"',"'").replace('\u2019',"'").replace('\u2018',"'").replace('\u201c',"'").replace('\u201d',"'")
+    return re.sub(r'\s+',' ',re.sub(r'([,;:?!])(?=[A-Za-z])',r'\1 ',s)).strip()
+ic=lambda x,d='star':x if x in ICONS else d
+em=lambda x,d='neutral':x if x in EMOS else d
+def build(seq,j):
+    S=j['scenes'];assert len(S)==len(seq),'scene count';lines=[];sc=[];n=0
+    labels=[S[i].get('label','') for i,t in enumerate(seq) if t=='timeline']
+    ti=0;steps=seq.count('step')
+    for t,s in zip(seq,S):
+        L=clean(s['line']);lines.append(L);d={'type':t}
+        if t=='hook':d.update(icon=ic(s.get('icon')),words=[clean(w).upper()[:12] for w in s['words']][:3])
+        elif t=='title':d.update(num=str(steps),word=clean(s.get('word','POINTS')).upper().split(' ')[0][:10])
+        elif t=='step':n+=1;d.update(n=n,icon=ic(s.get('icon')),emotion=em(s.get('emotion'),'happy'),tag=clean(s['tag']).upper()[:20])
+        elif t=='story':d.update(icon=ic(s.get('icon')),emotion=em(s.get('emotion')),tag=clean(s['tag']).upper()[:20])
+        elif t=='duo':d.update(icon=ic(s.get('icon')),emotion=em(s.get('emotion')),react=em(s.get('react'),'worried'),speaker='b' if s.get('speaker')=='b' else 'a',tag=clean(s.get('tag','')).upper()[:20])
+        elif t=='compare':d.update(left=clean(s['left'])[:30],right=clean(s['right'])[:30],licon=ic(s.get('licon'),'cross'),ricon=ic(s.get('ricon'),'check'),emotion=em(s.get('emotion'),'thinking'))
+        elif t=='stat':d.update(value=clean(s['value'])[:7],unit=clean(s.get('unit',''))[:3],label=clean(s['label'])[:44],icon=ic(s.get('icon')),emotion=em(s.get('emotion'),'surprised'))
+        elif t=='timeline':d.update(labels=[clean(x).upper()[:16] for x in labels],idx=ti,icon=ic(s.get('icon')),tag=clean(s.get('tag','')).upper()[:20]);ti+=1
+        elif t=='cta':d.update(tag=clean(s['tag']).upper()[:22],word=clean(s['word'])[:24])
+        sc.append(d)
     return lines,sc
-extra='';res=None
-for attempt in range(5):
+def toks(s):return re.findall(r"[a-z0-9']+",s.lower())
+def gates(lines,src):
+    st=set(toks(src));problems=[]
+    big=lambda t:[tuple(t[i:i+6]) for i in range(len(t)-5)]
+    A=set(big(toks(src)));B=big(toks(' '.join(lines)));cp=sum(1 for g in B if g in A)/max(1,len(B))
+    if cp>0.05:problems.append('copies source: %.0f%% of 6-grams'%(cp*100))
+    caps=set(re.findall(r'\b[A-Z][a-z]{2,}\b|\b\d[\d,.]*\b',src))
+    spec=sum(1 for l in lines if any(c in l for c in caps) or re.search(r'\d',l))
+    if spec/len(lines)<0.5:problems.append('only %d of %d lines carry a specific name/number from the source'%(spec,len(lines)))
+    nw=sum(len(l.split()) for l in lines)
+    if not 165<=nw<=215:problems.append('word count %d'%nw)
+    return problems,{'source_6gram_copy':round(cp,3),'specific_lines':'%d/%d'%(spec,len(lines)),'words':nw}
+real,text,url=source(title);os.makedirs(out,exist_ok=True)
+old=fp.load(IDX);seed0=int(hashlib.md5(title.encode()).hexdigest()[:8],16)
+best=None;extra=''
+for attempt in range(6):
+    rng=random.Random(seed0+attempt*7919+len(old)+int(os.environ.get('SEED_BUMP',0)));seq,sty,hue,speed,gap=compose(rng)
+    nl=len(seq);per=round(190/nl)
     try:
-        j=ask(extra);lines,sc=build(j)
+        j=ask(PROMPT%(real,text,nl,', '.join('%d:%s'%(i+1,t) for i,t in enumerate(seq)),'\n'.join('%s: %s'%(t,FIELDS[t]) for t in dict.fromkeys(seq)),', '.join(ICONS),', '.join(EMOS),per,per-5,per+6,extra))
+        lines,sc=build(seq,j)
     except Exception as e:
-        print('LLM/parse failure',attempt,repr(e)[:120]);extra='Previous answer was not valid JSON in the required shape. Follow the shape exactly.';continue
-    nw=sum(len(l.split()) for l in lines);ns=sum(1 for s in sc if s['type']=='step')
-    print('attempt',attempt,'words',nw,'steps',ns)
-    nt=int(sc[[s['type'] for s in sc].index('title')]['num']) if re.match(r'\d',sc[[s['type'] for s in sc].index('title')]['num']) else ns
-    if 150<=nw<=215 and nt==ns:res=(lines,sc);break
-    extra='Previous attempt had %d words and %d steps (title said %s). Total must be 175-205 words and the title number must equal the number of steps.'%(nw,ns,nt)
-if not res:sys.exit('could not get a valid script from the LLM')
-lines,sc=res;os.makedirs(out,exist_ok=True)
+        print('attempt',attempt,'LLM/parse failure',repr(e)[:100]);extra='Your previous answer did not match the required JSON shape or scene count. Follow it exactly.';continue
+    pr,m=gates(lines,text)
+    rec=fp.make(out,''.join(LET[t] for t in seq),hue,sty['pal'],speed,lines);cmp=fp.compare(rec,old)
+    blocked=[c for c in cmp if c[4]]
+    top=max([c[0] for c in cmp],default=0)
+    print('attempt',attempt,'seq',''.join(LET[t] for t in seq),m,'max text sim %.2f'%top,'blocked_by',len(blocked),'problems',pr)
+    if blocked:pr.append('too close to an earlier video (text similarity %.2f): use a different angle, different scene mix and different wording'%top)
+    cand=(len(pr),top,(seq,sty,hue,speed,gap,lines,sc,m,cmp))
+    if best is None or cand[:2]<best[:2]:best=cand
+    if not pr:break
+    extra='Previous attempt failed: '+'; '.join(pr)+'. Fix this.'
+if not best:sys.exit('LLM unreachable, no script produced')
+seq,sty,hue,speed,gap,lines,sc,m,cmp=best[2]
 json.dump(lines,open(out+'/lines.json','w'),indent=1)
-spec={'topic':topic,'scenes':sc}
-open(out+'/scenes.js','w').write('const SPEC='+json.dumps(spec)+';\n'+open('engine/templates.js').read())
+open(out+'/scenes.js','w').write('const SPEC='+json.dumps({'title':real,'style':sty,'scenes':sc})+';\n'+open('engine/templates.js').read())
 sfx=[{'scene':0,'at':.05,'kind':'pop'}]
 for i,s in enumerate(sc):
-    if s['type']=='step':sfx+= [{'scene':i,'at':.9,'kind':'pop'}]
-    if s['type']=='story':sfx+= [{'scene':i,'at':.6,'kind':'pop'}]
-    if s['type']=='cta':sfx+= [{'scene':i,'at':.4,'kind':'win'}]
+    if s['type'] in('step','story','compare','duo'):sfx.append({'scene':i,'at':.6,'kind':'pop'})
+    if s['type']=='stat':sfx.append({'scene':i,'at':.5,'kind':'ding'})
+    if s['type']=='cta':sfx.append({'scene':i,'at':.4,'kind':'win'})
 json.dump(sfx,open(out+'/sfx.json','w'))
-for f in ('timeline.json',):
-    if os.path.exists(out+'/'+f):os.remove(out+'/'+f)
-subprocess.check_call(['bash','scripts/build.sh',out,voice])
-subprocess.call([sys.executable,'scripts/check.py',out])
+if os.path.exists(out+'/timeline.json'):os.remove(out+'/timeline.json')
+json.dump({'title':real,'source_url':url,'seq':''.join(LET[t] for t in seq),'hue':hue,'pal':sty['pal'],'speed':speed,'gap':gap,'gates':m,'compare':[{'to':c[5],'text':round(c[0],2),'seq':round(c[1],2),'hue':round(c[2],2)} for c in cmp],'voice':voice},open(out+'/meta.json','w'),indent=1)
+open(out+'/source.txt','w').write('Source: %s\nLicense: CC BY-SA 4.0 (Wikipedia). Script is a retelling, not a copy.\n'%url)
+print('SCRIPT OK',out,'seq',''.join(LET[t] for t in seq),'speed',speed,'gap',gap)
