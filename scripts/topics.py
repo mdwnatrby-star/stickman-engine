@@ -1,0 +1,36 @@
+"""Topic engine. Finds a fresh topic per series from real sources (Wikipedia), deduped in code against videos/topics_done.txt.
+Sources: wikipedia_onthisday (today's events, changes every day), wikipedia_category (members of a category), wikipedia_random.
+A topic qualifies if the article has a long enough extract (enough facts to build a story). No LLM tokens."""
+import json,os,random,urllib.request,urllib.parse,urllib.error,datetime,re
+UA={'User-Agent':'stickman-engine/1.0 (topic engine)'}
+def api(**q):
+    import time
+    q.update(format='json')
+    for w in range(6):
+        try:return json.loads(urllib.request.urlopen(urllib.request.Request('https://en.wikipedia.org/w/api.php?'+urllib.parse.urlencode(q),headers=UA),timeout=60).read())
+        except urllib.error.HTTPError as e:
+            if e.code!=429:raise
+            time.sleep(5*(w+1))
+def done(path='videos/topics_done.txt'):
+    return set(open(path).read().splitlines()) if os.path.exists(path) else set()
+def candidates(src,rng):
+    t=src['type']
+    if t=='wikipedia_onthisday':
+        d=datetime.date.today();j=json.loads(urllib.request.urlopen(urllib.request.Request('https://api.wikimedia.org/feed/v1/wikipedia/en/onthisday/selected/%02d/%02d'%(d.month,d.day),headers=UA),timeout=60).read())
+        return [p['title'].replace('_',' ') for e in j.get('selected',[]) for p in e.get('pages',[])][:60]
+    if t=='wikipedia_category':
+        def mem(cat,ty):return [m['title'] for m in api(action='query',list='categorymembers',cmtitle=cat,cmlimit=200,cmtype=ty)['query']['categorymembers']]
+        out=mem(src['name'],'page')
+        subs=mem(src['name'],'subcat')
+        for sub in rng.sample(subs,min(4,len(subs))):out+=mem(sub,'page')   # one level down: wide pool
+        return out
+    return [m['title'] for m in api(action='query',list='random',rnnamespace=0,rnlimit=30)['query']['random']]
+def fresh(src,seed=0,min_chars=1200):
+    rng=random.Random(seed);used=done();c=[x for x in candidates(src,rng) if x not in used and not x.startswith(('List of','Category:'))];rng.shuffle(c)
+    for t in c[:25]:
+        p=list(api(action='query',prop='extracts',explaintext=1,exsentences=16,titles=t,redirects=1)['query']['pages'].values())[0]
+        if len(p.get('extract',''))>=min_chars and 'may refer to' not in p['extract'][:300]:return p['title']
+    if src['type']!='wikipedia_random':return fresh({'type':'wikipedia_random'},seed+1,min_chars)   # source ran dry: widen silently
+    raise RuntimeError('no topic found')
+def mark(title,path='videos/topics_done.txt'):
+    open(path,'a').write(title+'\n')
