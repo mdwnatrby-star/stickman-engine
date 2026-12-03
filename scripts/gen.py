@@ -6,7 +6,7 @@ Source question/story -> composed video spec -> script. No fixed arcs and no han
 4. Plain-code steering (zero LLM tokens, never refuses): fingerprint similarity vs scripts/../videos/fingerprints.bin, source-copy check, specificity check.
 5. Writes lines.json, scenes.js, sfx.json, meta.json. Build + check run next (scripts/build_parallel.sh, scripts/check.py)."""
 import sys,json,re,os,time,hashlib,random,colorsys,urllib.request,urllib.error,urllib.parse
-sys.path.insert(0,os.path.dirname(__file__));import fp
+sys.path.insert(0,os.path.dirname(__file__));import fp,safe
 title,out=sys.argv[1],sys.argv[2];voice=sys.argv[3] if len(sys.argv)>3 else 'am_michael'
 IDX='videos/fingerprints.bin'
 ICONS=['lock','key','phone','money','clock','heart','warning','check','cross','shield','mail','cart','bulb','bed','water','apple','star','moon','screen','globe','flag','bird','tree','fire','book','crown','ship','rocket','atom','sun','cloud','house','car','plane','people','magnifier','map','hourglass','bolt','mountain','paw','fish','flower','tank']
@@ -28,7 +28,7 @@ def source(t):
     if 'extract' not in p:sys.exit('no such Wikipedia article: '+t)
     return p['title'],p['extract'],'https://en.wikipedia.org/wiki/'+urllib.parse.quote(p['title'].replace(' ','_'))
 def hexc(h,s,l):r,g,b=colorsys.hls_to_rgb((h%360)/360,l,s);return '#%02x%02x%02x'%(int(r*255),int(g*255),int(b*255))
-def compose(rng):
+def compose1(rng):
     """Rules, not templates. Sequence = opener + body beats + closer. Body beats are drawn from weighted scene kinds under constraints:
     never the same kind twice in a row; at most 2 stats; 'steps' and 'timeline' come as runs of 2-4 scenes; a 'steps' run gets a title scene first;
     body has at least 3 different kinds; length 9-12 scenes. Every choice is seeded, so sequences are combinatorial."""
@@ -54,6 +54,18 @@ def compose(rng):
     h=rng.randrange(360)
     sty={'shirt':hexc(h,.65,.5),'shirt2':hexc(h+150,.55,.45),'cap':hexc(h+180,.7,.5) if rng.random()<.5 else None,'accent':hexc(h+60,.55,.38),'pal':rng.randrange(3)}
     return seq,sty,h,round(rng.uniform(.95,1.08),2),round(rng.uniform(.35,.6),2)
+def compose(rng,old=()):
+    """Draws 40 composed candidates and keeps the one least like every earlier video: scene-order edit distance first, then hue/palette distance. Plain code."""
+    best=None
+    for _ in range(40):
+        c=compose1(rng);ls=''.join(LET[t] for t in c[0]);worst=0.0
+        for r in old:
+            o=r[1].decode().strip('.');ss=1-fp.lev(ls,o)/max(len(ls),len(o),1)
+            hd=min(abs(c[2]-r[2]),360-abs(c[2]-r[2]))/180
+            worst=max(worst,ss+(0.25 if hd<0.12 and c[1]['pal']==r[3] else 0))
+        if best is None or worst<best[0]:best=(worst,c)
+        if worst<=0.30:break
+    return best[1]
 FIELDS={'hook':'{"line":"...","words":["BIG","WORDS"],"icon":"ICON"}  (2-3 words, max 10 letters each, visualise the opening question)',
 'story':'{"line":"...","tag":"LABEL","icon":"ICON","emotion":"EMO"}','duo':'{"line":"...","tag":"LABEL","icon":"ICON","speaker":"a or b","emotion":"EMO","react":"EMO"}  (two characters; speaker says the line, the other reacts)',
 'compare':'{"line":"...","left":"what people think (max 26 chars)","right":"what really happened (max 26 chars)","licon":"ICON","ricon":"ICON","emotion":"EMO"}',
@@ -124,7 +136,7 @@ real,text,url=source(title);os.makedirs(out,exist_ok=True)
 old=fp.load(IDX);seed0=int(hashlib.md5(title.encode()).hexdigest()[:8],16)
 best=None;extra=''
 for attempt in range(6):
-    rng=random.Random(seed0+attempt*7919+len(old)+int(os.environ.get('SEED_BUMP',0)));seq,sty,hue,speed,gap=compose(rng)
+    rng=random.Random(seed0+attempt*7919+len(old)+int(os.environ.get('SEED_BUMP',0)));seq,sty,hue,speed,gap=compose(rng,old)
     nl=len(seq);per=round(190/nl)
     try:
         j=ask(PROMPT%(real,text,nl,', '.join('%d:%s'%(i+1,t) for i,t in enumerate(seq)),'\n'.join('%s: %s'%(t,FIELDS[t]) for t in dict.fromkeys(seq)),', '.join(ICONS),', '.join(EMOS),per,per-5,per+6,extra))
@@ -132,6 +144,8 @@ for attempt in range(6):
     except Exception as e:
         print('attempt',attempt,'LLM/parse failure',repr(e)[:100]);extra='Your previous answer did not match the required JSON shape or scene count. Follow it exactly.';continue
     pr,m=gates(lines,text)
+    bad=safe.risky_script(lines)
+    if bad:pr.append('keep the wording family-friendly and advertiser-friendly: no graphic or sensitive detail (%s)'%', '.join(bad))
     rec=fp.make(out,''.join(LET[t] for t in seq),hue,sty['pal'],speed,lines);cmp=fp.compare(rec,old)
     blocked=[c for c in cmp if c[4]]
     top=max([c[0] for c in cmp],default=0)
