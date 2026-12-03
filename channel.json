@@ -1,0 +1,13 @@
+{
+  "name": "Odd Facts Explained",
+  "niche": "true stories and surprising facts, explained in 75 seconds by stick figures",
+  "audience": "curious English-speaking viewers worldwide, 16-45",
+  "voice": "am_michael",
+  "videos_per_day": 4,
+  "series": [
+    {"id": "history", "name": "History, Short", "source": {"type": "wikipedia_onthisday"}},
+    {"id": "science", "name": "How It Works", "source": {"type": "wikipedia_category", "name": "Category:Physical phenomena"}},
+    {"id": "nature", "name": "Wild Facts", "source": {"type": "wikipedia_category", "name": "Category:Animal behavior"}},
+    {"id": "mind", "name": "Brains and Habits", "source": {"type": "wikipedia_category", "name": "Category:Cognitive biases"}}
+  ]
+}
