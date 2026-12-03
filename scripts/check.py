@@ -31,8 +31,9 @@ if 'Flat factor' in ast:
     if ff and ff[-1]>1.0:weak.append('flat-topped samples (clipping) flat factor %.1f'%ff[-1])
 info.append('sample peak %s dBFS'%(pk_db[-1] if pk_db else '?'))
 c=json.loads(subprocess.check_output(['node','scripts/check.mjs',d]).decode().strip().splitlines()[-1])
-for k,l in(('warn','overflow'),('captionOverflow','caption overflow'),('frozen','frozen scenes')):
+for k,l in(('warn','overflow'),('captionOverflow','caption overflow'),('frozen','frozen scenes'),('overlap','overlapping text boxes')):
     if c[k]:weak.append('%s: %s'%(l,c[k]))
+if c.get('firstEmpty'):weak.append('first frame has no text (blank thumbnail)')
 mm=TL.get('align_mismatch',[]);info.append('word alignment interpolated on %d of %d lines'%(len(mm),len(TL['lines'])))
 if max(TL['durs'])>14:weak.append('a single line runs %.1fs'%max(TL['durs']))
 # policy criteria, verbatim from the saved page
