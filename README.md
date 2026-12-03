@@ -35,3 +35,9 @@ Needs Google Chrome at /usr/bin/google-chrome, ffmpeg, Python 3.10+, node 20+.
 ## Known weak spots
 Icons are a fixed set of 19 drawings, so an icon does not always match the topic. Word timing falls back to interpolation on some lines. Facts come from the source article and a free LLM retelling; they are not independently verified.
 `videos/passwords` and `videos/scam-text` are hand-scripted early videos kept as examples.
+
+## State that survives a fresh clone
+`state/<channel-name>/index.tsv` is the dedupe index: one text line per finished video (184 hex chars = the 92-byte fingerprint, a tab, the title). `state/<channel-name>/topics_done.txt` lists topics already used or rejected, and `rejects.tsv` says why a draft was dropped. These are plain text, so they diff and merge in git. Commit them after each run (`git add state && git commit`); the next clone starts with the same memory.
+
+## Claim support
+Each video gets `claims.json` and `claims.txt`: every factual sentence of the script, the source sentence it matches, and a verdict. A factual sentence needs its numbers to appear in the source, its proper names to appear in the source, and enough shared content words with one source sentence. Unsupported sentences make the draft not ready: it is rewritten, and if it still fails the topic is dropped and the next topic is tried. This is word overlap. It cannot catch a sentence that reuses source words but changes the meaning, so it narrows the risk of invented facts and does not remove it.
