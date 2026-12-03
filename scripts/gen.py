@@ -9,7 +9,14 @@ import sys,json,re,os,time,hashlib,random,colorsys,urllib.request,urllib.error,u
 sys.path.insert(0,os.path.dirname(__file__));import fp
 title,out=sys.argv[1],sys.argv[2];voice=sys.argv[3] if len(sys.argv)>3 else 'am_michael'
 IDX='videos/fingerprints.bin'
-ICONS=['lock','key','phone','money','clock','heart','warning','check','cross','shield','mail','cart','bulb','bed','water','apple','star','moon','screen']
+ICONS=['lock','key','phone','money','clock','heart','warning','check','cross','shield','mail','cart','bulb','bed','water','apple','star','moon','screen','globe','flag','bird','tree','fire','book','crown','ship','rocket','atom','sun','cloud','house','car','plane','people','magnifier','map','hourglass','bolt','mountain','paw','fish','flower','tank']
+ALIAS={'bird':['emu','bird','eagle','owl','penguin','flock','feather'],'paw':['animal','dog','cat','wolf','bear','lion','horse','pet'],'fish':['fish','shark','ocean','whale','sea'],'tank':['tank','machine-gun','gun','army','war','soldier','military','battle'],'flag':['flag','nation','country','government','republic'],'crown':['king','queen','emperor','royal','empire','throne'],'ship':['ship','boat','navy','voyage','sail'],'plane':['plane','flight','aircraft','airport','pilot'],'rocket':['rocket','space','launch','satellite','moon landing'],'atom':['atom','physics','nuclear','particle','quantum','electron'],'fire':['fire','burn','flame','explosion'],'book':['book','written','novel','library','study','paper'],'map':['map','border','territory','region','explor'],'globe':['world','global','earth','international'],'people':['people','crowd','farmers','veterans','population','public','villagers','citizens'],'money':['money','cost','price','pay','tax','depression','economy','wage','debt'],'hourglass':['years','century','time','later','history','ancient'],'bolt':['electric','energy','lightning','power','shock'],'mountain':['mountain','volcano','peak','himalaya','alps'],'tree':['tree','forest','plant','wood','jungle'],'sun':['sun','solar','heat','summer'],'cloud':['weather','storm','rain','climate','cloud'],'house':['house','home','village','town','city'],'car':['car','road','vehicle','driver','traffic'],'magnifier':['investigat','discover','search','detective','evidence','found'],'heart':['love','heart','health','blood'],'bulb':['idea','invent','theory','clever','discover'],'lock':['secret','password','lock','secure','locked'],'warning':['danger','warning','risk','threat','crisis'],'flower':['flower','garden','bloom']}
+def pick_icon(name,text):
+    if name in ICONS and name not in('star','check','cross'):return name
+    low=(str(name)+' '+text).lower()
+    for ic_,keys in ALIAS.items():
+        if any(k in low for k in keys):return ic_
+    return name if name in ICONS else 'star'
 EMOS=['worried','sad','happy','angry','surprised','thinking','relieved','smug','neutral']
 LET={'hook':'H','story':'S','duo':'D','compare':'C','stat':'N','timeline':'L','step':'P','title':'W','cta':'X'}
 def get(url,body=None,hdr=None):
@@ -61,7 +68,7 @@ SOURCE:
 Write exactly %d scenes in this order: %s.
 Return ONLY JSON: {"scenes":[ one object per scene, in order ]}. Shapes per type:
 %s
-ICON is one of: %s. EMO is one of: %s.
+ICON is any word naming a drawable object, ideally one of: %s. EMO is one of: %s.
 Each line is spoken aloud: plain short sentences, about %d words (range %d-%d). The lines together must tell one coherent story or argument with a beginning, a turn and an ending. Tags are UPPERCASE, max 18 characters. No markdown.
 %s"""
 def ask(prompt):
@@ -82,7 +89,7 @@ def _ask(prompt):
 def clean(s):
     s=str(s).replace('—',', ').replace('–','-').replace('"',"'").replace('\u2019',"'").replace('\u2018',"'").replace('\u201c',"'").replace('\u201d',"'")
     return re.sub(r'\s+',' ',re.sub(r'([,;:?!])(?=[A-Za-z])',r'\1 ',s)).strip()
-ic=lambda x,d='star':x if x in ICONS else d
+ic=lambda x,d='star',t='':pick_icon(x,t) if d=='star' else (x if x in ICONS else d)
 em=lambda x,d='neutral':x if x in EMOS else d
 def build(seq,j):
     S=j['scenes'];assert len(S)==len(seq),'scene count';lines=[];sc=[];n=0
@@ -90,14 +97,14 @@ def build(seq,j):
     ti=0;steps=seq.count('step')
     for t,s in zip(seq,S):
         L=clean(s['line']);lines.append(L);d={'type':t}
-        if t=='hook':d.update(icon=ic(s.get('icon')),words=[clean(w).upper()[:12] for w in s['words']][:3])
+        if t=='hook':d.update(icon=ic(s.get('icon'),'star',L),words=[clean(w).upper()[:12] for w in s['words']][:3])
         elif t=='title':d.update(num=str(steps),word=clean(s.get('word','POINTS')).upper().split(' ')[0][:10])
-        elif t=='step':n+=1;d.update(n=n,icon=ic(s.get('icon')),emotion=em(s.get('emotion'),'happy'),tag=clean(s['tag']).upper()[:20])
-        elif t=='story':d.update(icon=ic(s.get('icon')),emotion=em(s.get('emotion')),tag=clean(s['tag']).upper()[:20])
-        elif t=='duo':d.update(icon=ic(s.get('icon')),emotion=em(s.get('emotion')),react=em(s.get('react'),'worried'),speaker='b' if s.get('speaker')=='b' else 'a',tag=clean(s.get('tag','')).upper()[:20])
+        elif t=='step':n+=1;d.update(n=n,icon=ic(s.get('icon'),'star',L),emotion=em(s.get('emotion'),'happy'),tag=clean(s['tag']).upper()[:20])
+        elif t=='story':d.update(icon=ic(s.get('icon'),'star',L),emotion=em(s.get('emotion')),tag=clean(s['tag']).upper()[:20])
+        elif t=='duo':d.update(icon=ic(s.get('icon'),'star',L),emotion=em(s.get('emotion')),react=em(s.get('react'),'worried'),speaker='b' if s.get('speaker')=='b' else 'a',tag=clean(s.get('tag','')).upper()[:20])
         elif t=='compare':d.update(left=clean(s['left'])[:30],right=clean(s['right'])[:30],licon=ic(s.get('licon'),'cross'),ricon=ic(s.get('ricon'),'check'),emotion=em(s.get('emotion'),'thinking'))
-        elif t=='stat':d.update(value=clean(s['value'])[:7],unit=clean(s.get('unit',''))[:3],label=clean(s['label'])[:44],icon=ic(s.get('icon')),emotion=em(s.get('emotion'),'surprised'))
-        elif t=='timeline':d.update(labels=[clean(x).upper()[:16] for x in labels],idx=ti,icon=ic(s.get('icon')),tag=clean(s.get('tag','')).upper()[:20]);ti+=1
+        elif t=='stat':d.update(value=clean(s['value'])[:7],unit=clean(s.get('unit',''))[:3],label=clean(s['label'])[:44],icon=ic(s.get('icon'),'star',L),emotion=em(s.get('emotion'),'surprised'))
+        elif t=='timeline':d.update(labels=[clean(x).upper()[:16] for x in labels],idx=ti,icon=ic(s.get('icon'),'star',L),tag=clean(s.get('tag','')).upper()[:20]);ti+=1
         elif t=='cta':d.update(tag=clean(s['tag']).upper()[:22],word=clean(s['word'])[:24])
         sc.append(d)
     return lines,sc
