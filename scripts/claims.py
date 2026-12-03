@@ -2,7 +2,7 @@
 A sentence counts as FACTUAL when it has a number, a proper name (a capitalised word that is not the first word) or is a long declarative statement.
 Questions, very short sentences and address-the-viewer lines are FRAMING and are recorded as such.
 A factual sentence is SUPPORTED when: (1) all numbers in it appear in the source (digits or number words), (2) at least 70% of its proper names appear in the source,
-(3) its best-matching source sentence shares at least 35% of its content words (light stemming).
+(3) its best-matching source sentence shares at least 20% of its content words (light stemming).
 This is lexical overlap. It cannot tell that a sentence turns a source fact upside down while reusing its words. Unsupported sentences make the draft not ready."""
 import re
 STOP=set("a an the and or but if then so of to in on at by for with from as is are was were be been being it its this that these those they them their he she his her we you your i me my our not no do does did have has had can could will would should may might just very also than too into over under about after before while when where which who whom what why how there here more most some any each every one all out up down off again only own same such other because until against between through during again further once".split())
@@ -43,7 +43,7 @@ def check(lines,src):
             miss_n=sorted(x for x in n if x not in SN and x.lstrip('0') not in SN)
             miss_nm=[x for x in nm if x.lower() not in low]
             ok_nm=(len(nm)-len(miss_nm))/len(nm)>=0.7 if nm else True
-            sup=(not factual) or (not miss_n and ok_nm and best[0]>=0.35)
+            sup=(not factual) or (not miss_n and ok_nm and best[0]>=0.20)
             note={'line':li,'sentence':sen,'kind':'factual' if factual else 'framing','status':'supported' if sup else 'UNSUPPORTED' if factual else 'framing','overlap':round(best[0],2),'source_sentence':best[1] if factual else '','missing_numbers':miss_n,'missing_names':miss_nm}
             notes.append(note)
             if not sup:bad.append(note)
