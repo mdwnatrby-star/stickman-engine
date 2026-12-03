@@ -62,7 +62,7 @@ const hero=(x,y,sc,p,t,o={})=>figure(x,y,sc,p,{...WHO,t,mouth:mouthAt(t),...o});
 const TPL={
  hook(s,i){return (u,t,d)=>{X.fillStyle=YEL;X.fillRect(0,0,W,H);X.strokeStyle='rgba(0,0,0,.07)';X.lineWidth=18;for(let k=0;k<9;k++){X.beginPath();X.arc(360,420,120+k*70+((u*40)%70),0,7);X.stroke()}
   const k=Math.max(.6,popS(u,.05,.4));if(k>0){X.save();X.translate(360,300+Math.sin(u*3)*6);X.rotate(D(Math.sin(u*2.4)*6));X.scale(1.6*k,1.6*k);icon(s.icon,0,0,1,u);X.restore()}
-  s.words.forEach((w,j)=>{const q=j==0?Math.max(.6,popS(u,.05,.3)):popS(u,.1+j*.4,.3);if(q>0){const sz=fit(w,640,j==s.words.length-1?100:120);X.save();X.translate(360+Math.sin(u*60)*Math.max(0,1-(u-.1-j*.4)*4)*8,620+j*135);X.scale(q,q);txt(w,0,0,sz,j==s.words.length-1?RED:'#15151c');X.restore()}});
+  s.words.forEach((w,j)=>{const q=Math.max(.7,popS(u,.05+j*.25,.3));if(q>0){const sz=fit(w,640,j==s.words.length-1?100:120);X.save();X.translate(360+Math.sin(u*60)*Math.max(0,1-(u-.1-j*.4)*4)*8,620+j*135);X.scale(q,q);txt(w,0,0,sz,j==s.words.length-1?RED:'#15151c');X.restore()}});
   }},
  story(s,i){const L=i%2==0;return (u,t,d)=>{const e=EMO[s.emotion]||EMO.neutral;
   if(s.tag)ftag(s.tag,360,150,u,.3,INK,'#fff',46);
@@ -87,7 +87,7 @@ Object.assign(TPL,{
   hero(360,samFloor,.85,act(u,[[0,'idle'],[1,e[0]],[d,e[0]]]),t,{expr:e[1],gest:.5});}},
  stat(s,i){return (u,t,d)=>{X.fillStyle='#17304f';X.fillRect(0,0,W,H);X.fillStyle='rgba(255,255,255,.06)';for(let k=0;k<8;k++)X.fillRect(0,100+k*110,W,3);
   const q=popS(u,.2,.4);const num=/^[\d.]+$/.test(s.value);const v=num?(parseFloat(s.value)*(.6+.4*eio(cl((u-.4)/1.6)))).toFixed(s.value.includes('.')?1:0):s.value;
-  if(q>0){icon(s.icon,360,230+Math.sin(u*2)*6,1.1*q,u,YEL);X.save();X.translate(360,520);X.scale(q,q);txt(v+(s.unit||''),0,0,fit(v+(s.unit||''),640,200),YEL);X.restore();
+  if(q>0){icon(s.icon,360,230+Math.sin(u*2)*6,1.1*q,u,YEL);X.save();X.translate(360,520);X.scale(q,q);{const vs=(/^[\d.,]+$/.test(v)&&!v.includes(',')&&Math.abs(parseFloat(v))>=1000?Number(v).toLocaleString('en-US'):v)+(s.unit||'');txt(vs,0,0,fit(vs,640,200),YEL)};X.restore();
    wrapT(s.label,22).slice(0,2).forEach((l,k)=>txt(l,360,640+k*60,fit(l,660,52),'#fff'))}
   const e=EMO[s.emotion]||EMO.surprised;hero(360,samFloor+30,.5,act(u,[[0,'idle'],[1.5,e[0]],[d,e[0]]]),t,{expr:e[1],gest:.4});}},
  timeline(s,i){return (u,t,d)=>{const n=s.labels.length;ftag(s.tag,360,130,u,.2,INK,'#fff',44);
