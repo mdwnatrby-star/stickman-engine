@@ -1,2 +1,7 @@
 node_modules
 build
+*.mp4
+*.wav
+*.npy
+__pycache__
+videos/fingerprints.bin
