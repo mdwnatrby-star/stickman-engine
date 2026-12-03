@@ -3,7 +3,7 @@
 # Same result as build.sh, split in stages so each stage fits a short-lived shell.
 set -e;D=$1;J=${JOBS:-4}
 case $STAGE in
-audio) python3 scripts/tts.py $D ${2:-am_michael} ${SPEED:-1.0}; python3 scripts/mix.py $D;;
+audio) python3 scripts/fit_audio.py $D ${2:-am_michael} ${SPEED:-1.0} ${GAP:-0.5}; python3 scripts/mix.py $D;;
 render) N=$(python3 -c "import json;print(round(json.load(open('$D/timeline.json'))['end']*24))")
  node scripts/render.mjs $D full 0 0 >/dev/null 2>&1 || true   # prepares page.html, clears frames
  rm -rf $D/build/frames; mkdir -p $D/build/frames
