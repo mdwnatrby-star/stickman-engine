@@ -24,22 +24,25 @@ def gen_with_retries(title,d,voice,bump):
         k+=1;w=min(60*2**k,600)
         if spent+w>float(os.environ.get('OUTAGE_WAIT',3600)):raise SystemExit('LLM outage longer than OUTAGE_WAIT, stopping without a draft for: '+title)
         print('gen.py rc=%d (LLM outage or crash), pause %ds then retry same topic'%(rc,w),flush=True);time.sleep(w);spent+=w
+def reject(title,d,why):
+    open(ST+'/rejects.tsv','a',encoding='utf8').write('%s\t%s\t%s\n'%(day,title,why[:400]));topics.mark(title,ST+'/topics_done.txt');print('REJECTED topic',title,'->',why[:200],flush=True)
 for n in range(a.count):
     s=ch['series'][(len(fp.load(ST+'/index.tsv'))+n)%len(ch['series'])];voice=ch.get('voice','am_michael');ok=False
-    for pick in range(5):   # a rejected draft means the topic is dropped and the next fresh topic is tried; nothing is shown to anyone
+    for pick in range(6):   # a rejected draft, or a render that still fails its own review after 3 tries, drops the topic; the next fresh topic is tried; nothing is shown to anyone
         title=topics.fresh(s['source'],seed=n+int(day.replace('-',''))+pick*13,state=ST)
         slug=re.sub(r'[^a-z0-9]+','-',title.lower()).strip('-')[:40];d='%s/%s/%s'%(a.out,day,slug)
         if gen_with_retries(title,d,voice,0)==3:
-            why=open(d+'/rejected.txt',encoding='utf8').read().replace('\n',' || ')[:400] if os.path.exists(d+'/rejected.txt') else 'LLM unavailable'
-            open(ST+'/rejects.tsv','a',encoding='utf8').write('%s\t%s\t%s\n'%(day,title,why));topics.mark(title,ST+'/topics_done.txt');print('REJECTED topic',title,'->',why[:200],flush=True);continue
+            reject(title,d,open(d+'/rejected.txt',encoding='utf8').read().replace('\n',' || ') if os.path.exists(d+'/rejected.txt') else 'LLM unavailable');continue
+        weak=['not reviewed']
+        for attempt in range(3):   # internal self-review loop: regenerate the render on a weak result, silently
+            if attempt and gen_with_retries(title,d,voice,attempt*101)==3:break
+            stages(d,voice)
+            subprocess.call(['python3','scripts/check.py',d]);weak=json.load(open(d+'/weak.json'))
+            weak=[w for w in weak if not w.startswith('overflow')]   # sub-pixel label shrink is cosmetic
+            if not weak:break
+        if weak:reject(title,d,'still weak after 3 renders: '+'; '.join(weak));continue   # never counted as made: unsupported claims, duration outside 60-90s, overlap, blank first frame
         ok=True;break
-    if not ok:raise SystemExit('no acceptable topic found after 5 tries')
-    for attempt in range(3):   # internal self-review loop: regenerate the render on a weak result, silently
-        if attempt:gen_with_retries(title,d,voice,attempt*101)
-        stages(d,voice)
-        subprocess.call(['python3','scripts/check.py',d]);weak=json.load(open(d+'/weak.json'))
-        weak=[w for w in weak if not w.startswith('overflow')]   # sub-pixel label shrink is cosmetic
-        if not weak:break
+    if not ok:raise SystemExit('no acceptable topic found after 6 tries')
     m=json.load(open(d+'/meta.json'));L=json.load(open(d+'/lines.json'))
     rec=fp.make(d,m['seq'],m['hue'],m['pal'],m['speed'],L);fp.append(ST+'/index.tsv',rec,title)
     topics.mark(title,ST+'/topics_done.txt');made.append((d+'/out.mp4',title,s['id']))
