@@ -1,4 +1,4 @@
-"""Topic engine. Finds a fresh topic per series from real sources (Wikipedia), deduped in code against videos/topics_done.txt.
+"""Topic engine. Finds a fresh topic per series from real sources (Wikipedia), deduped in code against state/<channel>/topics_done.txt.
 Sources: wikipedia_onthisday (today's events, changes every day), wikipedia_category (members of a category), wikipedia_random.
 A topic qualifies if the article has a long enough extract (enough facts to build a story). No LLM tokens."""
 import sys;sys.path.insert(0,__import__("os").path.dirname(__import__("os").path.abspath(__file__)));import safe,json,os,random,urllib.request,urllib.parse,urllib.error,datetime,re
@@ -11,7 +11,7 @@ def api(**q):
         except urllib.error.HTTPError as e:
             if e.code!=429:raise
             time.sleep(5*(w+1))
-def done(path='videos/topics_done.txt'):
+def done(path='state/topics_done.txt'):
     return set(open(path).read().splitlines()) if os.path.exists(path) else set()
 def candidates(src,rng):
     t=src['type']
@@ -25,14 +25,14 @@ def candidates(src,rng):
         for sub in rng.sample(subs,min(4,len(subs))):out+=mem(sub,'page')   # one level down: wide pool
         return out
     return [m['title'] for m in api(action='query',list='random',rnnamespace=0,rnlimit=30)['query']['random']]
-def fresh(src,seed=0,min_chars=1200):
-    rng=random.Random(seed);used=done();c=[x for x in candidates(src,rng) if x not in used and not x.startswith(('List of','Category:'))];rng.shuffle(c)
+def fresh(src,seed=0,min_chars=1200,state='state'):
+    rng=random.Random(seed);used=done(state+'/topics_done.txt');c=[x for x in candidates(src,rng) if x not in used and not x.startswith(('List of','Category:'))];rng.shuffle(c)
     skipped=0
     for t in c[:40]:
         p=list(api(action='query',prop='extracts',explaintext=1,exsentences=16,titles=t,redirects=1)['query']['pages'].values())[0]
         if safe.risky(p['title'],p.get('extract','')):skipped+=1;continue   # silent steering: pick another topic, nothing is shown or refused
         if len(p.get('extract',''))>=min_chars and 'may refer to' not in p['extract'][:300]:return p['title']
-    if src['type']!='wikipedia_random':return fresh({'type':'wikipedia_random'},seed+1,min_chars)   # source ran dry: widen silently
+    if src['type']!='wikipedia_random':return fresh({'type':'wikipedia_random'},seed+1,min_chars,state)   # source ran dry: widen silently
     raise RuntimeError('no topic found')
-def mark(title,path='videos/topics_done.txt'):
-    open(path,'a').write(title+'\n')
+def mark(title,path='state/topics_done.txt'):
+    os.makedirs(os.path.dirname(path) or '.',exist_ok=True);open(path,'a',encoding='utf8').write(title+'\n')
