@@ -67,7 +67,7 @@ function figure(x,y,s,p0,o={}){
  return{hL:tr(la[1]),hR:tr(ra[1]),head:tr(hd),sh:tr(sh)}}
 // ---------- props ----------
 function rr(x,y,w,h,r){X.beginPath();X.roundRect(x,y,w,h,r)}
-function txt(s,x,y,size,col=INK,al='center',wt='800'){X.font=`${wt} ${size}px 'Noto Sans','DejaVu Sans',sans-serif`;X.fillStyle=col;X.textAlign=al;X.textBaseline='middle';X.fillText(s,x,y)}
+window.TXB=[];function txt(s,x,y,size,col=INK,al='center',wt='800'){X.font=`${wt} ${size}px 'Noto Sans','DejaVu Sans',sans-serif`;{const w=X.measureText(s).width,m=X.getTransform();const sc=Math.hypot(m.a,m.b);window.TXB.push({s,x:m.a*x+m.c*y+m.e,y:m.b*x+m.d*y+m.f,w:w*sc,h:size*sc*.8,al})}X.fillStyle=col;X.textAlign=al;X.textBaseline='middle';X.fillText(s,x,y)}
 function phone(x,y,w,h,rot=0,sc=1){X.save();X.translate(x,y);X.rotate(D(rot));X.scale(sc,sc);
  X.fillStyle='rgba(0,0,0,.14)';rr(-w/2+8,-h/2+14,w,h,34);X.fill();
  X.fillStyle=INK;rr(-w/2,-h/2,w,h,34);X.fill();X.fillStyle='#fff';rr(-w/2+10,-h/2+10,w-20,h-20,26);X.fill();
@@ -101,14 +101,14 @@ function caption(t){let i=-1;for(let k=0;k<TL.starts.length;k++)if(t>=TL.starts[
  const parts=cc.map(k=>ws[k].toUpperCase());const widths=parts.map(p=>X.measureText(p+' ').width);const tw=widths.reduce((a,b)=>a+b,0)-X.measureText(' ').width;
  const y=1085;X.fillStyle='rgba(27,27,31,.94)';X.strokeStyle='rgba(255,255,255,.55)';X.lineWidth=3;rr(360-tw/2-28,y-46,tw+56,92,28);X.fill();X.stroke();
  let x=360-tw/2;cc.forEach((k,j)=>{X.textAlign='left';X.textBaseline='middle';X.fillStyle=k==cur?YEL:'#fff';X.font=`900 ${size}px 'Noto Sans',sans-serif`;X.fillText(parts[j],x,y+3);x+=widths[j]});}
-window.renderAt=function(t){
+window.renderAt=function(t){window.TXB.length=0;
  let i=0;for(let k=0;k<sceneStart.length;k++)if(t>=sceneStart[k])i=k;
  const s0=sceneStart[i],s1=i+1<sceneStart.length?sceneStart[i+1]:END;const u=t-s0-0,d=s1-s0;
  bg(i,t);X.save();
  const zz=ZM[i],k_=eio((t-s0)/d),z=lerp(zz[0],zz[1],k_);X.translate(zz[2],zz[3]);X.scale(z,z);X.translate(-zz[2],-zz[3]);
  SC[i](u,t,d);X.restore();
  // transition pop-in flash
- const fi=cl(1-(t-s0)/.18);if(fi>0&&i>0){X.fillStyle=`rgba(244,239,230,${fi*.85})`;X.fillRect(0,0,W,H)}
+ const fi=cl(1-(t-s0)/.12);if(fi>0&&i>0){X.fillStyle=`rgba(244,239,230,${fi*.4})`;X.fillRect(0,0,W,H)}
  const fo=cl((t-(END-.5))/.5);
  caption(t);
  // progress bar
