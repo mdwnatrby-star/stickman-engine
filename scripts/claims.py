@@ -30,6 +30,17 @@ def spelled(s):
             v=UNITS[w]*100+TENS[tk[i+1]];j=i+2
             if j<len(tk) and tk[j] in UNITS and 1<=UNITS[tk[j]]<=9:v+=UNITS[tk[j]];j+=1
             out.add(str(v));i=j;continue
+        if w=='twenty' and i+1<len(tk) and tk[i+1] in UNITS and 10<=UNITS[tk[i+1]]<=19:   # twenty ten, twenty sixteen
+            out.add(str(2000+UNITS[tk[i+1]]));i+=2;continue
+        if w=='two' and i+1<len(tk) and tk[i+1]=='thousand':   # two thousand six, two thousand twenty one
+            v=2000;j=i+2
+            if j<len(tk) and tk[j] in TENS:
+                v+=TENS[tk[j]];j+=1
+                if j<len(tk) and tk[j] in UNITS and 1<=UNITS[tk[j]]<=9:v+=UNITS[tk[j]];j+=1
+            elif j<len(tk) and tk[j] in UNITS and UNITS[tk[j]]>=1:v+=UNITS[tk[j]];j+=1
+            out.add(str(v));i=j;continue
+        if w in UNITS and 11<=UNITS[w]<=19 and i+1<len(tk) and tk[i+1]=='hundred':   # thirteen hundred
+            out.add(str(UNITS[w]*100));i+=2;continue
         if w=='twenty' and i+1<len(tk) and tk[i+1] in TENS:   # twenty twenty five
             v=2000+TENS[tk[i+1]];j=i+2
             if j<len(tk) and tk[j] in UNITS and 1<=UNITS[tk[j]]<=9:v+=UNITS[tk[j]];j+=1
@@ -48,7 +59,7 @@ def nums(s):
     prev=''
     for w in words(s):
         lw=w.lower().strip("'-");pv,prev=prev,lw
-        if lw=='hundred' and (pv in UNITS or pv in TENS):continue   # 'two hundred' is already 200 in spelled()
+        if (lw=='hundred' and (pv in UNITS or pv in TENS)) or (lw=='thousand' and pv=='two'):continue   # 'two hundred' is already 200 in spelled()
         if re.search(r'\d',lw):out.add(re.sub(r'[^\d.]','',lw).strip('.') or lw)
         elif lw in NUM and lw not in UNITS and lw not in TENS and lw not in('first','second','third','half'):out.add(NUM[lw])   # 'one'/'first' are too often plain words
     return out
@@ -63,7 +74,7 @@ def check(lines,src):
     for li,line in enumerate(lines):
         for sen in sents(line):
             cw=content(sen);n=nums(sen);nm=[x for x in names(sen) if x.lower() not in STOP]
-            hedge=bool(re.search(r"\b(might|may|could|seems?|sounds?|feels?|imagine|picture|think|maybe|perhaps|probably|wonder|ask yourself|looks like|simple)\b",sen,re.I))
+            hedge=bool(re.search(r"\b(might|may|could|seems?|sounds?|feels?|imagine|picture|think|maybe|perhaps|probably|wonder|ask yourself|looks like|simple|let us|let's|did you know|here are|here is)\b",sen,re.I))
             factual=bool(n or nm or (len(words(sen))>=9 and not sen.rstrip().endswith('?') and not hedge))
             if sen.rstrip().endswith('?') or len(words(sen))<=5:factual=bool(n)   # questions and short lines are framing unless they state a number
             best=(0.0,'')
