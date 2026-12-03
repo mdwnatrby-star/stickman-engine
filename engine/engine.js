@@ -96,6 +96,7 @@ function caption(t){let i=-1;for(let k=0;k<TL.starts.length;k++)if(t>=TL.starts[
  let cur=0;for(let k=0;k<ws.length;k++)if(t>=tim[k])cur=k;
  // chunks of ~3-4 words / <= 22 chars
  const ch=[];let c=[];let len=0;ws.forEach((w,k)=>{if(len+w.length>17&&c.length){ch.push(c);c=[];len=0}c.push(k);len+=w.length+1;if(/[.,?:]$/.test(w)&&c.length>=2){ch.push(c);c=[];len=0}});if(c.length)ch.push(c);
+ const mergeShort=(ch,ws)=>{for(let i=ch.length-1;i>0;i--){if(ch[i].length==1){const len=a=>a.map(k=>ws[k]).join(' ').length;if(len(ch[i-1].concat(ch[i]))<=19){ch[i-1]=ch[i-1].concat(ch[i]);ch.splice(i,1)}}}return ch};mergeShort(ch,ws);
  const cc=ch.find(a=>a.includes(cur))||ch[0];
  const size=48;X.font=`900 ${size}px 'Noto Sans',sans-serif`;
  const parts=cc.map(k=>ws[k].toUpperCase());const widths=parts.map(p=>X.measureText(p+' ').width);const tw=widths.reduce((a,b)=>a+b,0)-X.measureText(' ').width;
