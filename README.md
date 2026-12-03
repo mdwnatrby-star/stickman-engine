@@ -3,7 +3,7 @@
 An installable video factory. Point an outside agent at this repo, say "make 4 videos a day on channel X", and it needs nothing else: no review, no prompts, no questions.
 
 ```
-bin/make-videos --channel channel.json --count 4
+bash bin/make-videos --channel channel.json --count 4
 ```
 
 Each video: a real topic found from a real source, a script written from that source's facts, a composed scene structure, a voice, rendered stick-figure animation (drawn in code), a self-review, and a saved fingerprint. 720x1280, about 75 seconds.
