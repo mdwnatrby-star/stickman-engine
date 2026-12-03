@@ -1,5 +1,5 @@
 """usage: python3 scripts/tts.py <videoDir> [voice] [speed]
-Reads <videoDir>/lines.json, synthesizes each line with Kokoro-82M (free, Apache-2.0, CPU) by default.
+Reads <videoDir>/lines.json, synthesizes each line with Gemini TTS when GEMINI_API_KEY is set (default auto), otherwise Kokoro-82M (free, Apache-2.0, CPU). Voice, style and pace follow the script mood (scripts/mood.py), forced by mood.txt.
 OPTIONAL backend: TTS_BACKEND=gemini plus GEMINI_API_KEY in the environment uses Google's Gemini TTS (official API, google-genai SDK). The key is read from the environment only and is never written to disk or committed.
 Any failure (no key, no SDK, 429 after retries, other error) throws away the Gemini audio of that video and redoes the WHOLE video with Kokoro, so one video never mixes two voices. The backend used is written to timeline.json as tts_backend.
 aligns real word times with faster-whisper, writes <videoDir>/timeline.json and build/voice.wav.
@@ -7,18 +7,26 @@ Models: kokoro-v1.0.onnx + voices-v1.0.bin from github.com/thewh1teagle/kokoro-o
 import sys,json,os,io,time,base64,numpy as np,soundfile as sf,wave
 from kokoro_onnx import Kokoro
 from faster_whisper import WhisperModel
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from mood import MOODS,mood as pick_mood
 d=sys.argv[1];voice=sys.argv[2] if len(sys.argv)>2 else 'am_michael';speed=float(sys.argv[3]) if len(sys.argv)>3 else 1.0
-BACKEND=os.environ.get('TTS_BACKEND','kokoro').lower();GKEY=os.environ.get('GEMINI_API_KEY','')
-GMODEL=os.environ.get('GEMINI_TTS_MODEL','gemini-3.8-flash-tts');GVOICE=os.environ.get('GEMINI_TTS_VOICE','Kore')
+BACKEND=os.environ.get('TTS_BACKEND','auto').lower();GKEY=os.environ.get('GEMINI_API_KEY','')
+L=json.load(open(d+'/lines.json'))
+MD=open(d+'/mood.txt').read().strip() if os.path.exists(d+'/mood.txt') else pick_mood(L)
+MD=MD if MD in MOODS else 'neutral';M=MOODS[MD]
+if not os.environ.get('TTS_VOICE_FIXED'):voice=M['k'];speed=speed*M['f']
+GMODEL=os.environ.get('GEMINI_TTS_MODEL','gemini-3.8-flash-tts');GVOICE=os.environ.get('GEMINI_TTS_VOICE') or M['g']
 def gemini_all(L,speed):
     """Audio for every line from Gemini TTS, or None on any problem (caller then uses Kokoro for the whole video)."""
-    if BACKEND!='gemini':return None
-    if not GKEY:print('tts: TTS_BACKEND=gemini but GEMINI_API_KEY is not set, using Kokoro');return None
+    if BACKEND not in('gemini','auto'):return None
+    if not GKEY:
+        if BACKEND=='gemini':print('tts: GEMINI_API_KEY is not set, using Kokoro')
+        return None
     try:
         from google import genai
         client=genai.Client(api_key=GKEY,http_options={'api_version':'v1beta'})
     except Exception as e:print('tts: google-genai unavailable (%s), using Kokoro'%type(e).__name__);return None
-    style='clear, warm explainer narration'+(', at a brisk pace' if speed>1.1 else '')
+    style=M['style']+(', at a brisk pace' if speed>1.15 else '')
     out=[]
     for i,line in enumerate(L):
         for attempt in range(3):
@@ -35,11 +43,11 @@ def gemini_all(L,speed):
                 print('tts: Gemini failed on line %d (%s), using Kokoro for the whole video'%(i,type(e).__name__));return None
     return out
 KD=os.environ.get('KOKORO_DIR','/tmp/kk');GAP=float(os.environ.get('GAP',0.5));LEAD=0.4;TAIL=2.4
-L=json.load(open(d+'/lines.json'));os.makedirs(d+'/build/audio',exist_ok=True)
+os.makedirs(d+'/build/audio',exist_ok=True)
 PRE=gemini_all(L,speed);k=None if PRE else Kokoro(KD+'/kokoro-v1.0.onnx',KD+'/voices-v1.0.bin');wm=WhisperModel('tiny.en',device='cpu',compute_type='int8')
 sr=24000;mism=[];segs=[];wt=[];t=LEAD;starts=[];durs=[]
 for i,line in enumerate(L):
-    a,s=(PRE[i],24000) if PRE else k.create(line,voice=voice,speed=speed,lang='en-us' if voice[0]=='a' else 'en-gb')
+    a,s=(PRE[i],24000) if PRE else k.create(line,voice=voice,speed=speed,lang=M['lang'] if not os.environ.get('TTS_VOICE_FIXED') else ('en-us' if voice[0]=='a' else 'en-gb'))
     a=np.asarray(a,dtype=np.float32)
     # trim leading/trailing silence
     nz=np.where(np.abs(a)>0.01)[0];a=a[max(0,nz[0]-int(.02*s)):nz[-1]+int(.12*s)]
@@ -55,5 +63,5 @@ for s0,a in segs:tot[s0:s0+len(a)]+=a
 np.save(d+'/build/voice.npy',tot)
 hop=sr//48;env=[float(np.sqrt((tot[j:j+hop*2]**2).mean())) for j in range(0,len(tot)-hop,hop)]
 m=np.percentile(env,95);env=[round(min(1,e/m),3) for e in env]
-json.dump({'lines':L,'starts':starts,'durs':durs,'end':end,'env':env,'envfps':48,'wt':wt,'voice':voice if not PRE else 'gemini:'+GVOICE,'tts_backend':'gemini' if PRE else 'kokoro','sr':sr,'align_mismatch':mism},open(d+'/timeline.json','w'))
-print('end',end,'voice',voice)
+json.dump({'lines':L,'starts':starts,'durs':durs,'end':end,'env':env,'envfps':48,'wt':wt,'voice':voice if not PRE else 'gemini:'+GVOICE,'tts_backend':'gemini' if PRE else 'kokoro','mood':MD,'sr':sr,'align_mismatch':mism},open(d+'/timeline.json','w'))
+print('end',end,'mood',MD,'voice',voice)
