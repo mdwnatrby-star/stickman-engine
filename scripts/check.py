@@ -16,6 +16,20 @@ if I:
 if P:
     pk=float(P[-1]);info.append('true peak %.1f dBFS'%pk)
     if pk>-0.5:weak.append('peak hot %.1f'%pk)
+# audio checked in code (no ears): silence gaps inside the speech, clipping, dropouts
+sd=subprocess.run(['ffmpeg','-nostats','-i',d+'/out.mp4','-af','silencedetect=noise=-42dB:d=0.9','-f','null','-'],capture_output=True,text=True).stderr
+st=[float(x) for x in re.findall(r'silence_start: (-?[\d.]+)',sd)];en=[float(x) for x in re.findall(r'silence_end: (-?[\d.]+)',sd)]
+gaps=[(a,b) for a,b in zip(st,en) if a>0.3 and b<dur-0.3]
+info.append('audio gaps over 0.9s inside video: %d'%len(gaps))
+if gaps:weak.append('silence gaps inside video: '+', '.join('%.1f-%.1fs'%g for g in gaps[:4]))
+ast=subprocess.run(['ffmpeg','-nostats','-i',d+'/out.mp4','-af','astats=metadata=0','-f','null','-'],capture_output=True,text=True).stderr
+cl=re.findall(r'Number of samples at peak: (\d+)|Peak level dB: (-?[\d.inf]+)',ast)
+pk_db=[x[1] for x in cl if x[1]];pk_n=[int(x[0]) for x in cl if x[0]]
+if pk_db and pk_db[-1] not in('-inf',) and float(pk_db[-1])>=-0.1:weak.append('clipping: sample peak %s dBFS'%pk_db[-1])
+if 'Flat factor' in ast:
+    ff=[float(x) for x in re.findall(r'Flat factor: ([\d.]+)',ast)]
+    if ff and ff[-1]>1.0:weak.append('flat-topped samples (clipping) flat factor %.1f'%ff[-1])
+info.append('sample peak %s dBFS'%(pk_db[-1] if pk_db else '?'))
 c=json.loads(subprocess.check_output(['node','scripts/check.mjs',d]).decode().strip().splitlines()[-1])
 for k,l in(('warn','overflow'),('captionOverflow','caption overflow'),('frozen','frozen scenes')):
     if c[k]:weak.append('%s: %s'%(l,c[k]))
