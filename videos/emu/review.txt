@@ -1,0 +1,13 @@
+SELF-REVIEW videos/emu
+duration 86.2s | loudness -17.3 LUFS | true peak -1.5 dBFS | word alignment interpolated on 5 of 9 lines
+RULE: - Similar or repetitive content with low educational value, commentary, narratives, or minimal variation across videos
+  MEASURED: max line-text similarity to earlier videos 0.00 (minhash of word 2-grams); specific lines 6/9
+RULE: - Videos where characters are put in the same situation over and over again with the same outcome (i.e., using a highly similar storyline template across multiple videos)
+  MEASURED: scene-type sequence HSNLLLCSX; max sequence similarity to earlier videos 0.00; hue 263
+RULE: - Image slideshows, templated storylines, or scrolling text with minimal or no narrative, commentary, or educational value
+  MEASURED: each video is built from a real source (https://en.wikipedia.org/wiki/Emu_War) with named facts; 6/9 of lines carry a name or number from it
+RULE: - AI-generated content made with generic or unoriginal templates giving the impression of mass production without adding the creator’s original, authentic insights or perspective
+  MEASURED: structure composed from seeded parameters (sequence HSNLLLCSX), not a fixed template; source-copy 0.6% of 6-grams
+RULE: Reused content refers to channels that repurpose content that’s already on YouTube or another online source without adding significant original commentary, substantive modifications, or educational or entertainment value. Reused content may also be known as duplicative or scraped content (taking unique or original content from other websites and publishing it as your own).
+  MEASURED: script is a retelling: 0.6% of its 6-grams appear in the source article
+WEAK POINTS (regenerated automatically if any): overflow: ['text too wide: AFTER WWI']
