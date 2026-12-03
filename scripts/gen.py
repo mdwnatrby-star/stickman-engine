@@ -6,9 +6,9 @@ Source question/story -> composed video spec -> script. No fixed arcs and no han
 4. Plain-code steering (zero LLM tokens, never refuses): fingerprint similarity vs scripts/../videos/fingerprints.bin, source-copy check, specificity check.
 5. Writes lines.json, scenes.js, sfx.json, meta.json. Build + check run next (scripts/build_parallel.sh, scripts/check.py)."""
 import sys,json,re,os,time,hashlib,random,colorsys,urllib.request,urllib.error,urllib.parse
-sys.path.insert(0,os.path.dirname(__file__));import fp,safe
+sys.path.insert(0,os.path.dirname(__file__));import fp,safe,claims
 title,out=sys.argv[1],sys.argv[2];voice=sys.argv[3] if len(sys.argv)>3 else 'am_michael'
-IDX='videos/fingerprints.bin'
+IDX=os.environ.get('STATE_DIR','state')+'/index.tsv'
 ICONS=['lock','key','phone','money','clock','heart','warning','check','cross','shield','mail','cart','bulb','bed','water','apple','star','moon','screen','globe','flag','bird','tree','fire','book','crown','ship','rocket','atom','sun','cloud','house','car','plane','people','magnifier','map','hourglass','bolt','mountain','paw','fish','flower','tank']
 ALIAS={'bird':['emu','bird','eagle','owl','penguin','flock','feather'],'paw':['animal','dog','cat','wolf','bear','lion','horse','pet'],'fish':['fish','shark','ocean','whale','sea'],'tank':['tank','machine-gun','gun','army','war','soldier','military','battle'],'flag':['flag','nation','country','government','republic'],'crown':['king','queen','emperor','royal','empire','throne'],'ship':['ship','boat','navy','voyage','sail'],'plane':['plane','flight','aircraft','airport','pilot'],'rocket':['rocket','space','launch','satellite','moon landing'],'atom':['atom','physics','nuclear','particle','quantum','electron'],'fire':['fire','burn','flame','explosion'],'book':['book','written','novel','library','study','paper'],'map':['map','border','territory','region','explor'],'globe':['world','global','earth','international'],'people':['people','crowd','farmers','veterans','population','public','villagers','citizens'],'money':['money','cost','price','pay','tax','depression','economy','wage','debt'],'hourglass':['years','century','time','later','history','ancient'],'bolt':['electric','energy','lightning','power','shock'],'mountain':['mountain','volcano','peak','himalaya','alps'],'tree':['tree','forest','plant','wood','jungle'],'sun':['sun','solar','heat','summer'],'cloud':['weather','storm','rain','climate','cloud'],'house':['house','home','village','town','city'],'car':['car','road','vehicle','driver','traffic'],'magnifier':['investigat','discover','search','detective','evidence','found'],'heart':['love','heart','health','blood'],'bulb':['idea','invent','theory','clever','discover'],'lock':['secret','password','lock','secure','locked'],'warning':['danger','warning','risk','threat','crisis'],'flower':['flower','garden','bloom']}
 def pick_icon(name,text):
@@ -144,6 +144,8 @@ for attempt in range(6):
     except Exception as e:
         print('attempt',attempt,'LLM/parse failure',repr(e)[:100]);extra='Your previous answer did not match the required JSON shape or scene count. Follow it exactly.';continue
     pr,m=gates(lines,text)
+    notes,cbad=claims.check(lines,text)
+    if cbad:pr.append('unsupported claims, rewrite these sentences so every fact is stated in the source: '+' | '.join(n['sentence'] for n in cbad[:4]))
     bad=safe.risky_script(lines)
     if bad:pr.append('keep the wording family-friendly and advertiser-friendly: no graphic or sensitive detail (%s)'%', '.join(bad))
     rec=fp.make(out,''.join(LET[t] for t in seq),hue,sty['pal'],speed,lines);cmp=fp.compare(rec,old)
@@ -151,12 +153,18 @@ for attempt in range(6):
     top=max([c[0] for c in cmp],default=0)
     print('attempt',attempt,'seq',''.join(LET[t] for t in seq),m,'max text sim %.2f'%top,'blocked_by',len(blocked),'problems',pr)
     if blocked:pr.append('too close to an earlier video (text similarity %.2f): use a different angle, different scene mix and different wording'%top)
-    cand=(len(pr),top,(seq,sty,hue,speed,gap,lines,sc,m,cmp))
+    cand=(len(pr),top,(seq,sty,hue,speed,gap,lines,sc,m,cmp,notes,pr))
     if best is None or cand[:2]<best[:2]:best=cand
     if not pr:break
     extra='Previous attempt failed: '+'; '.join(pr)+'. Fix this.'
 if not best:sys.exit('LLM unreachable, no script produced')
-seq,sty,hue,speed,gap,lines,sc,m,cmp=best[2]
+seq,sty,hue,speed,gap,lines,sc,m,cmp,notes,pr=best[2]
+m['claims']='%d factual sentences, %d unsupported'%(sum(n['kind']=='factual' for n in notes),sum(n['status']=='UNSUPPORTED' for n in notes))
+m['retries']=attempt
+open(out+'/claims.json','w',encoding='utf8').write(json.dumps(notes,indent=1,ensure_ascii=False));open(out+'/claims.txt','w',encoding='utf8').write(claims.report(notes)+'\n')
+REJECT=[x for x in pr if x.startswith(('unsupported','only','copies','keep the wording','too close'))]
+if REJECT:
+    open(out+'/rejected.txt','w',encoding='utf8').write('\n'.join(REJECT)+'\n');print('REJECTED draft after %d attempts: %s'%(attempt+1,' || '.join(REJECT))[:600]);sys.exit(3)
 json.dump(lines,open(out+'/lines.json','w'),indent=1)
 open(out+'/scenes.js','w').write('const SPEC='+json.dumps({'title':real,'style':sty,'scenes':sc})+';\n'+open('engine/templates.js').read())
 sfx=[{'scene':0,'at':.05,'kind':'pop'}]
@@ -167,5 +175,5 @@ for i,s in enumerate(sc):
 json.dump(sfx,open(out+'/sfx.json','w'))
 if os.path.exists(out+'/timeline.json'):os.remove(out+'/timeline.json')
 json.dump({'title':real,'source_url':url,'seq':''.join(LET[t] for t in seq),'hue':hue,'pal':sty['pal'],'speed':speed,'gap':gap,'gates':m,'compare':[{'to':c[5],'text':round(c[0],2),'seq':round(c[1],2),'hue':round(c[2],2)} for c in cmp],'voice':voice},open(out+'/meta.json','w'),indent=1)
-open(out+'/source.txt','w').write('Source: %s\nLicense: CC BY-SA 4.0 (Wikipedia). Script is a retelling, not a copy.\n'%url)
+open(out+'/source.txt','w',encoding='utf8').write('Source: %s\nLicense: CC BY-SA 4.0 (Wikipedia). Script is a retelling, not a copy.\n\n%s\n'%(url,text))
 print('SCRIPT OK',out,'seq',''.join(LET[t] for t in seq),'speed',speed,'gap',gap)
