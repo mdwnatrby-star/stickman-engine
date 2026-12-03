@@ -83,21 +83,47 @@ Return ONLY JSON: {"scenes":[ one object per scene, in order ]}. Shapes per type
 ICON is any word naming a drawable object, ideally one of: %s. EMO is one of: %s.
 Each line is spoken aloud: plain short sentences, about %d words (range %d-%d). The lines together must tell one coherent story or argument with a beginning, a turn and an ending. Tags are UPPERCASE, max 18 characters. No markdown.
 %s"""
+CACHE=os.environ.get('LLM_CACHE','.cache/llm')   # inside the repo dir (gitignored), survives /tmp cleaning and reruns
+PROVIDERS=[('pollinations','https://text.pollinations.ai/openai','openai',{}),
+ ('llm7:gpt-oss','https://api.llm7.io/v1/chat/completions','gpt-oss:20b',{'Authorization':'Bearer unused'}),
+ ('llm7:nemo','https://api.llm7.io/v1/chat/completions','mistral-Nemo-Instruct-2407',{'Authorization':'Bearer unused'})]
+T_END=time.time()+float(os.environ.get('TOPIC_BUDGET',1200))   # one wall-clock budget for the whole topic
+if os.environ.get('GEMINI_API_KEY'):   # optional first choice when a key is in the environment (never stored in the repo); model id is configurable, NOT tested against the real API
+    GM=os.environ.get('GEMINI_TEXT_MODEL','gemini-3.8-flash')
+    PROVIDERS.insert(0,('gemini','https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent'%GM,GM,{'x-goog-api-key':os.environ['GEMINI_API_KEY']}))
+DEAD={}   # provider -> unix time before which it is skipped (quota/budget messages, 402/429)
 def ask(prompt):
-    ck='/tmp/llmcache/'+hashlib.md5(prompt.encode()).hexdigest()
-    os.makedirs('/tmp/llmcache',exist_ok=True)
+    ck=CACHE+'/'+hashlib.md5(prompt.encode()).hexdigest()
+    os.makedirs(CACHE,exist_ok=True)
     if os.path.exists(ck):return json.load(open(ck))
     r=_ask(prompt);json.dump(r,open(ck,'w'));return r
 def _ask(prompt):
-    body=json.dumps({"model":"openai","messages":[{"role":"user","content":prompt}]}).encode()
-    for w in range(8):
+    """Free endpoints only. Rotates providers; a provider that answers with a quota/budget/rate message is skipped until its retry time;
+    backoff with jitter; gives up after TOPIC_BUDGET seconds (default 900) so one stalled topic cannot freeze a run (exit code 4)."""
+    t_end=T_END;k=0;err=''
+    while time.time()<t_end:
+        live=[p for p in PROVIDERS if DEAD.get(p[0],0)<=time.time()]
+        if not live:
+            w=min(max(5,min(DEAD.values())-time.time()),60,t_end-time.time());print('all providers cooling down, waiting %ds'%w,flush=True);time.sleep(max(w,1));continue
+        name,url,model,hdr=live[k%len(live)];k+=1
+        gem=name=='gemini'
+        body=json.dumps({"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"responseMimeType":"application/json"}} if gem else {"model":model,"messages":[{"role":"user","content":prompt}]}).encode()
         try:
-            c=json.loads(get('https://text.pollinations.ai/openai',body,{'Content-Type':'application/json'}))['choices'][0]['message']['content'];break
+            r_=json.loads(get(url,body,{'Content-Type':'application/json',**hdr}))
+            c=r_['candidates'][0]['content']['parts'][0]['text'] if gem else r_['choices'][0]['message']['content']
+            m=re.search(r'\{.*\}',c,re.S)
+            if not m:
+                err='%s: no JSON in answer (%s)'%(name,c[:80].replace('\n',' '))
+                if re.search(r'budget|quota|allowance|rate',c,re.I):DEAD[name]=time.time()+300
+                print(err,flush=True);continue
+            return json.loads(m.group(0))
         except urllib.error.HTTPError as e:
-            if e.code not in(402,429,502,503):raise
-            print('rate limited',e.code,'waiting');time.sleep(25)
-    else:raise RuntimeError('LLM rate limited')
-    return json.loads(re.search(r'\{.*\}',c,re.S).group(0))
+            txt=e.read().decode('utf8','ignore');mm=re.search(r'retry in (\d+) seconds',txt)
+            DEAD[name]=time.time()+(int(mm.group(1)) if mm else 90)+random.random()*10;err='%s HTTP %s'%(name,e.code);print(err,flush=True)
+            if e.code not in(400,401,402,403,404,429,500,502,503,504):raise
+        except (json.JSONDecodeError,urllib.error.URLError,TimeoutError,OSError) as e:
+            err='%s %s'%(name,type(e).__name__);print(err,flush=True);DEAD[name]=time.time()+30;time.sleep(2)
+    raise RuntimeError('LLM unavailable after budget: '+err)
 def clean(s):
     s=str(s).replace('—',', ').replace('–','-').replace('"',"'").replace('\u2019',"'").replace('\u2018',"'").replace('\u201c',"'").replace('\u201d',"'")
     return re.sub(r'\s+',' ',re.sub(r'([,;:?!])(?=[A-Za-z])',r'\1 ',s)).strip()
@@ -142,7 +168,9 @@ for attempt in range(6):
         j=ask(PROMPT%(real,text,nl,', '.join('%d:%s'%(i+1,t) for i,t in enumerate(seq)),'\n'.join('%s: %s'%(t,FIELDS[t]) for t in dict.fromkeys(seq)),', '.join(ICONS),', '.join(EMOS),per,per-5,per+6,extra))
         lines,sc=build(seq,j)
     except Exception as e:
-        print('attempt',attempt,'LLM/parse failure',repr(e)[:100]);extra='Your previous answer did not match the required JSON shape or scene count. Follow it exactly.';continue
+        print('attempt',attempt,'LLM/parse failure',repr(e)[:100],flush=True)
+        if 'LLM unavailable' in str(e):sys.exit(4)
+        extra='Your previous answer did not match the required JSON shape or scene count. Follow it exactly.';continue
     pr,m=gates(lines,text)
     notes,cbad=claims.check(lines,text)
     if cbad:pr.append('unsupported claims, rewrite these sentences so every fact is stated in the source: '+' | '.join(n['sentence'] for n in cbad[:4]))
