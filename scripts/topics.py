@@ -25,13 +25,23 @@ def candidates(src,rng):
         for sub in rng.sample(subs,min(4,len(subs))):out+=mem(sub,'page')   # one level down: wide pool
         return out
     return [m['title'] for m in api(action='query',list='random',rnnamespace=0,rnlimit=30)['query']['random']]
+LOWV=re.compile(r"\b(is|was) (an?|the) [^.]{0,80}?\b(company|corporation|brand|subsidiary|retailer|franchise|conglomerate|manufacturer|restaurant chain|hotel|resort|record label|television network|broadcast(?:ing)? network|commercial|publisher|bank|airline|slang|meme|neologism|colloquial|internet phenomenon|hospital|university|college|school|committee|council|forum|organi[sz]ation|council|stadium|airport|railway station|video game console|console|television series|film series|album|song|single)\b",re.I)
+def lowvalue(title,extract):
+    """Plain-code value filter: skip pages that are about a brand, company, venue, slang term, or a committee. Prefer concepts and events with a lesson or a surprise."""
+    return bool(LOWV.search(extract[:260]))
+def story_score(extract):
+    low=extract.lower();return len(re.findall(r'\b1\d{3}\b|\b20\d\d\b',extract))+3*len(re.findall(r'\b(because|caused|discovered|despite|surprising|unexpected|first|mistake|accident|experiment|paradox|effect|myth|nobody|never)\b',low))
 def fresh(src,seed=0,min_chars=1200,state='state'):
     rng=random.Random(seed);used=done(state+'/topics_done.txt');c=[x for x in candidates(src,rng) if x not in used and not x.startswith(('List of','Category:'))];rng.shuffle(c)
-    skipped=0
+    skipped=0;ok=[]
     for t in c[:40]:
         p=list(api(action='query',prop='extracts',explaintext=1,exsentences=16,titles=t,redirects=1)['query']['pages'].values())[0]
         if safe.risky(p['title'],p.get('extract','')):skipped+=1;continue   # silent steering: pick another topic, nothing is shown or refused
-        if len(p.get('extract',''))>=min_chars and 'may refer to' not in p['extract'][:300]:return p['title']
+        if lowvalue(p['title'],p.get('extract','')):continue   # silent: another topic
+        if len(p.get('extract',''))>=min_chars and 'may refer to' not in p['extract'][:300]:
+            ok.append((story_score(p['extract']),p['title']))
+            if len(ok)>=6:break   # best of six valid candidates: highest story score wins
+    if ok:return max(ok)[1]
     if src['type']!='wikipedia_random':return fresh({'type':'wikipedia_random'},seed+1,min_chars,state)   # source ran dry: widen silently
     raise RuntimeError('no topic found')
 def mark(title,path='state/topics_done.txt'):
