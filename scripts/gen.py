@@ -12,11 +12,15 @@ IDX=os.environ.get('STATE_DIR','state')+'/index.tsv'
 ICONS=['lock','key','phone','money','clock','heart','warning','check','cross','shield','mail','cart','bulb','bed','water','apple','star','moon','screen','globe','flag','bird','tree','fire','book','crown','ship','rocket','atom','sun','cloud','house','car','plane','people','magnifier','map','hourglass','bolt','mountain','paw','fish','flower','tank']
 ALIAS={'bird':['emu','bird','eagle','owl','penguin','flock','feather'],'paw':['animal','dog','cat','wolf','bear','lion','horse','pet'],'fish':['fish','shark','ocean','whale','sea'],'tank':['tank','machine-gun','gun','army','war','soldier','military','battle'],'flag':['flag','nation','country','government','republic'],'crown':['king','queen','emperor','royal','empire','throne'],'ship':['ship','boat','navy','voyage','sail'],'plane':['plane','flight','aircraft','airport','pilot'],'rocket':['rocket','space','launch','satellite','moon landing'],'atom':['atom','physics','nuclear','particle','quantum','electron'],'fire':['fire','burn','flame','explosion'],'book':['book','written','novel','library','study','paper'],'map':['map','border','territory','region','explor'],'globe':['world','global','earth','international'],'people':['people','crowd','farmers','veterans','population','public','villagers','citizens'],'money':['money','cost','price','pay','tax','depression','economy','wage','debt'],'hourglass':['years','century','time','later','history','ancient'],'bolt':['electric','energy','lightning','power','shock'],'mountain':['mountain','volcano','peak','himalaya','alps'],'tree':['tree','forest','plant','wood','jungle'],'sun':['sun','solar','heat','summer'],'cloud':['weather','storm','rain','climate','cloud'],'house':['house','home','village','town','city'],'car':['car','road','vehicle','driver','traffic'],'magnifier':['investigat','discover','search','detective','evidence','found'],'heart':['love','heart','health','blood'],'bulb':['idea','invent','theory','clever','discover'],'lock':['secret','password','lock','secure','locked'],'warning':['danger','warning','risk','threat','crisis'],'flower':['flower','garden','bloom']}
 def pick_icon(name,text):
-    if name in ICONS and name not in('star','check','cross'):return name
-    low=(str(name)+' '+text).lower()
-    for ic_,keys in ALIAS.items():
-        if any(k in low for k in keys):return ic_
-    return name if name in ICONS else 'star'
+    """Keyword-scored icon choice, plain code. An icon the LLM named that has aliases (fire, sun, house, flag ...) is kept only when the line text actually mentions one of them;
+    otherwise the best-scoring alias wins; otherwise a neutral bulb. No wrong specific icon."""
+    low=(text or '').lower()
+    sc={ic_:sum(1 for k in keys if re.search(r'\b'+re.escape(k),low)) for ic_,keys in ALIAS.items()}
+    best=max(sc,key=sc.get) if sc else None
+    if name in ICONS and name not in('star','check','cross'):
+        if name not in ALIAS or sc.get(name,0)>0:return name
+        return best if best and sc[best]>0 else 'bulb'
+    return best if best and sc[best]>0 else ('bulb' if name=='star' else (name if name in ICONS else 'bulb'))
 EMOS=['worried','sad','happy','angry','surprised','thinking','relieved','smug','neutral']
 LET={'hook':'H','story':'S','duo':'D','compare':'C','stat':'N','timeline':'L','step':'P','title':'W','cta':'X'}
 def get(url,body=None,hdr=None):
@@ -45,7 +49,8 @@ def compose1(rng):
             k=rng.choices(list(W),[W[x] for x in W])[0]
             if k==last:continue
             if k=='stat' and body.count('stat')>=2:continue
-            n=rng.randint(2,4) if k in('steps','timeline') else 1
+            if k=='timeline' and 'timeline' in body:continue   # one timeline run per video: runs look alike
+            n=rng.randint(2,3) if k=='timeline' else rng.randint(2,4) if k=='steps' else 1
             if k=='steps':n+=1
             if total+n>target:continue
             body.append(k);last=k;total+=n
@@ -53,7 +58,7 @@ def compose1(rng):
     seq=['hook'];
     for k in body:
         if k=='steps':seq+=['title']+['step']*rng.randint(2,4)
-        elif k=='timeline':seq+=['timeline']*rng.randint(2,4)
+        elif k=='timeline':seq+=['timeline']*rng.randint(2,3)
         else:seq.append(k)
     seq.append('cta')
     h=rng.randrange(360)
@@ -134,6 +139,12 @@ def clean(s):
     return re.sub(r'\s+',' ',re.sub(r'([,;:?!])(?=[A-Za-z])',r'\1 ',s)).strip()
 ic=lambda x,d='star',t='':pick_icon(x,t) if d=='star' else (x if x in ICONS else d)
 em=lambda x,d='neutral':x if x in EMOS else d
+def statfix(v,u,label):
+    """'25-50m' + label 'meters per hour...' showed 'm meters': drop a unit suffix the label already says."""
+    m=re.match(r'^([\d.,\-]+)\s*([A-Za-z%]+)?$',v.strip())
+    if m and m.group(2) and label.lower().split()[:1] and label.lower().split()[0].startswith(m.group(2).lower()[:1]) and m.group(2).isalpha():v=m.group(1)
+    if u and label.lower().startswith(u.lower()):u=''
+    return {'value':v[:7],'unit':u[:3],'label':label[:44]}
 def build(seq,j):
     S=j['scenes'];assert len(S)==len(seq),'scene count';lines=[];sc=[];n=0
     labels=[S[i].get('label','') for i,t in enumerate(seq) if t=='timeline']
@@ -146,7 +157,7 @@ def build(seq,j):
         elif t=='story':d.update(icon=ic(s.get('icon'),'star',L),emotion=em(s.get('emotion')),tag=clean(s['tag']).upper()[:20])
         elif t=='duo':d.update(icon=ic(s.get('icon'),'star',L),emotion=em(s.get('emotion')),react=em(s.get('react'),'worried'),speaker='b' if s.get('speaker')=='b' else 'a',tag=clean(s.get('tag','')).upper()[:20])
         elif t=='compare':d.update(left=clean(s['left'])[:30],right=clean(s['right'])[:30],licon=(lambda x:'cross' if x in('check','cross') else x)(ic(s.get('licon'),'cross')),ricon=(lambda x:'check' if x in('check','cross') else x)(ic(s.get('ricon'),'check')),emotion=em(s.get('emotion'),'thinking'))
-        elif t=='stat':d.update(value=clean(s['value'])[:7],unit=clean(s.get('unit',''))[:3],label=clean(s['label'])[:44],icon=ic(s.get('icon'),'star',L),emotion=em(s.get('emotion'),'surprised'))
+        elif t=='stat':d.update(**statfix(clean(s['value']),clean(s.get('unit','')),clean(s['label'])),icon=ic(s.get('icon'),'star',L),emotion=em(s.get('emotion'),'surprised'))
         elif t=='timeline':d.update(labels=[clean(x).upper()[:16] for x in labels],idx=ti,icon=ic(s.get('icon'),'star',L),tag=clean(s.get('tag','')).upper()[:20]);ti+=1
         elif t=='cta':d.update(tag=clean(s['tag']).upper()[:22],word=clean(s['word'])[:24])
         sc.append(d)
