@@ -1,6 +1,6 @@
 """Tiny per-video fingerprints + plain-code similarity gate. Zero LLM tokens.
 Record = 92 bytes: id(8) scene-type letters(16) hue(u16) palette(u8) speed(u8) minhash 32 x u16 of the lines' word 2-grams.
-Index = one file, records back to back (videos/fingerprints.bin). Compare = integer loops, linear in number of videos."""
+Index = one file, records back to back (state/<channel>/index.tsv, text). Compare = integer loops, linear in number of videos."""
 import struct,zlib,re,os,hashlib,sys,json
 REC=struct.Struct('<8s16sHBB32H');K=32;P=2**31-1
 A=[(zlib.crc32(b'a%d'%i)|1) for i in range(K)];B=[zlib.crc32(b'b%d'%i) for i in range(K)]
@@ -18,8 +18,16 @@ def lev(a,b):
         p=c
     return p[-1]
 def load(path):
+    """Index is a small TEXT file, one video per line: <184 hex chars = the 92-byte record><TAB><title>. Diff-friendly, committed to the repo, survives a fresh clone."""
     if not os.path.exists(path):return []
-    d=open(path,'rb').read();return [REC.unpack_from(d,i) for i in range(0,len(d)-REC.size+1,REC.size)]
+    out=[]
+    for l in open(path,encoding='utf8').read().splitlines():
+        h=l.split('\t')[0].strip()
+        if len(h)==REC.size*2:out.append(REC.unpack(bytes.fromhex(h)))
+    return out
+def append(path,rec,title=''):
+    os.makedirs(os.path.dirname(path) or '.',exist_ok=True)
+    open(path,'a',encoding='utf8').write(rec.hex()+'\t'+title+'\n')
 def compare(new,old):
     n=REC.unpack(new);ns=n[1].decode().strip('.');worst=[]
     for r in old:
