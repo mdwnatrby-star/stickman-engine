@@ -87,7 +87,7 @@ Object.assign(TPL,{
   hero(360,samFloor,.85,act(u,[[0,'idle'],[1,e[0]],[d,e[0]]]),t,{expr:e[1],gest:.5});}},
  stat(s,i){return (u,t,d)=>{X.fillStyle='#17304f';X.fillRect(0,0,W,H);X.fillStyle='rgba(255,255,255,.06)';for(let k=0;k<8;k++)X.fillRect(0,100+k*110,W,3);
   const q=popS(u,.2,.4);const num=/^[\d.]+$/.test(s.value);const v=num?(parseFloat(s.value)*(.6+.4*eio(cl((u-.4)/1.6)))).toFixed(s.value.includes('.')?1:0):s.value;
-  if(q>0){icon(s.icon,360,230+Math.sin(u*2)*6,1.1*q,u,YEL);X.save();X.translate(360,520);X.scale(q,q);{const vs=(/^[\d.,]+$/.test(v)&&!v.includes(',')&&Math.abs(parseFloat(v))>=1000?Number(v).toLocaleString('en-US'):v)+(s.unit||'');txt(vs,0,0,fit(vs,640,200),YEL)};X.restore();
+  if(q>0){icon(s.icon,360,230+Math.sin(u*2)*6,1.1*q,u,YEL);X.save();X.translate(360,520);X.scale(q,q);{const vs=(/^[\d.,]+$/.test(v)&&!v.includes(',')&&Math.abs(parseFloat(v))>=1000&&!(/^\d{4}$/.test(v)&&+v<=2100&&!s.unit)?Number(v).toLocaleString('en-US'):v)+(s.unit||'');txt(vs,0,0,fit(vs,640,200),YEL)};X.restore();
    wrapT(s.label,22).slice(0,2).forEach((l,k)=>txt(l,360,640+k*60,fit(l,660,52),'#fff'))}
   const e=EMO[s.emotion]||EMO.surprised;hero(360,samFloor+30,.5,act(u,[[0,'idle'],[1.5,e[0]],[d,e[0]]]),t,{expr:e[1],gest:.4});}},
  timeline(s,i){return (u,t,d)=>{const n=s.labels.length;ftag(s.tag,360,130,u,.2,INK,'#fff',44);
