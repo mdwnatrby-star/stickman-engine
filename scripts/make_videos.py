@@ -9,7 +9,7 @@ day=datetime.date.today().isoformat();os.makedirs(a.out+'/'+day,exist_ok=True)
 def sh(*c,**e):subprocess.check_call(list(c),env={**os.environ,'STATE_DIR':ST,**{k:str(v) for k,v in e.items()}})
 def stages(d,voice):
     m=json.load(open(d+'/meta.json'));env=dict(SPEED=m['speed'],GAP=m['gap'],JOBS=os.environ.get('JOBS','6'))
-    for s in('audio','render','encode'):sh('scripts/build_parallel.sh',d,voice,STAGE=s,**env)
+    for s in('audio','render','encode'):sh('bash','scripts/build_parallel.sh',d,voice,STAGE=s,**env)
 made=[]
 def gen_with_retries(title,d,voice,bump):
     """gen.py exit codes: 0 ready, 3 draft rejected (unsupported claims, thin facts, too close to an earlier video), anything else = LLM/network trouble: wait and retry the same topic."""
