@@ -95,3 +95,8 @@ Weak, not fixed: loosely matched icons (flame for landscape, sun for Peacock, st
 - What I got wrong: one fixed Kokoro voice (am_michael) for every video, whatever the topic. I never listened to it either; I only checked timings.
 - Change: scripts/mood.py picks a mood (dramatic, upbeat, calm, energetic, neutral) from the script words, plain keyword count, no LLM. Each mood sets a Gemini voice and style prompt, and a Kokoro fallback voice and speed. mood.txt in a video folder forces one. Default TTS backend is now auto: Gemini when the key is set, Kokoro otherwise.
 - Not verified: I cannot hear audio. Samples were made for the user to judge. The keyword picker is crude (a history topic with no war words falls to neutral).
+
+## 22:55 count-4 review (commit 713f945)
+- Wrong: stat scenes showed years as "1,552" and "1,985" because the formatter put a thousands comma on every number of 1000 or more. I missed it in my own check. Main-style sheet review caught it.
+- Change: a 4-digit value from 1000 to 2100 with no unit gets no comma.
+- Still open: bulb icon fallback, tiny near-empty scenes, lone one-word captions ("A", "PATH."), figure overlapping MYTH/FACT boxes, 5 of 9 topics rejected by the claim gate (Gemini invents numbers; short stubs make it worse).
