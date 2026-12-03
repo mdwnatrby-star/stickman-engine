@@ -11,13 +11,19 @@ def stages(d,voice):
     m=json.load(open(d+'/meta.json'));env=dict(SPEED=m['speed'],GAP=m['gap'],JOBS=os.environ.get('JOBS','6'))
     for s in('audio','render','encode'):sh('bash','scripts/build_parallel.sh',d,voice,STAGE=s,**env)
 made=[]
+spent=0
 def gen_with_retries(title,d,voice,bump):
-    """gen.py exit codes: 0 ready, 3 draft rejected (unsupported claims, thin facts, too close to an earlier video), anything else = LLM/network trouble: wait and retry the same topic."""
-    for k in range(4):
+    """gen.py exit codes: 0 ready, 3 draft rejected (unsupported claims, thin facts, too close to an earlier video),
+    4 = every free LLM endpoint was unavailable for the whole per-topic budget (gen.py TOPIC_BUDGET), other = crash.
+    Outage: wait with growing pauses and retry the SAME topic (cached drafts are reused), up to OUTAGE_WAIT seconds (default 3600) per run, then stop honestly."""
+    global spent
+    k=0
+    while True:
         rc=subprocess.call(['python3','scripts/gen.py',title,d,voice],env={**os.environ,'STATE_DIR':ST,'SEED_BUMP':str(bump)})
         if rc in(0,3):return rc
-        print('gen.py failed rc=%d, retry %d after 60s'%(rc,k+1),flush=True);time.sleep(60)
-    return 3
+        k+=1;w=min(60*2**k,600)
+        if spent+w>float(os.environ.get('OUTAGE_WAIT',3600)):raise SystemExit('LLM outage longer than OUTAGE_WAIT, stopping without a draft for: '+title)
+        print('gen.py rc=%d (LLM outage or crash), pause %ds then retry same topic'%(rc,w),flush=True);time.sleep(w);spent+=w
 for n in range(a.count):
     s=ch['series'][(len(fp.load(ST+'/index.tsv'))+n)%len(ch['series'])];voice=ch.get('voice','am_michael');ok=False
     for pick in range(5):   # a rejected draft means the topic is dropped and the next fresh topic is tried; nothing is shown to anyone
