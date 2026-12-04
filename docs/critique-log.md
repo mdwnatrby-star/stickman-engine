@@ -121,3 +121,8 @@ Weak, not fixed: loosely matched icons (flame for landscape, sun for Peacock, st
 - Wrong: after many runs the Wikipedia API answered 429 ("too many requests") to the generic user agent, so fresh8 and fresh9 ended with "no topic found" (fresh9 exited in 90 s). My stricter title filter and 1600-char minimum also left fewer candidates, and nothing retried.
 - Change: user agent names the repo (Wikimedia policy), 0.4 s spacing between calls, Retry-After honoured, up to 5 more random batches with a lower source minimum (down to 900 chars) before giving up. The script prompt now says every number, date, count and name must appear in the source, no rounding or "exactly N".
 - Not yet verified on a full run.
+
+## 00:55 the Gemini TTS timeout I shipped did not work
+- Wrong: the SDK `timeout` option does not cover the interactions endpoint. The socket sat in CLOSE-WAIT and the process waited forever in select (found with /proc, not from any log). My 22:20 and 00:10 "fixes" both claimed a fail-fast that never happened.
+- Change: a hard 40 s SIGALRM around each Gemini TTS call. Tested: with Gemini hanging, tts.py now falls back to the mood-matched Kokoro voice after about 45 s and records tts_backend=kokoro in timeline.json.
+- Open: Gemini TTS has hung every call since about 00:00 UTC (an earlier call at 22:26 worked). Cause unknown (quota or the preview model name). Until it recovers, videos get the Kokoro mood voices.
