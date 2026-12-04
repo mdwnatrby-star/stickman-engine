@@ -72,6 +72,16 @@ function phone(x,y,w,h,rot=0,sc=1){X.save();X.translate(x,y);X.rotate(D(rot));X.
  X.fillStyle='rgba(0,0,0,.14)';rr(-w/2+8,-h/2+14,w,h,34);X.fill();
  X.fillStyle=INK;rr(-w/2,-h/2,w,h,34);X.fill();X.fillStyle='#fff';rr(-w/2+10,-h/2+10,w-20,h-20,26);X.fill();
  X.fillStyle=INK;rr(-34,-h/2+16,68,14,7);X.fill();X.save();rr(-w/2+10,-h/2+10,w-20,h-20,26);X.clip();return{w,h,end(){X.restore();X.restore()}}}
+function chunkWords(ws){
+ // phrase-aware captions: best split of the line into chunks of <= 20 chars (dynamic programming over all splits).
+ // Reward ending a chunk at punctuation, penalise ending on a word that needs the next one (articles, prepositions, conjunctions, auxiliaries, "no/more/own"...), penalise 1-word chunks and very short chunks.
+ const WEAK=/^(a|an|the|in|of|to|and|would|could|should|will|can|you|for|with|at|on|by|or|but|is|are|was|were|be|been|has|have|had|your|our|my|his|her|their|its|that|than|as|from|into|about|no|not|more|most|own|this|these|those|which|who|when|while|if|so|then|every|each|some|any|over|under|after|before|during|between|through|per|up|out|off|how|what|why|where|until|upon|since|toward|towards|against|without|within|across|along|among|because|although|though|whether|both|either|such|very|just|also|only|even|still)$/i;
+ const n=ws.length,L=(a,b)=>ws.slice(a,b).join(' ').length,best=Array(n+1).fill(1e9),from=Array(n+1).fill(0);best[0]=0;
+ for(let j=1;j<=n;j++)for(let i=Math.max(0,j-5);i<j;i++){const len=L(i,j);if(len>20&&j-i>1)continue;const last=ws[j-1];let cost=(20-Math.min(len,20))**2/12+(j-i==1?9:0);
+  if(/[.,?:!;]$/.test(last))cost-=7;else if(WEAK.test(last.replace(/[^a-z']/gi,'')))cost+=60;
+  if(j<n&&/^(and|but|which|that|because|while|so|then|when)$/i.test(ws[j])&&!/[.,?:!;]$/.test(last))cost-=2;   // a conjunction may start the next chunk
+  if(best[i]+cost<best[j]){best[j]=best[i]+cost;from[j]=i}}
+ const ch=[];for(let j=n;j>0;j=from[j]){const a=[];for(let k=from[j];k<j;k++)a.push(k);ch.unshift(a)}return ch}
 function typed(s,u,t0,cps=28){return s.slice(0,Math.max(0,Math.floor((u-t0)*cps)))}
 function wrap(s,n){const ws=s.split(' '),o=[];let c='';for(const w of ws){if((c+' '+w).trim().length>n){o.push(c);c=w}else c=(c+' '+w).trim()}if(c)o.push(c);return o}
 function popS(u,t0,d=.45){return u<t0?0:eob((u-t0)/d)}
@@ -95,8 +105,7 @@ function caption(t){let i=-1;for(let k=0;k<TL.starts.length;k++)if(t>=TL.starts[
  const ws=words(i);const tim=TL.wt[i].map(x=>TL.starts[i]+x);
  let cur=0;for(let k=0;k<ws.length;k++)if(t>=tim[k])cur=k;
  // chunks of ~3-4 words / <= 22 chars
- const ch=[];let c=[];let len=0;ws.forEach((w,k)=>{if(len+w.length>17&&c.length){ch.push(c);c=[];len=0}c.push(k);len+=w.length+1;if(/[.,?:]$/.test(w)&&c.length>=2){ch.push(c);c=[];len=0}});if(c.length)ch.push(c);
- const mergeShort=(ch,ws)=>{for(let i=ch.length-1;i>0;i--){if(ch[i].length==1){const len=a=>a.map(k=>ws[k]).join(' ').length;if(len(ch[i-1].concat(ch[i]))<=19){ch[i-1]=ch[i-1].concat(ch[i]);ch.splice(i,1)}}}return ch};mergeShort(ch,ws);const fixEnd=(ch,ws)=>{const BAD=/^(a|an|the|in|of|to|and|would|you|for|with|at|on|by|or|but|is|are|was|were|your|our|my|his|her|their|its|that|than|as|from|into|about)$/i;for(let i=0;i<ch.length-1;i++){while(ch[i].length>1){const w=ws[ch[i][ch[i].length-1]];if(/[.,?:!]$/.test(w)||!BAD.test(w))break;if([w].concat(ch[i+1].map(k=>ws[k])).join(' ').length>20)break;ch[i+1].unshift(ch[i].pop())}}return ch};fixEnd(ch,ws);
+ const ch=chunkWords(ws);
  const cc=ch.find(a=>a.includes(cur))||ch[0];
  const size=48;X.font=`900 ${size}px 'Noto Sans',sans-serif`;
  const parts=cc.map(k=>ws[k].toUpperCase());const widths=parts.map(p=>X.measureText(p+' ').width);const tw=widths.reduce((a,b)=>a+b,0)-X.measureText(' ').width;
