@@ -126,3 +126,8 @@ Weak, not fixed: loosely matched icons (flame for landscape, sun for Peacock, st
 - Wrong: the SDK `timeout` option does not cover the interactions endpoint. The socket sat in CLOSE-WAIT and the process waited forever in select (found with /proc, not from any log). My 22:20 and 00:10 "fixes" both claimed a fail-fast that never happened.
 - Change: a hard 40 s SIGALRM around each Gemini TTS call. Tested: with Gemini hanging, tts.py now falls back to the mood-matched Kokoro voice after about 45 s and records tts_backend=kokoro in timeline.json.
 - Open: Gemini TTS has hung every call since about 00:00 UTC (an earlier call at 22:26 worked). Cause unknown (quota or the preview model name). Until it recovers, videos get the Kokoro mood voices.
+
+## 01:05 first full video after the gate, topic and TTS fixes (fresh11, Climate finance in Guatemala)
+- Result: 67 s, claims 0 unsupported, no weak points, finished in about 3 minutes (Gemini TTS timed out in 40 s, whole video went to Kokoro; mood dramatic/other see timeline.json).
+- Wrong again: stat scene shows "0.08%%" (value already has % and the unit adds another). Fix: drop a unit the value already ends with. Years show without comma (earlier fix held). Icons are mostly on topic here (cloud, globe, drop, sun, shield, bolt).
+- Weak: topic is dry (climate finance policy), captions like "2020." and "CLIMATE EVENTS." are fragments, the figure is tiny in stat scenes, voice not verified by ear.
