@@ -144,6 +144,7 @@ def statfix(v,u,label):
     m=re.match(r'^([\d.,\-]+)\s*([A-Za-z%]+)?$',v.strip())
     if m and m.group(2) and label.lower().split()[:1] and label.lower().split()[0].startswith(m.group(2).lower()[:1]) and m.group(2).isalpha():v=m.group(1)
     if u and label.lower().startswith(u.lower()):u=''
+    if u and v.strip().endswith(u.strip()) and not u.strip()[-1:].isalnum():u=''   # '0.08%' + unit '%' printed '0.08%%'
     return {'value':v[:7],'unit':u[:3],'label':label[:44]}
 def build(seq,j):
     S=j['scenes'];assert len(S)==len(seq),'scene count';lines=[];sc=[];n=0
