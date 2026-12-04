@@ -76,8 +76,8 @@ const TPL={
   hero(190,samFloor,1.0,act(u,[[0,'idle'],[1,'presentR'],[3,e[0]],[d,e[0]]]),t,{expr:e[1],gest:.5});}},
  cta(s,i){return (u,t,d)=>{X.fillStyle='#17203a';X.fillRect(0,0,W,H);X.fillStyle='#fff';for(let k=0;k<30;k++){X.globalAlpha=.4+.4*Math.sin(u*2+k);X.beginPath();X.arc((k*97)%720,(k*53)%700,2.5,0,7);X.fill()}X.globalAlpha=1;
   X.fillStyle='#232d4d';X.fillRect(0,samFloor,W,H-samFloor);
-  ftag(s.tag,360,230,u,.4,RED,'#fff',44);
-  {const p0=Math.min(d-2.5,d*.3);const k=popS(u,p0,.5);X.save();X.translate(360,320);X.scale(k,k);{const wl=s.word.length>13?wrapT(s.word,13).slice(0,2):[s.word];wl.forEach((l,j)=>txt(l,0,j*92-(wl.length-1)*36,fit(l,640,84),'#fff'))}X.restore()}
+  const wl=s.word.length>13?wrapT(s.word,13).slice(0,2):[s.word];ftag(s.tag,360,wl.length>1?185:230,u,.4,RED,'#fff',44);
+  {const p0=Math.min(d-2.5,d*.3);const k=popS(u,p0,.5);X.save();X.translate(360,320);X.scale(k,k);wl.forEach((l,j)=>txt(l,0,wl.length>1?j*80-40:0,fit(l,640,wl.length>1?72:84),'#fff'));X.restore()}
   hero(360,samFloor,1.15,act(u,[[0,'idle'],[.6,'thumbsup'],[d,'thumbsup']]),t,{expr:'happy',gest:.4});}}};
 Object.assign(TPL,{
  compare(s,i){return (u,t,d)=>{const e=EMO[s.emotion]||EMO.thinking;
