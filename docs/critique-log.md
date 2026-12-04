@@ -116,3 +116,8 @@ Weak, not fixed: loosely matched icons (flame for landscape, sun for Peacock, st
 - Change in scripts/claims.py: ordinal after tens, accent folding on both sides, compound number words. Tested on the failing sentences, all now supported.
 - Risk: a looser gate can pass a wrong sentence. The overlap and name checks are unchanged, so a sentence with a number the source lacks still fails. Not yet checked on a full run.
 - Correction to my 22:20 note: I blamed Gemini inventing numbers for all rejections. Some were real ("exactly 7 awards", "26 tracks" for Jaz Dhami), some were these gate bugs.
+
+## 00:40 topic engine got my IP throttled, then found no topic
+- Wrong: after many runs the Wikipedia API answered 429 ("too many requests") to the generic user agent, so fresh8 and fresh9 ended with "no topic found" (fresh9 exited in 90 s). My stricter title filter and 1600-char minimum also left fewer candidates, and nothing retried.
+- Change: user agent names the repo (Wikimedia policy), 0.4 s spacing between calls, Retry-After honoured, up to 5 more random batches with a lower source minimum (down to 900 chars) before giving up. The script prompt now says every number, date, count and name must appear in the source, no rounding or "exactly N".
+- Not yet verified on a full run.
