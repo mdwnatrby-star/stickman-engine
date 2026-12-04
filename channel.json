@@ -5,9 +5,75 @@
   "voice": "am_michael",
   "videos_per_day": 4,
   "series": [
-    {"id": "history", "name": "History, Short", "source": {"type": "wikipedia_onthisday"}},
-    {"id": "science", "name": "How It Works", "source": {"type": "wikipedia_category", "name": "Category:Physical phenomena"}},
-    {"id": "nature", "name": "Wild Facts", "source": {"type": "wikipedia_category", "name": "Category:Animal behavior"}},
-    {"id": "mind", "name": "Brains and Habits", "source": {"type": "wikipedia_category", "name": "Category:Cognitive biases"}}
+    {
+      "id": "history",
+      "name": "History, Short",
+      "source": {
+        "type": "wikipedia_onthisday"
+      }
+    },
+    {
+      "id": "popular",
+      "name": "Most Read",
+      "source": {
+        "type": "wikipedia_top"
+      }
+    },
+    {
+      "id": "nature",
+      "name": "Wild Facts",
+      "source": {
+        "type": "wikipedia_category",
+        "name": "Category:Ethology"
+      }
+    },
+    {
+      "id": "space",
+      "name": "Space Facts",
+      "source": {
+        "type": "wikipedia_category",
+        "name": "Category:Solar System"
+      }
+    },
+    {
+      "id": "body",
+      "name": "Your Body",
+      "source": {
+        "type": "wikipedia_category",
+        "name": "Category:Human body"
+      }
+    },
+    {
+      "id": "mind",
+      "name": "Brains and Habits",
+      "source": {
+        "type": "wikipedia_category",
+        "name": "Category:Psychological effects"
+      }
+    },
+    {
+      "id": "mystery",
+      "name": "True Mysteries",
+      "source": {
+        "type": "wikipedia_category",
+        "name": "Category:Unexplained disappearances"
+      }
+    },
+    {
+      "id": "myth",
+      "name": "Myths",
+      "source": {
+        "type": "wikipedia_category",
+        "name": "Category:Mythology"
+      }
+    },
+    {
+      "id": "inventions",
+      "name": "Inventions",
+      "source": {
+        "type": "wikipedia_category",
+        "name": "Category:Inventions"
+      }
+    }
   ]
 }
