@@ -137,3 +137,10 @@ Weak, not fixed: loosely matched icons (flame for landscape, sun for Peacock, st
 - MYTH and FACT boxes now appear together. Icons mostly fit; "Builders" still gets the bulb.
 - Weak: Gemini TTS still times out at 40 s, so the voice was Kokoro am_adam (mood energetic, which is a stretch for a cancelled video game; the keyword picker saw "game", "console", "launch"). Captions break mid-phrase and end on articles and prepositions ("AN EXCLUSIVE", "APPEARANCE IN", "WOULD YOU BUY A"). Last scene is a mostly empty night sky with a small figure. Voice not heard by me.
 - Not fixed today. Next candidate: do not end a caption chunk on a, an, the, in, of, to, and.
+
+## 07:40 fixes from the daily review (Main's list)
+1. Captions: a chunk can no longer end on a, an, the, in, of, to, and, would, you and similar small words; the word moves to the next chunk (engine.js and the same logic in check.mjs). Overflow check still runs.
+2. Closing card: figure is 1.3x (was 1.0), the closing word pops at 30% of the scene instead of the last 2 seconds, so the scene is no longer empty for most of its length.
+3. Mood picker: default is now calm. A mood needs 3 or more keyword hits and a lead over the runner-up. Removed game, music, singer, record, launch, speed, car, engine from the mood lists (they pushed history and product stories into upbeat or energetic).
+4. Gemini TTS: the interactions endpoint kept hanging, but generateContent with gemini-2.5-flash-preview-tts answers in about 3 s per line on the same key. tts.py now uses that (style goes in the prompt text). A 2-line test took 10 s and gave tts_backend gemini, voice Charon. The 40 s hard timeout and the whole-video Kokoro fallback stay. I did not add a third engine: Kokoro is the second, and I judged an unofficial endpoint (edge-tts) not worth the policy risk.
+- Not verified yet: any of this on a full video, and I still cannot hear the voices.
