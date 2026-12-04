@@ -16,7 +16,7 @@ def pick_icon(name,text):
     otherwise the best-scoring alias wins; otherwise a neutral bulb. No wrong specific icon."""
     low=(text or '').lower()
     if name=='bulb' and not re.search(r'\b(idea|invent|light|lamp|bright|bulb|electric)',low):name='none'   # the generic bulb is not an icon for every topic: no icon is better than a wrong one
-    sc={ic_:sum(1 for k in keys if re.search(r'\b'+re.escape(k),low)) for ic_,keys in ALIAS.items()}
+    sc={ic_:sum(1 for k in keys if re.search(r'\b'+re.escape(k)+r'(s|es)?\b',low)) for ic_,keys in ALIAS.items()}
     best=max(sc,key=sc.get) if sc else None
     if name in ICONS and name not in('star','check','cross'):
         if name not in ALIAS or sc.get(name,0)>0:return name
