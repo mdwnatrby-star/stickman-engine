@@ -152,7 +152,8 @@ def build(seq,j):
     labels=[S[i].get('label','') for i,t in enumerate(seq) if t=='timeline']
     ti=0;steps=seq.count('step')
     for t,s in zip(seq,S):
-        L=clean(s['line']);lines.append(L);d={'type':t}
+        L=clean(s['line']);L=re.sub(r'(^|\s)[a-d]: ',lambda m:' ' if m.group(1) else '',L).strip();L=L[:1].upper()+L[1:] if L else L   # the model sometimes echoes the schema keys ("a: ... b: ...") into the spoken line
+        lines.append(L);d={'type':t}
         if t=='hook':d.update(icon=ic(s.get('icon'),'star',L),words=[clean(w).upper()[:12] for w in s['words']][:3])
         elif t=='title':d.update(num=str(steps),word=clean(s.get('word','POINTS')).upper().split(' ')[0][:10])
         elif t=='step':n+=1;d.update(n=n,icon=ic(s.get('icon'),'star',L),emotion=em(s.get('emotion'),'happy'),tag=clean(s['tag']).upper()[:20])
