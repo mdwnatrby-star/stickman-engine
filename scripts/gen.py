@@ -160,7 +160,7 @@ def build(seq,j):
         elif t=='compare':d.update(left=clean(s['left'])[:30],right=clean(s['right'])[:30],licon=(lambda x:'cross' if x in('check','cross') else x)(ic(s.get('licon'),'cross')),ricon=(lambda x:'check' if x in('check','cross') else x)(ic(s.get('ricon'),'check')),emotion=em(s.get('emotion'),'thinking'))
         elif t=='stat':d.update(**statfix(clean(s['value']),clean(s.get('unit','')),clean(s['label'])),icon=ic(s.get('icon'),'star',L),emotion=em(s.get('emotion'),'surprised'))
         elif t=='timeline':d.update(labels=[clean(x).upper()[:16] for x in labels],idx=ti,icon=ic(s.get('icon'),'star',L),tag=clean(s.get('tag','')).upper()[:20]);ti+=1
-        elif t=='cta':d.update(tag=clean(s['tag']).upper()[:22],word=clean(s['word'])[:24])
+        elif t=='cta':d.update(tag=clean(s['tag']).upper()[:22],word=(lambda w:w if len(w)<=24 else (w[:24].rsplit(' ',1)[0] if ' ' in w[:24] else w[:24]))(clean(s['word'])))
         sc.append(d)
     return lines,sc
 def toks(s):return re.findall(r"[a-z0-9']+",s.lower())
