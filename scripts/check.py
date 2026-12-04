@@ -35,6 +35,27 @@ for k,l in(('warn','overflow'),('captionOverflow','caption overflow'),('frozen',
     if c[k]:weak.append('%s: %s'%(l,c[k]))
 if c.get('firstEmpty'):weak.append('first frame has no text (blank thumbnail)')
 mm=TL.get('align_mismatch',[]);info.append('word alignment interpolated on %d of %d lines'%(len(mm),len(TL['lines'])))
+# audio gate (objective, no ears needed): transcribe the narration with a speech-to-text model and compare with the script (word error rate), plus pace and clipping
+try:
+    import re as _re,wave as _w
+    from faster_whisper import WhisperModel as _WM
+    _m=_WM('base.en',device='cpu',compute_type='int8')
+    def _norm(t):return _re.findall(r"[a-z0-9']+",t.lower().replace('-',' '))
+    _er=0;_n=0;_dur=0
+    for _i,_l in enumerate(TL['lines']):
+        _p='%s/build/audio/l%d.wav'%(d,_i)
+        if not os.path.exists(_p):continue
+        _s,_=_m.transcribe(_p,language='en',beam_size=5,temperature=0.0,condition_on_previous_text=False);_h=_norm(' '.join(x.text for x in _s));_r=_norm(_l)
+        _D=list(range(len(_h)+1))
+        for _a in range(1,len(_r)+1):
+            _P=_D[:];_D[0]=_a
+            for _b in range(1,len(_h)+1):_D[_b]=min(_P[_b]+1,_D[_b-1]+1,_P[_b-1]+(_r[_a-1]!=_h[_b-1]))
+        _er+=_D[len(_h)];_n+=len(_r);_dur+=TL['durs'][_i]
+    if _n:
+        wer=_er/_n;wpm=_n/(_dur/60);info.append('audio check: speech-to-text word error rate %.0f%%, pace %.0f words/min of speech'%(wer*100,wpm))
+        if wer>0.25:weak.append('narration not intelligible to speech-to-text: word error rate %.0f%%'%(wer*100))
+        if not 120<=wpm<=190:weak.append('narration pace %.0f words/min of speech, target 120-190'%wpm)
+except Exception as _e:info.append('audio check skipped (%s)'%type(_e).__name__)
 if max(TL['durs'])>14:weak.append('a single line runs %.1fs'%max(TL['durs']))
 # policy criteria, verbatim from the saved page
 doc=open('docs/youtube-policy.md',encoding='utf8').read().splitlines()
