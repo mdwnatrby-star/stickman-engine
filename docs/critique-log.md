@@ -110,3 +110,9 @@ Weak, not fixed: loosely matched icons (flame for landscape, sun for Peacock, st
 - Change: 30 s timeout and no retry on timeout. The first timeout throws the Gemini audio away and the whole video goes to Kokoro (429/503 keep their short retries).
 - Also: topics.py now skips titles that look like sports seasons, derbies, divisions, institutes, districts, and wants 1600+ chars of source. Nothing yet shows whether this raises yield.
 - Open: tts.py prints nothing while it waits. A progress line per line is still missing.
+
+## 00:35 the claim gate was rejecting true sentences
+- Found by reading the rejected drafts of fresh8 instead of assuming the LLM invented things. Three gate bugs: (1) "February twenty third 1971" was read as the number 20 because "twenty third" was not combined, so a true sentence failed; (2) "Politecnica" counted as an invented name against the source's "Politécnica" (no accent folding); (3) "fifty thousand", "three hundred fifty", "two million" were never matched to the source's 50,000, 350, 2,000,000.
+- Change in scripts/claims.py: ordinal after tens, accent folding on both sides, compound number words. Tested on the failing sentences, all now supported.
+- Risk: a looser gate can pass a wrong sentence. The overlap and name checks are unchanged, so a sentence with a number the source lacks still fails. Not yet checked on a full run.
+- Correction to my 22:20 note: I blamed Gemini inventing numbers for all rejections. Some were real ("exactly 7 awards", "26 tracks" for Jaz Dhami), some were these gate bugs.
