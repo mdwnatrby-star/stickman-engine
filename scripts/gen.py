@@ -15,12 +15,13 @@ def pick_icon(name,text):
     """Keyword-scored icon choice, plain code. An icon the LLM named that has aliases (fire, sun, house, flag ...) is kept only when the line text actually mentions one of them;
     otherwise the best-scoring alias wins; otherwise a neutral bulb. No wrong specific icon."""
     low=(text or '').lower()
+    if name=='bulb' and not re.search(r'\b(idea|invent|light|lamp|bright|bulb|electric)',low):name='none'   # the generic bulb is not an icon for every topic: no icon is better than a wrong one
     sc={ic_:sum(1 for k in keys if re.search(r'\b'+re.escape(k),low)) for ic_,keys in ALIAS.items()}
     best=max(sc,key=sc.get) if sc else None
     if name in ICONS and name not in('star','check','cross'):
         if name not in ALIAS or sc.get(name,0)>0:return name
-        return best if best and sc[best]>0 else 'bulb'
-    return best if best and sc[best]>0 else ('bulb' if name=='star' else (name if name in ICONS else 'bulb'))
+        return best if best and sc[best]>0 else 'none'
+    return best if best and sc[best]>0 else ('none' if name=='star' else (name if name in ICONS else 'none'))
 EMOS=['worried','sad','happy','angry','surprised','thinking','relieved','smug','neutral']
 LET={'hook':'H','story':'S','duo':'D','compare':'C','stat':'N','timeline':'L','step':'P','title':'W','cta':'X'}
 def get(url,body=None,hdr=None):
