@@ -4,7 +4,7 @@ OPTIONAL backend: TTS_BACKEND=gemini plus GEMINI_API_KEY in the environment uses
 Any failure (no key, no SDK, 429 after retries, other error) throws away the Gemini audio of that video and redoes the WHOLE video with Kokoro, so one video never mixes two voices. The backend used is written to timeline.json as tts_backend.
 aligns real word times with faster-whisper, writes <videoDir>/timeline.json and build/voice.wav.
 Models: kokoro-v1.0.onnx + voices-v1.0.bin from github.com/thewh1teagle/kokoro-onnx releases (model-files-v1.0)."""
-import sys,json,os,io,time,base64,numpy as np,soundfile as sf,wave
+import signal,sys,json,os,io,time,base64,numpy as np,soundfile as sf,wave
 from kokoro_onnx import Kokoro
 from faster_whisper import WhisperModel
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -31,14 +31,15 @@ def gemini_all(L,speed):
     for i,line in enumerate(L):
         for attempt in range(3):
             try:
+                signal.signal(signal.SIGALRM,lambda *_:(_ for _ in ()).throw(TimeoutError('gemini tts call over 40 s')));signal.alarm(40)   # the SDK timeout does not cover this endpoint; a hung socket froze a run for 12 minutes
                 it=client.interactions.create(model=GMODEL,input=[{'type':'user_input','content':[{'type':'text','text':line,'annotations':[{'type':'speech_metadata','style':style}]}]}],
                     response_format={'type':'audio'},generation_config={'speech_config':[{'voice':GVOICE}]})
                 a,sr=sf.read(io.BytesIO(base64.b64decode(it.output_audio.data)),dtype='float32')
                 if a.ndim>1:a=a.mean(1)
                 if sr!=24000:a=np.interp(np.linspace(0,len(a)-1,int(len(a)*24000/sr)),np.arange(len(a)),a).astype(np.float32)
-                out.append(a);break
-            except Exception as e:
-                m=str(e)
+                signal.alarm(0);out.append(a);break
+            except BaseException as e:
+                signal.alarm(0);m=str(e)
                 if attempt<2 and ('429' in m or 'RESOURCE_EXHAUSTED' in m or '503' in m):time.sleep(10*(attempt+1));continue
                 print('tts: Gemini failed on line %d (%s), using Kokoro for the whole video'%(i,type(e).__name__));return None
     return out
