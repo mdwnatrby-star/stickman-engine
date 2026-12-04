@@ -2,15 +2,16 @@
 Sources: wikipedia_onthisday (today's events, changes every day), wikipedia_category (members of a category), wikipedia_random.
 A topic qualifies if the article has a long enough extract (enough facts to build a story). No LLM tokens."""
 import sys;sys.path.insert(0,__import__("os").path.dirname(__import__("os").path.abspath(__file__)));import safe,json,os,random,urllib.request,urllib.parse,urllib.error,datetime,re
-UA={'User-Agent':'stickman-engine/1.0 (topic engine)'}
+UA={'User-Agent':'stickman-engine/1.0 (https://github.com/mdwnatrby-star/stickman-engine; topic engine, low volume)'}
 def api(**q):
     import time
     q.update(format='json')
     for w in range(6):
+        time.sleep(0.4)   # polite spacing: Wikimedia throttles bursts
         try:return json.loads(urllib.request.urlopen(urllib.request.Request('https://en.wikipedia.org/w/api.php?'+urllib.parse.urlencode(q),headers=UA),timeout=60).read())
         except urllib.error.HTTPError as e:
             if e.code!=429:raise
-            time.sleep(5*(w+1))
+            time.sleep(min(60,max(5*(w+1),int(e.headers.get('Retry-After','0') or 0))))
 def done(path='state/topics_done.txt'):
     return set(open(path).read().splitlines()) if os.path.exists(path) else set()
 def candidates(src,rng):
@@ -32,7 +33,7 @@ def lowvalue(title,extract):
     return bool(LOWV.search(extract[:260])) or bool(LOWT.search(title))
 def story_score(extract):
     low=extract.lower();return len(re.findall(r'\b1\d{3}\b|\b20\d\d\b',extract))+3*len(re.findall(r'\b(because|caused|discovered|despite|surprising|unexpected|first|mistake|accident|experiment|paradox|effect|myth|nobody|never)\b',low))
-def fresh(src,seed=0,min_chars=1600,state='state'):
+def fresh(src,seed=0,min_chars=1600,state='state',tries=0):
     rng=random.Random(seed);used=done(state+'/topics_done.txt');c=[x for x in candidates(src,rng) if x not in used and not x.startswith(('List of','Category:'))];rng.shuffle(c)
     skipped=0;ok=[]
     for t in c[:40]:
@@ -43,7 +44,8 @@ def fresh(src,seed=0,min_chars=1600,state='state'):
             ok.append((story_score(p['extract']),p['title']))
             if len(ok)>=6:break   # best of six valid candidates: highest story score wins
     if ok:return max(ok)[1]
-    if src['type']!='wikipedia_random':return fresh({'type':'wikipedia_random'},seed+1,min_chars,state)   # source ran dry: widen silently
+    if src['type']!='wikipedia_random':return fresh({'type':'wikipedia_random'},seed+1,min_chars,state,tries)   # source ran dry: widen silently
+    if tries<5:return fresh(src,seed+1,max(900,min_chars-300) if tries>=1 else min_chars,state,tries+1)   # another random batch, then a shorter minimum source
     raise RuntimeError('no topic found')
 def mark(title,path='state/topics_done.txt'):
     os.makedirs(os.path.dirname(path) or '.',exist_ok=True);open(path,'a',encoding='utf8').write(title+'\n')
