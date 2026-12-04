@@ -48,14 +48,26 @@ def spelled(s):
         if w in TENS:
             v=TENS[w];j=i+1
             if j<len(tk) and tk[j] in UNITS and 1<=UNITS[tk[j]]<=9:v+=UNITS[tk[j]];j+=1
+            elif j<len(tk) and tk[j] in ORD and 1<=ORD[tk[j]]<=9:v+=ORD[tk[j]];j+=1   # twenty third
             out.add(str(v));i=j;continue
         if w in UNITS and w not in('zero','one') and i+1<len(tk) and tk[i+1] in('hundred',):out.add(str(UNITS[w]*100));i+=2;continue
         if w in UNITS and w not in('zero','one'):out.add(str(UNITS[w]));i+=1;continue
         if w in ORD and ((i>0 and tk[i-1] in MONTHS) or (i+1<len(tk) and tk[i+1] in MONTHS)):out.add(str(ORD[w]))
         i+=1
     return out
+MULT={'thousand':10**3,'million':10**6,'billion':10**9}
+def compound(s):
+    """'fifty thousand' 50000, 'three hundred fifty' 350, 'two million' 2000000: the voice spells long numbers the source writes in digits."""
+    t=re.sub(r'(?<=[a-z])-(?=[a-z])',' ',s.lower());out=set();rest=s
+    for m in re.finditer(r"\b((?:[a-z]+ )?(?:hundred ?)?(?:[a-z]+ ){0,2}?[a-z]+) (thousand|million|billion)\b",t):
+        pre=spelled(m.group(1))
+        if len(pre)==1:out.add(str(int(next(iter(pre)))*MULT[m.group(2)]));rest=re.sub(re.escape(m.group(0)).replace('\\ ','[ -]'),' X ',rest,flags=re.I)
+    for m in re.finditer(r"\b([a-z]+) hundred (?:and )?((?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?: [a-z]+)?|[a-z]+)\b",t):
+        a_=UNITS.get(m.group(1));r=spelled(m.group(2))
+        if a_ and len(r)==1:out.add(str(a_*100+int(next(iter(r)))));rest=re.sub(re.escape(m.group(0)).replace('\\ ','[ -]'),' X ',rest,flags=re.I)
+    return out,rest
 def nums(s):
-    out=set(spelled(s))
+    cv,s=compound(s);out=set(spelled(s))|cv
     prev=''
     for w in words(s):
         lw=w.lower().strip("'-");pv,prev=prev,lw
@@ -69,7 +81,10 @@ def src_nums(t):
     return out|{x.replace(',','') for x in out}
 def names(s):
     w=words(s);return [x for i,x in enumerate(w) if i>0 and x[0].isupper() and not x.isupper() or (i>0 and x.isupper() and len(x)>2 and x not in('I',))]
+def fold(t):
+    import unicodedata;return unicodedata.normalize('NFKD',t).encode('ascii','ignore').decode()
 def check(lines,src):
+    src=fold(src);lines=[fold(x) for x in lines]   # Politecnica vs Politécnica is not an invented name
     S=sents(src);SC=[content(x) for x in S];SN=src_nums(src);low=src.lower();notes=[];bad=[]
     for li,line in enumerate(lines):
         for sen in sents(line):
