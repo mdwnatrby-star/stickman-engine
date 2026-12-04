@@ -54,7 +54,7 @@ function icon(n,x,y,s,u,col=INK){X.save();X.translate(x,y);X.scale(s,s);X.lineWi
  X.restore()}
 // tag that always fits the 720px frame
 function ftag(s,x,y,u,t0,col,tc,size){X.font=`800 ${size}px 'Noto Sans',sans-serif`;let w=X.measureText(s).width+44;while(w>660&&size>26){size-=2;X.font=`800 ${size}px 'Noto Sans',sans-serif`;w=X.measureText(s).width+44}if(w>660)WARN.push('tag too wide: '+s);const xx=Math.min(Math.max(x,w/2+10),W-w/2-10);tag(s,xx,y,u,t0,col,tc,size)}
-function fit(s,maxW,size,wt='800'){X.font=`${wt} ${size}px 'Noto Sans',sans-serif`;while(X.measureText(s).width>maxW&&size>30)size-=4,X.font=`${wt} ${size}px 'Noto Sans',sans-serif`;if(X.measureText(s).width>maxW)WARN.push('text too wide: '+s);return size}
+function fit(s,maxW,size,wt='800',mn=30){X.font=`${wt} ${size}px 'Noto Sans',sans-serif`;while(X.measureText(s).width>maxW&&size>mn)size-=4,X.font=`${wt} ${size}px 'Noto Sans',sans-serif`;if(X.measureText(s).width>maxW)WARN.push('text too wide: '+s);return size}
 const STY=SPEC.style||{shirt:BLUE,cap:'#E5484D',accent:GREEN,pal:0,shirt2:'#2FA66A'};
 const WHO={shirt:STY.shirt,cap:STY.cap};const WHO2={shirt:STY.shirt2,cap:null};
 function wrapT(s,n){const w=s.split(' '),o=[];let c='';w.forEach(x=>{if((c+' '+x).trim().length>n&&c){o.push(c);c=x}else c=(c+' '+x).trim()});if(c)o.push(c);return o}
@@ -93,7 +93,7 @@ Object.assign(TPL,{
  timeline(s,i){return (u,t,d)=>{const n=s.labels.length;ftag(s.tag,360,130,u,.2,INK,'#fff',44);
   const xs=s.labels.map((_,k)=>n==1?360:100+k*(520/(n-1)));X.strokeStyle=INK;X.lineWidth=10;X.beginPath();X.moveTo(xs[0],400);X.lineTo(xs[n-1],400);X.stroke();
   xs.forEach((x,k)=>{const on=k<=s.idx;const q=k==s.idx?popS(u,.3,.4):1;X.save();X.translate(x,400);X.scale(on?q:1,on?q:1);X.fillStyle=on?STY.accent:'#fff';X.strokeStyle=INK;X.lineWidth=8;X.beginPath();X.arc(0,0,30,0,7);X.fill();X.stroke();txt(String(k+1),0,2,36,on?'#fff':INK);X.restore();
-   if(k==s.idx){const l=wrapT(s.labels[k],10).slice(0,2);l.forEach((w,j)=>txt(w,Math.min(Math.max(x,130),590),470+j*40,fit(w,250,34),INK))}});
+   if(k==s.idx){const l=wrapT(s.labels[k],10).slice(0,2);l.forEach((w,j)=>txt(w,Math.min(Math.max(x,130),590),470+j*40,fit(w,250,34,'800',18),INK))}});
   const q=popS(u,.5,.5);if(q>0)icon(s.icon,360,250,1.0*q,u);
   hero(360,samFloor,.95,act(u,[[0,'idle'],[1,'presentR'],[d,'presentR']]),t,{expr:'happy',gest:.5});}},
  duo(s,i){return (u,t,d)=>{if(s.tag)ftag(s.tag,360,140,u,.3,INK,'#fff',44);const a=s.speaker!='b';
