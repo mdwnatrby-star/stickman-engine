@@ -104,3 +104,9 @@ Weak, not fixed: loosely matched icons (flame for landscape, sun for Peacock, st
 ## 23:20 Gemini TTS hang
 - Wrong: tts.py had no HTTP timeout. In the fresh6 run one Gemini call hung for 10 minutes (process at 1s CPU), so the whole pipeline stalled and the Kokoro fallback never ran. I only found it by looking at CPU time.
 - Change: 60 s client timeout, timeouts retried twice, then the existing whole-video Kokoro fallback.
+
+## 00:10 Gemini TTS fails slow, not loud
+- Wrong: my 60 s timeout with 2 retries still let a degraded Gemini TTS burn up to 3 minutes per line, over 30 minutes per video, before Kokoro took over. In the fresh7 run the audio stage ran 12 minutes with no output and no log line. A direct call hung past 70 s.
+- Change: 30 s timeout and no retry on timeout. The first timeout throws the Gemini audio away and the whole video goes to Kokoro (429/503 keep their short retries).
+- Also: topics.py now skips titles that look like sports seasons, derbies, divisions, institutes, districts, and wants 1600+ chars of source. Nothing yet shows whether this raises yield.
+- Open: tts.py prints nothing while it waits. A progress line per line is still missing.
