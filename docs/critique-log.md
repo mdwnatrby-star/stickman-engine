@@ -144,3 +144,9 @@ Weak, not fixed: loosely matched icons (flame for landscape, sun for Peacock, st
 3. Mood picker: default is now calm. A mood needs 3 or more keyword hits and a lead over the runner-up. Removed game, music, singer, record, launch, speed, car, engine from the mood lists (they pushed history and product stories into upbeat or energetic).
 4. Gemini TTS: the interactions endpoint kept hanging, but generateContent with gemini-2.5-flash-preview-tts answers in about 3 s per line on the same key. tts.py now uses that (style goes in the prompt text). A 2-line test took 10 s and gave tts_backend gemini, voice Charon. The 40 s hard timeout and the whole-video Kokoro fallback stay. I did not add a third engine: Kokoro is the second, and I judged an unofficial endpoint (edge-tts) not worth the policy risk.
 - Not verified yet: any of this on a full video, and I still cannot hear the voices.
+
+## 08:10 review of the first batch with the review fixes (r4)
+- Gemini TTS: both videos fell back to Kokoro (bf_emma, mood calm). The generateContent preview TTS model answers 429 RESOURCE_EXHAUSTED right now (quota), although it worked at 07:33 and 08:07. An 11-line video needs 11 calls, so a free quota of a few requests per minute or per day cannot cover it. Idea not built yet: one call per video with the whole script, then split lines by word timing.
+- Wrong: the bigger closing figure (1.3x) put its head over the closing word ("WHAT NEXT" behind the head). Now 1.15x and the word sits at y=320.
+- Wrong: captions still end on small words ("DETECTOR AND", "SETUP FEATURING A") because I only moved a word when the next chunk stayed at 18 chars or less. Limit is now 20; the overflow check still decides.
+- Weak: topics are niche and dry (Electronic anticoincidence, British South Africa Company). Stat scenes with a tiny figure. Light-bulb icon still the fallback.
