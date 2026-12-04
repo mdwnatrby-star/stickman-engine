@@ -9,11 +9,13 @@ MOODS={
  'neutral':dict(g='Kore',style='clear, warm explainer narration',k='am_michael',lang='en-us',f=1.0)}
 KW={
  'dramatic':'war battle killed death died murder crime prison trial executed massacre army soldiers siege empire invasion revolt rebellion disaster famine plague genocide persecuted conquered assassinated sentenced police victims jews nazi holocaust ghetto deported refugees slavery',
- 'upbeat':'funny strange weird bizarre odd tiny cute silly joke festival party game games animal animals food cake candy music song singer comedy record world record named nickname',
+ 'upbeat':'funny strange weird bizarre odd tiny cute silly joke jokes festival party animal animals cake candy comedy hilarious prank pranks laugh',
  'calm':'star planet orbit atom cell species brain psychology study experiment theory physics chemistry biology gene evolution climate ocean forest river mineral light wave energy bias effect',
- 'energetic':'computer software internet app phone robot ai chip network startup rocket engine launch tech data code online digital password hack scam battery electric car speed'}
+ 'energetic':'computer software internet app phone robot ai chip network startup tech data code online digital password hack scam battery smartphone algorithm'}
 def mood(lines):
     w=re.findall(r"[a-z]+",' '.join(lines).lower());sc={}
     for m,k in KW.items():
         ks=set(k.split());sc[m]=sum(1 for x in w if x in ks)
-    b=max(sc,key=sc.get);return b if sc[b]>=2 else 'neutral'
+    # default calm: most stories (history, people, products) read best unhurried. A mood needs 3+ hits and a clear lead.
+    order=['dramatic','calm','upbeat','energetic'];b=max(order,key=lambda m:(sc[m],-order.index(m)));rest=sorted(sc.values())[-2]
+    return b if sc[b]>=3 and sc[b]>rest else 'calm'
