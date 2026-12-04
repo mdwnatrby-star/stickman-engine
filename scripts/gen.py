@@ -83,7 +83,7 @@ FIELDS={'hook':'{"line":"...","words":["BIG","WORDS"],"icon":"ICON"}  (2-3 words
 'timeline':'{"line":"...","label":"max 16 chars, the stage name","tag":"LABEL","icon":"ICON"}  (consecutive timeline scenes are stages of one process, in order)',
 'step':'{"line":"...","tag":"LABEL","icon":"ICON","emotion":"EMO"}','title':'{"line":"...","word":"ONE UPPERCASE WORD"}  (introduces the numbered points that follow)','cta':'{"line":"...","tag":"closing label max 22 chars","word":"closing words max 24 chars"}  (end with a question or thought for the viewer)'}
 PROMPT="""You write a vertical explainer video (about 75 seconds) narrated by a stick figure, for a worldwide English-speaking audience.
-Use ONLY facts from this source (Wikipedia, "%s"). Retell them in your own words, never copy sentences. Pick the single most surprising question or story in it and build the video around it, with real specifics (names, numbers, dates) from the source. No invented facts.
+Every number, date, count, name and place you write must appear in the source text below; never round, add up, estimate or write 'exactly N' unless the source says it. If the source lacks a detail, leave it out. Use ONLY facts from this source (Wikipedia, "%s"). Retell them in your own words, never copy sentences. Pick the single most surprising question or story in it and build the video around it, with real specifics (names, numbers, dates) from the source. No invented facts.
 SOURCE:
 %s
 
