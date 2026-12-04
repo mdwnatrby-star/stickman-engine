@@ -26,12 +26,13 @@ def candidates(src,rng):
         return out
     return [m['title'] for m in api(action='query',list='random',rnnamespace=0,rnlimit=30)['query']['random']]
 LOWV=re.compile(r"\b(is|was) (an?|the) [^.]{0,80}?\b(company|corporation|brand|subsidiary|retailer|franchise|conglomerate|manufacturer|restaurant chain|hotel|resort|record label|television network|broadcast(?:ing)? network|commercial|publisher|bank|airline|slang|meme|neologism|colloquial|internet phenomenon|hospital|university|college|school|committee|council|forum|organi[sz]ation|council|stadium|airport|railway station|video game console|console|television series|film series|album|song|single)\b",re.I)
+LOWT=re.compile(r"\b\d{4}[\u2013\-/]\d{2,4}\b|\b(derby|division|divisione|league|season|championship|cup|F\.?C\.?|Institute of|Association of|Society of|Council of|Committee|District|Township|Railway station|County)\b",re.I)
 def lowvalue(title,extract):
     """Plain-code value filter: skip pages that are about a brand, company, venue, slang term, or a committee. Prefer concepts and events with a lesson or a surprise."""
-    return bool(LOWV.search(extract[:260]))
+    return bool(LOWV.search(extract[:260])) or bool(LOWT.search(title))
 def story_score(extract):
     low=extract.lower();return len(re.findall(r'\b1\d{3}\b|\b20\d\d\b',extract))+3*len(re.findall(r'\b(because|caused|discovered|despite|surprising|unexpected|first|mistake|accident|experiment|paradox|effect|myth|nobody|never)\b',low))
-def fresh(src,seed=0,min_chars=1200,state='state'):
+def fresh(src,seed=0,min_chars=1600,state='state'):
     rng=random.Random(seed);used=done(state+'/topics_done.txt');c=[x for x in candidates(src,rng) if x not in used and not x.startswith(('List of','Category:'))];rng.shuffle(c)
     skipped=0;ok=[]
     for t in c[:40]:
