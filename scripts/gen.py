@@ -204,6 +204,7 @@ for attempt in range(6):
     if best is None or cand[:2]<best[:2]:best=cand
     if not pr:break
     extra='Previous attempt failed: '+'; '.join(pr)+'. Fix this.'
+    if any('unsupported' in x for x in pr):extra+=(' ANOTHER ANGLE: build the script from a DIFFERENT set of facts than the failed attempt (%s). Use only names, numbers and statements that appear literally in the source text. No background knowledge, no explanations that the source does not give.'%['the first half of the source','the second half of the source','the most concrete numbers and dates','one single story from the source'][attempt%4])
 if not best:sys.exit('LLM unreachable, no script produced')
 seq,sty,hue,speed,gap,lines,sc,m,cmp,notes,pr=best[2]
 m['claims']='%d factual sentences, %d unsupported'%(sum(n['kind']=='factual' for n in notes),sum(n['status']=='UNSUPPORTED' for n in notes))
