@@ -131,3 +131,9 @@ Weak, not fixed: loosely matched icons (flame for landscape, sun for Peacock, st
 - Result: 67 s, claims 0 unsupported, no weak points, finished in about 3 minutes (Gemini TTS timed out in 40 s, whole video went to Kokoro; mood dramatic/other see timeline.json).
 - Wrong again: stat scene shows "0.08%%" (value already has % and the unit adds another). Fix: drop a unit the value already ends with. Years show without comma (earlier fix held). Icons are mostly on topic here (cloud, globe, drop, sun, shield, bolt).
 - Weak: topic is dry (climate finance policy), captions like "2020." and "CLIMATE EVENTS." are fragments, the figure is tiny in stat scenes, voice not verified by ear.
+
+## 07:30 daily self-review (fresh clone a1e636c, Arena Football '95)
+- Result: 62 s, 0 unsupported claims, no weak points, -16.8 LUFS, peak -1.4 dBFS, word alignment interpolated on 1 of 11 lines. About 8 minutes in total, first topic passed the gate.
+- MYTH and FACT boxes now appear together. Icons mostly fit; "Builders" still gets the bulb.
+- Weak: Gemini TTS still times out at 40 s, so the voice was Kokoro am_adam (mood energetic, which is a stretch for a cancelled video game; the keyword picker saw "game", "console", "launch"). Captions break mid-phrase and end on articles and prepositions ("AN EXCLUSIVE", "APPEARANCE IN", "WOULD YOU BUY A"). Last scene is a mostly empty night sky with a small figure. Voice not heard by me.
+- Not fixed today. Next candidate: do not end a caption chunk on a, an, the, in, of, to, and.
