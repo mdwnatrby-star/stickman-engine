@@ -15,7 +15,7 @@ L=json.load(open(d+'/lines.json'))
 MD=open(d+'/mood.txt').read().strip() if os.path.exists(d+'/mood.txt') else pick_mood(L)
 MD=MD if MD in MOODS else 'neutral';M=MOODS[MD]
 if not os.environ.get('TTS_VOICE_FIXED'):voice=M['k'];speed=speed*M['f']
-GMODEL=os.environ.get('GEMINI_TTS_MODEL','gemini-3.8-flash-tts');GVOICE=os.environ.get('GEMINI_TTS_VOICE') or M['g']
+GMODEL=os.environ.get('GEMINI_TTS_MODEL','gemini-2.5-flash-preview-tts');GVOICE=os.environ.get('GEMINI_TTS_VOICE') or M['g']
 def gemini_all(L,speed):
     """Audio for every line from Gemini TTS, or None on any problem (caller then uses Kokoro for the whole video)."""
     if BACKEND not in('gemini','auto'):return None
@@ -32,9 +32,10 @@ def gemini_all(L,speed):
         for attempt in range(3):
             try:
                 signal.signal(signal.SIGALRM,lambda *_:(_ for _ in ()).throw(TimeoutError('gemini tts call over 40 s')));signal.alarm(40)   # the SDK timeout does not cover this endpoint; a hung socket froze a run for 12 minutes
-                it=client.interactions.create(model=GMODEL,input=[{'type':'user_input','content':[{'type':'text','text':line,'annotations':[{'type':'speech_metadata','style':style}]}]}],
-                    response_format={'type':'audio'},generation_config={'speech_config':[{'voice':GVOICE}]})
-                a,sr=sf.read(io.BytesIO(base64.b64decode(it.output_audio.data)),dtype='float32')
+                from google.genai import types
+                r=client.models.generate_content(model=GMODEL,contents='Say this in a %s voice, nothing else: %s'%(style,line),config=types.GenerateContentConfig(response_modalities=['AUDIO'],speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=GVOICE)))))
+                pcm=r.candidates[0].content.parts[0].inline_data.data
+                a=np.frombuffer(pcm,dtype='<i2').astype(np.float32)/32768;sr=24000
                 if a.ndim>1:a=a.mean(1)
                 if sr!=24000:a=np.interp(np.linspace(0,len(a)-1,int(len(a)*24000/sr)),np.arange(len(a)),a).astype(np.float32)
                 signal.alarm(0);out.append(a);break
