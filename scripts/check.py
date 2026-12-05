@@ -77,6 +77,26 @@ R=[('Similar or repetitive content with low educational value','max line-text si
 cl=json.load(open(d+'/claims.json')) if os.path.exists(d+'/claims.json') else []
 if cl and any(n['status']=='UNSUPPORTED' for n in cl):weak.append('unsupported claims: %d'%sum(n['status']=='UNSUPPORTED' for n in cl))
 if cl:info.append('claims: %d factual sentences, %d unsupported (details in claims.txt)'%(sum(n['kind']=='factual' for n in cl),sum(n['status']=='UNSUPPORTED' for n in cl)))
+# thin-script gate: a video whose claims trace to only a few source sentences is a thin retelling
+_srcs={n['source_sentence'] for n in cl if n['kind']=='factual' and n.get('source_sentence')}
+info.append('distinct source sentences behind the claims: %d'%len(_srcs))
+if cl and len(_srcs)<5:weak.append('thin script: factual lines rest on only %d distinct source sentences (minimum 5)'%len(_srcs))
+# repeated frame gate: the same hook or sign-off wording across videos reads as mass-produced even when the facts differ
+_fr=os.path.join(os.environ.get('STATE_DIR',''),'frames.tsv') if os.environ.get('STATE_DIR') else ''
+def _tri(t):
+    w=re.findall(r"[a-z0-9']+",t.lower());return {' '.join(w[i:i+3]) for i in range(max(len(w)-2,0))}
+if _fr and os.path.exists(_fr):
+    _L=TL['lines'];_o,_cl=_tri(_L[0]),_tri(_L[-1])
+    for _ln in open(_fr,encoding='utf8').read().splitlines()[-40:]:
+        _p=_ln.split('\t')
+        if len(_p)<3 or _p[0]==d:continue
+        for _nm,_a,_b in(('opening line',_o,_tri(_p[1])),('closing line',_cl,_tri(_p[2]))):
+            if _a and _b and len(_a&_b)/len(_a|_b)>=0.5:weak.append('repeated %s wording (same as an earlier video)'%_nm)
+        _f3=lambda t:' '.join(re.findall(r"[a-z0-9']+",t.lower())[:3])
+        if _ln in open(_fr,encoding='utf8').read().splitlines()[-8:]:   # same first three words as one of the last 8 videos ("Could you imagine", "Did you know")
+            if _f3(_L[0])==_f3(_p[1]):weak.append('opening line starts the same way as a recent video')
+            if _f3(_L[-1])==_f3(_p[2]):weak.append('closing line starts the same way as a recent video')
+    weak=list(dict.fromkeys(weak))
 rep=['SELF-REVIEW '+d,' | '.join(info)]
 for p,m in R:rep+=['RULE: '+rule(p),'  MEASURED: '+m]
 rep.append('WEAK POINTS (regenerated automatically if any): '+('; '.join(weak) or 'none'))
