@@ -20,19 +20,18 @@
       }
     },
     {
+      "id": "trending",
+      "name": "Trending Now",
+      "source": {
+        "type": "wikipedia_top"
+      }
+    },
+    {
       "id": "nature",
       "name": "Wild Facts",
       "source": {
         "type": "wikipedia_category",
         "name": "Category:Ethology"
-      }
-    },
-    {
-      "id": "space",
-      "name": "Space Facts",
-      "source": {
-        "type": "wikipedia_category",
-        "name": "Category:Solar System"
       }
     },
     {
@@ -76,5 +75,6 @@
       }
     }
   ],
-  "max_per_day": 2
+  "max_per_day": 2,
+  "max_series_share": 0.34
 }
