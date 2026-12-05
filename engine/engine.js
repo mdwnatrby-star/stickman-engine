@@ -101,7 +101,7 @@ function bg(i,t){if(typeof HOOK_BG!=='undefined'&&HOOK_BG&&i==0)return;X.fillSty
  X.fillStyle='rgba(0,0,0,.07)';X.fillRect(0,samFloor,W,H-samFloor);X.fillStyle=INK;X.fillRect(0,samFloor-2,W,5)}
 // captions
 function words(i){return TL.lines[i].split(' ')}
-function caption(t){let i=-1;for(let k=0;k<TL.starts.length;k++)if(t>=TL.starts[k]-.05)i=k;if(i<0)return;if(t>TL.starts[i]+TL.durs[i]+.4&&i==TL.starts.length-1)return;   // between lines the last chunk stays up, so a pause never shows an empty caption bar
+function caption(t){if(window.NOCAP)return;let i=-1;for(let k=0;k<TL.starts.length;k++)if(t>=TL.starts[k]-.05)i=k;if(i<0)return;if(t>TL.starts[i]+TL.durs[i]+.4&&i==TL.starts.length-1)return;   // between lines the last chunk stays up, so a pause never shows an empty caption bar
 
  const ws=words(i);const tim=TL.wt[i].map(x=>TL.starts[i]+x);
  let cur=0;for(let k=0;k<ws.length;k++)if(t>=tim[k])cur=k;
