@@ -25,12 +25,26 @@ if os.path.exists(fr):
         for j in range(i+1,len(F)):
             for L,k in((op,1),(cl,2)):
                 a,b=tri(F[i][k]),tri(F[j][k]);L.append(len(a&b)/max(len(a|b),1))
+ser=[];sf=st+'/series.tsv'
+if os.path.exists(sf):ser=[l.split('\t')[1] for l in open(sf,encoding='utf8').read().splitlines() if l.count('\t')>=2][-N:]
+top=max(collections.Counter(ser).values())/len(ser) if ser else 0
+vid=[];dis=[]
+import glob,subprocess
+for pf in glob.glob(os.path.join(os.path.dirname(st.rstrip('/')) or '.','..','videos','*','*','publish.txt')):
+    t=open(pf,encoding='utf8').read();dis.append('synthetic' in t.lower() and 'Source:' in t)
+    mp=os.path.join(os.path.dirname(pf),'out.mp4')
+    if os.path.exists(mp):
+        try:vid.append(float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',mp])))
+        except Exception:pass
 hues=sorted(r[2] for r in R);pals=collections.Counter(r[3] for r in R)
 res=[('distinct scene-order skeletons',len(set(seqs)),len(set(seqs))>=0.9*len(R)),
 ('closest skeleton pair similarity %.2f'%max(c[0] for c in close),max(c[0] for c in close),max(c[0] for c in close)<0.75),
 ('highest text overlap between two videos %.2f'%max(tx),max(tx),max(tx)<0.20),
 ('highest opener repeat %.2f'%max(op or [0]),max(op or [0]),max(op or [0])<0.5),
 ('highest closer repeat %.2f'%max(cl or [0]),max(cl or [0]),max(cl or [0])<0.5),
+('largest share of one topic series %.2f (limit 0.40, no niche bias)'%top,top,top<=0.40),
+('videos shorter than 62s: %d of %d (TikTok Creator Rewards needs over 1 min)'%(sum(1 for v in vid if v<62),len(vid)),0,all(v>=62 for v in vid)),
+('publish.txt with synthetic-voice disclosure and source credit: %d of %d'%(sum(dis),len(dis)),0,all(dis)),
 ('palettes used %s'%dict(pals),len(pals),len(pals)>=2 or len(R)<6)]
 print('BODY OF WORK, last %d videos in %s'%(len(R),st))
 for t,v,ok in res:print(('PASS ' if ok else 'FAIL ')+t)
