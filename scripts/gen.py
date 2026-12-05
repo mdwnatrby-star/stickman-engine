@@ -42,14 +42,14 @@ def compose1(rng):
     """Rules, not templates. Sequence = opener + body beats + closer. Body beats are drawn from weighted scene kinds under constraints:
     never the same kind twice in a row; at most 2 stats; 'steps' and 'timeline' come as runs of 2-4 scenes; a 'steps' run gets a title scene first;
     body has at least 3 different kinds; length 9-12 scenes. Every choice is seeded, so sequences are combinatorial."""
-    W={'story':3,'duo':2,'compare':2,'stat':2,'timeline':2,'steps':2}
+    W={'story':5,'duo':3,'compare':1,'stat':1,'timeline':1,'steps':2}   # character scenes (story, duo) carry the video; data cards are seasoning: card-style scenes look like a template slideshow when they dominate
     for _ in range(200):
         body=[];last=None;total=1
         target=rng.randint(9,12)
         while total<target-1:
             k=rng.choices(list(W),[W[x] for x in W])[0]
             if k==last:continue
-            if k=='stat' and body.count('stat')>=2:continue
+            if k in('stat','compare') and body.count('stat')+body.count('compare')>=2:continue   # at most 2 card scenes per video
             if k=='timeline' and 'timeline' in body:continue   # one timeline run per video: runs look alike
             n=rng.randint(2,3) if k=='timeline' else rng.randint(2,4) if k=='steps' else 1
             if k=='steps':n+=1
