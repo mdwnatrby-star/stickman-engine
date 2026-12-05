@@ -35,7 +35,7 @@ def compare(new,old):
         ts=sum(1 for x,y in zip(n[5:],r[5:]) if x==y)/K
         os_=r[1].decode().strip('.');ss=1-lev(ns,os_)/max(len(ns),len(os_),1)
         hd=min(abs(n[2]-r[2]),360-abs(n[2]-r[2]))/180;ps=n[3]==r[3]
-        block=ts>=0.20 or (ss>=0.8 and hd<0.1 and ps)
+        block=ts>=0.20 or ss>=0.75   # same scene-order skeleton blocks on its own: a new colour or palette is a skin, not a different video
         worst.append((ts,ss,hd,ps,block,r[0].hex()))
     return worst
 if __name__=='__main__':  # python3 scripts/fp.py bench N
