@@ -83,6 +83,19 @@ def names(s):
     w=words(s);return [x for i,x in enumerate(w) if i>0 and x[0].isupper() and not x.isupper() or (i>0 and x.isupper() and len(x)>2 and x not in('I',))]
 def fold(t):
     import unicodedata;return unicodedata.normalize('NFKD',t).encode('ascii','ignore').decode()
+def polarity(sen,low):
+    """Direction checks the word-overlap test cannot do. Returns a reason string when a sentence reverses a source relation, else ''.
+    1) 'lower/less/drop' tied to an exclusion cue (birds kept away, excluded, absent) but never to presence: the source says the loss happens when they are PRESENT.
+    2) a bare assertion that the followers help or benefit the hosts, with no attribution (thought, suggested, once, 1978), when the source calls the relation parasitic."""
+    t=sen.lower()
+    excl=re.search(r"\b(kept away|excluded|exclusion|absent|absence|removed|without (?:the )?(?:birds|followers)|no birds)\b",t)
+    low_=re.search(r"\b(lower|less|drop|dropped|declin\w*|fell|fall|reduc\w*|worse|poorer)\b",t)
+    pres=re.search(r"\b(present|with (?:the )?(?:birds|followers)|when (?:the )?(?:birds|followers)|attend\w*|following)\b",t)
+    if excl and low_ and not pres and 'present' in low:return 'direction reversed: lower success is tied to exclusion, source ties it to presence'
+    help_=re.search(r"\b(help|helps|helped|helpful|benefit|benefits|benefited|mutualistic|mutualism)\b",t)
+    attrib=re.search(r"\b(thought|suggested|once|assumed|believed|idea|view|theory|1978|earlier|claimed|proposed|may|might)\b",t)
+    if help_ and re.search(r"\b(birds?|followers?)\b",t) and not attrib and 'parasit' in low:return 'direction reversed: source calls the relation parasitic, sentence states help as fact'
+    return ''
 def check(lines,src):
     src=fold(src);lines=[fold(x) for x in lines]   # Politecnica vs Politécnica is not an invented name
     S=sents(src);SC=[content(x) for x in S];SN=src_nums(src);low=src.lower();notes=[];bad=[]
@@ -101,6 +114,8 @@ def check(lines,src):
             miss_nm=[x for x in nm if x.lower() not in low]
             ok_nm=(len(nm)-len(miss_nm))/len(nm)>=0.7 if nm else True
             sup=(not factual) or (not miss_n and ok_nm and best[0]>=0.20)
+            pol=polarity(sen,low)
+            if pol:sup=False;factual=True   # a sentence that reuses the source's words but turns its direction around
             note={'line':li,'sentence':sen,'kind':'factual' if factual else 'framing','status':'supported' if sup else 'UNSUPPORTED' if factual else 'framing','overlap':round(best[0],2),'source_sentence':best[1] if factual else '','missing_numbers':miss_n,'missing_names':miss_nm}
             notes.append(note)
             if not sup:bad.append(note)
