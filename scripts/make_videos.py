@@ -10,6 +10,7 @@ def sh(*c,**e):subprocess.check_call(list(c),env={**os.environ,'STATE_DIR':ST,**
 def stages(d,voice):
     m=json.load(open(d+'/meta.json'));env=dict(SPEED=m['speed'],GAP=m['gap'],JOBS=os.environ.get('JOBS','6'))
     for s in('audio','render','encode'):sh('bash','scripts/build_parallel.sh',d,voice,STAGE=s,**env)
+    sh('node','scripts/render.mjs',d,'thumb')   # d/thumb.png: caption-free hook frame for the upload
 made=[]
 spent=0
 def gen_with_retries(title,d,voice,bump):
