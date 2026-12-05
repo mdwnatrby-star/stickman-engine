@@ -3,7 +3,7 @@
   "niche": "true stories and surprising facts, explained in 75 seconds by stick figures",
   "audience": "curious English-speaking viewers worldwide, 16-45",
   "voice": "am_michael",
-  "videos_per_day": 4,
+  "videos_per_day": 2,
   "series": [
     {
       "id": "history",
@@ -75,5 +75,6 @@
         "name": "Category:Inventions"
       }
     }
-  ]
+  ],
+  "max_per_day": 2
 }
