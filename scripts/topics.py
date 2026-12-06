@@ -41,7 +41,21 @@ def lowvalue(title,extract):
     return bool(re.search(r'\(born |\b(team|club|franchise|singer|actor|actress|rapper|footballer|politician)\b',extract[:220])) or bool(LOWV.search(extract[:260])) or bool(LOWT.search(title))
 def story_score(extract):
     low=extract.lower();return len(re.findall(r'\b1\d{3}\b|\b20\d\d\b',extract))+3*len(re.findall(r'\b(because|caused|discovered|despite|surprising|unexpected|first|mistake|accident|experiment|paradox|effect|myth|nobody|never)\b',low))
+def plan_rows(state):
+    """state/<channel>/plan.tsv, tab separated: date, Wikipedia titles joined by |, display title, hook question, next video's display title."""
+    p=state+'/plan.tsv'
+    return [l.split('\t') for l in open(p,encoding='utf8').read().splitlines() if l.count('\t')>=4] if os.path.exists(p) else []
+def plan_next(state):
+    """First planned topic not yet made or rejected, or None. The plan is the engine's source when it has rows left."""
+    used=done(state+'/topics_done.txt')
+    for r in plan_rows(state):
+        if r[1] not in used:return r[1]
+    return None
 def fresh(src,seed=0,min_chars=1600,state='state',tries=0):
+    if src.get('type')=='plan':
+        t=plan_next(state)
+        if t:return t
+        src={'type':'wikipedia_top'}   # plan exhausted: fall back to the pageviews source
     rng=random.Random(seed);used=done(state+'/topics_done.txt');c=[x for x in candidates(src,rng) if x not in used and not x.startswith(('List of','Category:'))];rng.shuffle(c)
     skipped=0;ok=[]
     c=c[:100];views={}
