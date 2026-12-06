@@ -31,8 +31,8 @@ def reject(title,d,why):
 for n in range(a.count):
     s=ch['series'][(len(fp.load(ST+'/index.tsv'))+n)%len(ch['series'])];voice=ch.get('voice','am_michael');ok=False
     for pick in range(6):   # a rejected draft, or a render that still fails its own review after 3 tries, drops the topic; the next fresh topic is tried; nothing is shown to anyone
-        title=topics.fresh(s['source'],seed=n+int(day.replace('-',''))+pick*13,state=ST)
-        slug=re.sub(r'[^a-z0-9]+','-',title.lower()).strip('-')[:40];d='%s/%s/%s'%(a.out,day,slug)
+        title=topics.fresh({'type':'plan'} if topics.plan_next(ST) else s['source'],seed=n+int(day.replace('-',''))+pick*13,state=ST)   # a content plan, when present, is the source
+        slug=re.sub(r'[^a-z0-9]+','-',title.split('|')[0].lower()).strip('-')[:40];d='%s/%s/%s'%(a.out,day,slug)
         if gen_with_retries(title,d,voice,0)==3:
             reject(title,d,open(d+'/rejected.txt',encoding='utf8').read().replace('\n',' || ') if os.path.exists(d+'/rejected.txt') else 'LLM unavailable');continue
         weak=['not reviewed']
