@@ -78,6 +78,8 @@ def nums(s):
 def src_nums(t):
     out=nums(t)
     for m in re.findall(r'\d[\d,]*\.?\d*',t):out.add(m.replace(',','').strip('.'))
+    R={'I':1,'II':2,'III':3,'IV':4,'V':5,'VI':6,'VII':7,'VIII':8,'IX':9,'X':10}   # 'Phase III' in the source is 'phase three' or '3' in a script
+    for m in re.finditer(r'\b(?:Phase|Stage|Type|Part|Step|Level|Class|Grade|Group|Tier|Mark|Mk|Chapter|Act|Series)\s+(I{1,3}|IV|VI{0,3}|IX|X)\b',t):out.add(str(R[m.group(1)]))
     # Wikipedia's text extract drops the en dash in ranges ('40-60%' arrives as '4060%', '90-230 minutes' as '90230 minutes'): read such a token as a range, both ends allowed
     for m in re.finditer(r'(?<![\d.,])(\d{3,6})(?=\s?(?:%|percent|minutes?|seconds?|hours?|days?|weeks?|months?|ms|mm|cm|km|kg|mph|Hz)\b|%)',t):
         d=m.group(1)
