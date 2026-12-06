@@ -177,7 +177,9 @@ def gates(lines,src):
     spec=sum(1 for l in lines if any(c in l for c in caps) or re.search(r'\d',l))
     if spec/len(lines)<0.5:problems.append('only %d of %d lines carry a specific name/number from the source'%(spec,len(lines)))
     nw=sum(len(l.split()) for l in lines);T=int(os.environ.get('TARGET_WORDS',190))
-    if not T-25<=nw<=T+25:problems.append('word count %d, target %d'%(nw,T))
+    if not T-10<=nw<=T+25:problems.append('word count %d, target %d to %d'%(nw,T-10,T+25))   # about 2.4 words a second: 160 words is 65 s
+    lab=[l for l in lines if re.match(r'^\s*(stick\s*\w|speaker\s*\w|narrator|a|b)\s*:',l,re.I)]
+    if lab:problems.append('speaker labels are spoken aloud, write plain sentences without "Stick A:" prefixes: '+' | '.join(lab[:2]))
     short=[l for l in lines if len(l.split())<4]
     if short:problems.append('lines too short to stand alone (one word or a bare number), merge them into full sentences: '+' | '.join(short[:3]))
     stale=[w for w in re.findall(r'\b(upcoming|soon|currently|recently|this year|next year|is getting|will be released|just announced|these days|nowadays)\b',' '.join(lines).lower()) if w not in src.lower()]
@@ -228,7 +230,7 @@ seq,sty,hue,speed,gap,lines,sc,m,cmp,notes,pr=best[2]
 m['claims']='%d factual sentences, %d unsupported'%(sum(n['kind']=='factual' for n in notes),sum(n['status']=='UNSUPPORTED' for n in notes))
 m['retries']=attempt
 open(out+'/claims.json','w',encoding='utf8').write(json.dumps(notes,indent=1,ensure_ascii=False));open(out+'/claims.txt','w',encoding='utf8').write(claims.report(notes)+'\n')
-REJECT=[x for x in pr if x.startswith(('unsupported','only','copies','keep the wording','too close'))]
+REJECT=[x for x in pr if x.startswith(('unsupported','only','copies','keep the wording','too close','word count','lines too short','speaker labels','time-sensitive','first line must','last line must'))]
 if REJECT:
     open(out+'/rejected.txt','w',encoding='utf8').write('\n'.join(REJECT)+'\n');print('REJECTED draft after %d attempts: %s'%(attempt+1,' || '.join(REJECT))[:600]);sys.exit(3)
 json.dump(lines,open(out+'/lines.json','w'),indent=1)
