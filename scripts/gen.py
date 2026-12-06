@@ -156,6 +156,11 @@ def build(seq,j):
     ti=0;steps=seq.count('step')
     for t,s in zip(seq,S):
         L=clean(s['line']);L=re.sub(r'(^|\s)[a-d]: ',lambda m:' ' if m.group(1) else '',L).strip();L=L[:1].upper()+L[1:] if L else L   # the model sometimes echoes the schema keys ("a: ... b: ...") into the spoken line
+        if PLAN and t=='hook':L=PLAN[3].strip().rstrip('?')[:1].upper()+PLAN[3].strip().rstrip('?')[1:]+'?'   # plan videos: the hook question is the plan's, set in code
+        if PLAN and t=='cta':
+            L=re.split(r'\s*(?:next video|tomorrow)\b',L,flags=re.I)[0].strip().rstrip(':;,- ')
+            if L and L[-1] not in '.!?':L+='.'
+            L=(L+' Next video: %s.'%NEXT).strip()   # and so is the pointer to the next video
         lines.append(L);d={'type':t}
         if t=='hook':d.update(icon=ic(s.get('icon'),'star',L),words=[clean(w).upper()[:12] for w in s['words']][:3])
         elif t=='title':d.update(num=str(steps),word=clean(s.get('word','POINTS')).upper().split(' ')[0][:10])
@@ -191,10 +196,15 @@ def gates(lines,src):
     if stale:problems.append('time-sensitive wording not in the source, state facts in past tense with their dates: '+', '.join(sorted(set(stale))))
     if not lines[0].rstrip().endswith('?'):problems.append('first line must be a question hook')
     if not re.search(r'next video|tomorrow',lines[-1],re.I):problems.append('last line must name the next video, e.g. "Next video: ..."')
+    if PLAN:   # plan videos: the hook and the next-video line come from the plan, not from the LLM's taste
+        sw=lambda s:set(w for w in re.findall(r'[a-z]{4,}',s.lower()) if w not in('does','your','when','even','what','that','this','with','from','have','than'))
+        if len(sw(lines[0])&sw(PLAN[3]))<2:problems.append('first line must be the plan hook: "%s?"'%PLAN[3].rstrip('?'))
+        if not all(w in lines[-1].lower() for w in re.findall(r'[a-z]{3,}',NEXT.lower())[:2]):problems.append('last line must end with "Next video: %s."'%NEXT)
+        if 'next video' in ' '.join(lines[:-1]).lower():problems.append('"Next video" belongs only in the last line')
     return problems,{'source_6gram_copy':round(cp,3),'specific_lines':'%d/%d'%(spec,len(lines)),'words':nw}
-PLAN=None
+PLAN=None;NEXT=''
 for _r in topics_plan_rows():
-    if _r[1]==title:PLAN=_r;NEXT=(lambda rows,i:rows[i+1][2] if i+1<len(rows) else _r[4])(topics_plan_rows(),topics_plan_rows().index(_r))
+    if _r[1]==title:PLAN=_r;NEXT=_r[4]
 if '|' in title:   # several Wikipedia articles on one question: facts from each, credited together
     _p=[source(t) for t in title.split('|')];real=_p[0][0];text='\n\n'.join('== %s ==\n%s'%(p[0],p[1]) for p in _p);url=' ; '.join(p[2] for p in _p)
 else:real,text,url=source(title)
