@@ -28,6 +28,7 @@ def gen_with_retries(title,d,voice,bump):
         print('gen.py rc=%d (LLM outage or crash), pause %ds then retry same topic'%(rc,w),flush=True);time.sleep(w);spent+=w
 def reject(title,d,why):
     open(ST+'/rejects.tsv','a',encoding='utf8').write('%s\t%s\t%s\n'%(day,title,why[:400]));topics.mark(title,ST+'/topics_done.txt');print('REJECTED topic',title,'->',why[:200],flush=True)
+    if '|' in title:raise SystemExit('planned topic rejected, stopping so it can be inspected and fixed instead of burning the plan: '+title)   # plan topics are chosen deliberately; do not fall through to random ones
 for n in range(a.count):
     s=ch['series'][(len(fp.load(ST+'/index.tsv'))+n)%len(ch['series'])];voice=ch.get('voice','am_michael');ok=False
     for pick in range(6):   # a rejected draft, or a render that still fails its own review after 3 tries, drops the topic; the next fresh topic is tried; nothing is shown to anyone
