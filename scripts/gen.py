@@ -26,7 +26,7 @@ EMOS=['worried','sad','happy','angry','surprised','thinking','relieved','smug','
 LET={'hook':'H','story':'S','duo':'D','compare':'C','stat':'N','timeline':'L','step':'P','title':'W','cta':'X'}
 def get(url,body=None,hdr=None):
     r=urllib.request.Request(url,body,{'User-Agent':'stickman-engine/1.0 (research; contact via repo)',**(hdr or {})})
-    return urllib.request.urlopen(r,timeout=120).read().decode()
+    return urllib.request.urlopen(r,timeout=45).read().decode()
 def source(t):
     q=urllib.parse.urlencode({'action':'query','prop':'extracts','explaintext':1,'exsentences':16,'titles':t,'format':'json','redirects':1})
     for k in range(6):   # Wikipedia answers 429 on busy shared IPs: back off and retry
@@ -113,30 +113,77 @@ def ask(prompt):
     r=_ask(prompt);json.dump(r,open(ck,'w'));return r
 def _ask(prompt):
     """Free endpoints only. Rotates providers; a provider that answers with a quota/budget/rate message is skipped until its retry time;
-    backoff with jitter; gives up after TOPIC_BUDGET seconds (default 900) so one stalled topic cannot freeze a run (exit code 4)."""
-    t_end=T_END;k=0;err=''
+    backoff with jitter; gives up after TOPIC_BUDGET seconds (default 900) so one stalled topic cannot freeze a run (exit code 4).
+    Per-request timeout is 45s (see get()). Every skip/cooldown/answer is printed with a timestamp so a stall is visible in the log.
+    Failures use exponential backoff with jitter per provider (5 * 2**n seconds, capped at 300s, plus random jitter); a Retry-After
+    header, when present, is honoured as the cooldown instead. When TOPIC_BUDGET is used up the RuntimeError below is raised and the
+    caller exits with code 4, as before."""
+    t_end=T_END;k=0;err='';fails={}
+    def _ts():return time.strftime('%Y-%m-%d %H:%M:%S',time.localtime())
+    def _log(m):print('%s %s'%(_ts(),m),flush=True)
+    def _retry_after(e):
+        h=getattr(e,'headers',None) or getattr(e,'hdrs',None)
+        if not h:return None
+        v=None
+        try:v=h.get('Retry-After')
+        except Exception:v=None
+        if v is None:
+            try:
+                for kk,vv in h.items():
+                    if str(kk).lower()=='retry-after':v=vv;break
+            except Exception:pass
+        if v is None:return None
+        v=str(v).strip()
+        try:return max(0,int(float(v)))
+        except Exception:pass
+        try:
+            from email.utils import parsedate_to_datetime
+            import datetime as _datetime
+            dt=parsedate_to_datetime(v)
+            if dt is not None:return max(0,int((dt-_datetime.datetime.now(dt.tzinfo if dt.tzinfo else None)).total_seconds()))
+        except Exception:pass
+        return None
+    def _backoff(name,retry_after=None):
+        if retry_after is not None:
+            fails[name]=fails.get(name,0)+1;return float(retry_after)
+        n=fails.get(name,0);fails[name]=n+1
+        return min(300,5*(2**n))+random.random()*3
+    def _cooldown(name,delay,why):
+        DEAD[name]=time.time()+delay;_log('%s put on cooldown for %.0fs (%s), skipped until %s'%(name,delay,why,time.strftime('%Y-%m-%d %H:%M:%S',time.localtime(DEAD[name]))))
     while time.time()<t_end:
-        live=[p for p in PROVIDERS if DEAD.get(p[0],0)<=time.time()]
+        now=time.time()
+        for p in PROVIDERS:
+            if DEAD.get(p[0],0)>now:_log('%s skipped (cooldown until %s, %.0fs left)'%(p[0],time.strftime('%Y-%m-%d %H:%M:%S',time.localtime(DEAD[p[0]])),DEAD[p[0]]-now))
+        live=[p for p in PROVIDERS if DEAD.get(p[0],0)<=now]
         if not live:
-            w=min(max(5,min(DEAD.values())-time.time()),60,t_end-time.time());print('all providers cooling down, waiting %ds'%w,flush=True);time.sleep(max(w,1));continue
+            remaining=t_end-now
+            if remaining<=0:break
+            w=min(max(5,min(DEAD.values())-now),60,remaining);_log('all providers cooling down, waiting %ds'%w);time.sleep(max(w,1));continue
         name,url,model,hdr=live[k%len(live)];k+=1
         gem=name.startswith('gemini:')
         body=json.dumps({"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"responseMimeType":"application/json"}} if gem else {"model":model,"messages":[{"role":"user","content":prompt}]}).encode()
+        t0=time.time()
         try:
             r_=json.loads(get(url,body,{'Content-Type':'application/json',**hdr}))
             c=r_['candidates'][0]['content']['parts'][0]['text'] if gem else r_['choices'][0]['message']['content']
             m=re.search(r'\{.*\}',c,re.S)
             if not m:
                 err='%s: no JSON in answer (%s)'%(name,c[:80].replace('\n',' '))
-                if re.search(r'budget|quota|allowance|rate',c,re.I):DEAD[name]=time.time()+300
-                print(err,flush=True);continue
-            return json.loads(m.group(0))
+                if re.search(r'budget|quota|allowance|rate',c,re.I):_cooldown(name,_backoff(name,300),'quota/budget/rate in answer')
+                _log(err);continue
+            parsed=json.loads(m.group(0));_log('%s answered in %.1fs (model %s)'%(name,time.time()-t0,model));fails.pop(name,None);return parsed
         except urllib.error.HTTPError as e:
-            txt=e.read().decode('utf8','ignore');mm=re.search(r'retry in (\d+) seconds',txt)
-            DEAD[name]=time.time()+(int(mm.group(1)) if mm else 90)+random.random()*10;err='%s HTTP %s'%(name,e.code);print(err,flush=True)
+            try:txt=e.read().decode('utf8','ignore')
+            except Exception:txt=''
+            mm=re.search(r'retry in (\d+) seconds',txt);ra=_retry_after(e)
+            if ra is None and mm:ra=int(mm.group(1))
+            err='%s HTTP %s'%(name,e.code);_cooldown(name,_backoff(name,ra),err+(' (Retry-After %ss)'%ra if ra is not None else ''));_log(err)
             if e.code not in(400,401,402,403,404,429,500,502,503,504):raise
         except (json.JSONDecodeError,urllib.error.URLError,TimeoutError,OSError) as e:
-            err='%s %s'%(name,type(e).__name__);print(err,flush=True);DEAD[name]=time.time()+30;time.sleep(2)
+            err='%s %s'%(name,type(e).__name__);_cooldown(name,_backoff(name),err);_log(err)
+            remaining=t_end-time.time()
+            if remaining>0:time.sleep(min(2,remaining))
+    _log('deadline exceeded: TOPIC_BUDGET used up, giving up (exit 4) after: '+err)
     raise RuntimeError('LLM unavailable after budget: '+err)
 def clean(s):
     s=str(s).replace('—',', ').replace('–','-').replace('"',"'").replace('\u2019',"'").replace('\u2018',"'").replace('\u201c',"'").replace('\u201d',"'")
