@@ -16,4 +16,8 @@ for s_ in REJECT:
 for s_ in ACCEPT:
     n,b=claims.check([s_],SRC)
     if b:print('FAIL (should accept):',s_,[x['status'] for x in b]);bad+=1
+RS="Phase I is a prolonged period of quiescence (4060% of total time). The cycle occurs every 90230 minutes between meals."   # the text extract drops the en dash in ranges
+for sen,should in(("Phase I is a prolonged period of quiescence taking forty to sixty percent of total time.",True),("Phase I is a prolonged period of quiescence taking seventy percent of total time.",False)):
+    n,b=claims.check([sen],RS)
+    if bool(b)==should:print('FAIL (range token):',sen);bad+=1
 print('claim gate regression:','FAILED %d'%bad if bad else 'ok');sys.exit(1 if bad else 0)
