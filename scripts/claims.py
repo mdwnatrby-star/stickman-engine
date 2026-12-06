@@ -78,6 +78,11 @@ def nums(s):
 def src_nums(t):
     out=nums(t)
     for m in re.findall(r'\d[\d,]*\.?\d*',t):out.add(m.replace(',','').strip('.'))
+    # Wikipedia's text extract drops the en dash in ranges ('40-60%' arrives as '4060%', '90-230 minutes' as '90230 minutes'): read such a token as a range, both ends allowed
+    for m in re.finditer(r'(?<![\d.,])(\d{3,6})(?=\s?(?:%|percent|minutes?|seconds?|hours?|days?|weeks?|months?|ms|mm|cm|km|kg|mph|Hz)\b|%)',t):
+        d=m.group(1)
+        for i in range(1,len(d)):
+            if d[i]!='0' and d[0]!='0':out.add(d[:i]);out.add(d[i:])
     return out|{x.replace(',','') for x in out}
 def names(s):
     w=words(s);return [x for i,x in enumerate(w) if i>0 and x[0].isupper() and not x.isupper() or (i>0 and x.isupper() and len(x)>2 and x not in('I',))]
