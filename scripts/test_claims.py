@@ -20,4 +20,8 @@ RS="Phase I is a prolonged period of quiescence (4060% of total time). The cycle
 for sen,should in(("Phase I is a prolonged period of quiescence taking forty to sixty percent of total time.",True),("Phase I is a prolonged period of quiescence taking seventy percent of total time.",False)):
     n,b=claims.check([sen],RS)
     if bool(b)==should:print('FAIL (range token):',sen);bad+=1
+RS2="Phase III A few minutes of peak electrical and mechanical activity."   # Roman numeral in the source, number word in the script
+for sen,should in(("Phase three has a few minutes of peak electrical and mechanical activity.",True),("Phase four has a few minutes of peak electrical and mechanical activity.",False)):
+    n,b=claims.check([sen],RS2)
+    if bool(b)==should:print('FAIL (roman numeral):',sen);bad+=1
 print('claim gate regression:','FAILED %d'%bad if bad else 'ok');sys.exit(1 if bad else 0)
