@@ -108,8 +108,10 @@ def check(lines,src):
         for sen in sents(line):
             cw=content(sen);n=nums(sen);nm=[x for x in names(sen) if x.lower() not in STOP]
             hedge=bool(re.search(r"\b(might|may|could|seems?|sounds?|feels?|imagine|picture|think|maybe|perhaps|probably|wonder|ask yourself|looks like|simple|let us|let's|did you know|here are|here is)\b",sen,re.I))
-            factual=bool(n or nm or (len(words(sen))>=9 and not sen.rstrip().endswith('?') and not hedge))
+            teaser=bool(re.match(r'\s*next video\b',sen,re.I))   # the closing pointer to the next video is framing, not a claim about the source
+            factual=False if teaser else bool(n or nm or (len(words(sen))>=9 and not sen.rstrip().endswith('?') and not hedge))
             if sen.rstrip().endswith('?') or len(words(sen))<=5:factual=bool(n)   # questions and short lines are framing unless they state a number
+            if teaser:factual=False
             best=(0.0,'')
             for x,xc in zip(S,SC):
                 if cw:
