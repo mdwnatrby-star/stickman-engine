@@ -165,6 +165,8 @@ def build(seq,j):
         elif t=='cta':d.update(tag=clean(s['tag']).upper()[:22],word=(lambda w:w if len(w)<=24 else (w[:24].rsplit(' ',1)[0] if ' ' in w[:24] else w[:24]))(clean(s['word'])))
         sc.append(d)
     return lines,sc
+def topics_plan_rows():
+    import topics;return topics.plan_rows(os.environ.get('STATE_DIR','state'))
 def toks(s):return re.findall(r"[a-z0-9']+",s.lower())
 def gates(lines,src):
     st=set(toks(src));problems=[]
@@ -174,15 +176,31 @@ def gates(lines,src):
     caps=set(re.findall(r'\b[A-Z][a-z]{2,}\b|\b\d[\d,.]*\b',src))
     spec=sum(1 for l in lines if any(c in l for c in caps) or re.search(r'\d',l))
     if spec/len(lines)<0.5:problems.append('only %d of %d lines carry a specific name/number from the source'%(spec,len(lines)))
-    nw=sum(len(l.split()) for l in lines)
-    if not 165<=nw<=215:problems.append('word count %d'%nw)
+    nw=sum(len(l.split()) for l in lines);T=int(os.environ.get('TARGET_WORDS',190))
+    if not T-25<=nw<=T+25:problems.append('word count %d, target %d'%(nw,T))
+    short=[l for l in lines if len(l.split())<4]
+    if short:problems.append('lines too short to stand alone (one word or a bare number), merge them into full sentences: '+' | '.join(short[:3]))
+    stale=[w for w in re.findall(r'\b(upcoming|soon|currently|recently|this year|next year|is getting|will be released|just announced|these days|nowadays)\b',' '.join(lines).lower()) if w not in src.lower()]
+    if stale:problems.append('time-sensitive wording not in the source, state facts in past tense with their dates: '+', '.join(sorted(set(stale))))
+    if not lines[0].rstrip().endswith('?'):problems.append('first line must be a question hook')
+    if not re.search(r'next video|tomorrow',lines[-1],re.I):problems.append('last line must name the next video, e.g. "Next video: ..."')
     return problems,{'source_6gram_copy':round(cp,3),'specific_lines':'%d/%d'%(spec,len(lines)),'words':nw}
-real,text,url=source(title);os.makedirs(out,exist_ok=True)
+PLAN=None
+for _r in topics_plan_rows():
+    if _r[1]==title:PLAN=_r;NEXT=(lambda rows,i:rows[i+1][2] if i+1<len(rows) else _r[4])(topics_plan_rows(),topics_plan_rows().index(_r))
+if '|' in title:   # several Wikipedia articles on one question: facts from each, credited together
+    _p=[source(t) for t in title.split('|')];real=_p[0][0];text='\n\n'.join('== %s ==\n%s'%(p[0],p[1]) for p in _p);url=' ; '.join(p[2] for p in _p)
+else:real,text,url=source(title)
+os.makedirs(out,exist_ok=True)
 old=fp.load(IDX);seed0=int(hashlib.md5(title.encode()).hexdigest()[:8],16)
 best=None;extra=''
+if PLAN:
+    extra=('HOOK AND ENDING RULES: the first line is this question or a sharper version of it: "%s?" Open on the tension, no setup. '
+      'Keep sentences short. Place ONE twist (a surprising fact from the source that reverses what the viewer expects) in the last third. '
+      'The last line is the twist payoff followed by: "Next video: %s." Educational only, no medical, legal or financial advice.')%(PLAN[3].rstrip('?'),NEXT)
 for attempt in range(6):
     rng=random.Random(seed0+attempt*7919+len(old)+int(os.environ.get('SEED_BUMP',0)));seq,sty,hue,speed,gap=compose(rng,old)
-    nl=len(seq);per=round(190/nl)
+    nl=len(seq);per=round(int(os.environ.get('TARGET_WORDS',190))/nl)
     try:
         j=ask(PROMPT%(real,text,nl,', '.join('%d:%s'%(i+1,t) for i,t in enumerate(seq)),'\n'.join('%s: %s'%(t,FIELDS[t]) for t in dict.fromkeys(seq)),', '.join(ICONS),', '.join(EMOS),per,per-5,per+6,extra))
         lines,sc=build(seq,j)
