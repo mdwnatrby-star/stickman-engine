@@ -78,6 +78,7 @@ const TPL={
   X.fillStyle='#232d4d';X.fillRect(0,samFloor,W,H-samFloor);
   const wl=s.word.length>13?wrapT(s.word,13).slice(0,2):[s.word];ftag(s.tag,360,wl.length>1?185:230,u,.4,RED,'#fff',44);
   {const p0=Math.min(d-2.5,d*.3);const k=popS(u,p0,.5);X.save();X.translate(360,320);X.scale(k,k);wl.forEach((l,j)=>txt(l,0,wl.length>1?j*80-40:0,fit(l,640,wl.length>1?72:84),'#fff'));X.restore()}
+  {const ke=cl((u-Math.min(d*.45,1.2))/.5);if(ke>0){X.save();X.globalAlpha=ke;X.fillStyle='#17203a';rr(40,935,640,80,22);X.fill();txt('Sources and the full story: link in profile',360,985,fit('Sources and the full story: link in profile',600,34),'#fff');X.restore()}}
   hero(360,samFloor,1.15,act(u,[[0,'idle'],[.6,'thumbsup'],[d,'thumbsup']]),t,{expr:'happy',gest:.4});}}};
 Object.assign(TPL,{
  compare(s,i){return (u,t,d)=>{const e=EMO[s.emotion]||EMO.thinking;
