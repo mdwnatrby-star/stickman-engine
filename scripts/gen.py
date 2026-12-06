@@ -43,10 +43,13 @@ def compose1(rng):
     never the same kind twice in a row; at most 2 stats; 'steps' and 'timeline' come as runs of 2-4 scenes; a 'steps' run gets a title scene first;
     body has at least 3 different kinds; length 9-12 scenes. Every choice is seeded, so sequences are combinatorial."""
     W={'story':5,'duo':3,'compare':1,'stat':1,'timeline':1,'steps':2}   # character scenes (story, duo) carry the video; data cards are seasoning: card-style scenes look like a template slideshow when they dominate
+    if globals().get('PLAN'):W=dict(W,duo=0)   # planned explainers: the two-character scene made the model narrate stage directions ("stick figure one asks...")
     for _ in range(200):
-        body=[];last=None;total=1
+        body=[];last=None;total=1;it=0
         target=rng.randint(9,12)
         while total<target-1:
+            it+=1
+            if it>300:break   # no scene kind fits any more: give up on this draw, the outer loop draws again
             k=rng.choices(list(W),[W[x] for x in W])[0]
             if k==last:continue
             if k in('stat','compare') and body.count('stat')+body.count('compare')>=2:continue   # at most 2 card scenes per video
@@ -82,7 +85,7 @@ FIELDS={'hook':'{"line":"...","words":["BIG","WORDS"],"icon":"ICON"}  (2-3 words
 'compare':'{"line":"...","left":"what people think (max 26 chars)","right":"what really happened (max 26 chars)","licon":"ICON","ricon":"ICON","emotion":"EMO"}',
 'stat':'{"line":"...","value":"a short real number from the source, max 6 chars","unit":"%, or empty","label":"what the number counts (max 40 chars)","icon":"ICON","emotion":"EMO"}',
 'timeline':'{"line":"...","label":"max 16 chars, the stage name","tag":"LABEL","icon":"ICON"}  (consecutive timeline scenes are stages of one process, in order)',
-'step':'{"line":"...","tag":"LABEL","icon":"ICON","emotion":"EMO"}','title':'{"line":"...","word":"ONE UPPERCASE WORD"}  (introduces the numbered points that follow)','cta':'{"line":"...","tag":"closing label max 22 chars","word":"closing words max 24 chars"}  (end with a question or thought for the viewer)'}
+'step':'{"line":"...","tag":"LABEL","icon":"ICON","emotion":"EMO"}','title':'{"line":"...","word":"ONE UPPERCASE WORD"}  (line is a full spoken sentence of at least 6 words that introduces the numbered points that follow, never a bare heading)','cta':'{"line":"...","tag":"closing label max 22 chars","word":"closing words max 24 chars"}  (end with a question or thought for the viewer)'}
 PROMPT="""You write a vertical explainer video (about 75 seconds) narrated by a stick figure, for a worldwide English-speaking audience.
 Every number, date, count, name and place you write must appear in the source text below; never round, add up, estimate or write 'exactly N' unless the source says it. If the source lacks a detail, leave it out. Use ONLY facts from this source (Wikipedia, "%s"). Retell them in your own words, never copy sentences. Pick the single most surprising question or story in it and build the video around it, with real specifics (names, numbers, dates) from the source. No invented facts.
 SOURCE:
@@ -178,6 +181,8 @@ def gates(lines,src):
     if spec/len(lines)<0.5:problems.append('only %d of %d lines carry a specific name/number from the source'%(spec,len(lines)))
     nw=sum(len(l.split()) for l in lines);T=int(os.environ.get('TARGET_WORDS',190))
     if not T-10<=nw<=T+25:problems.append('word count %d, target %d to %d'%(nw,T-10,T+25))   # about 2.4 words a second: 160 words is 65 s
+    sf=[l for l in lines if re.search(r'\bstick( figure| one| two|s?\b)|\bfigure (one|two|a|b)\b',l,re.I)]
+    if sf:problems.append('lines describe the stick figures instead of explaining the topic: '+' | '.join(sf[:2]))
     lab=[l for l in lines if re.match(r'^\s*(stick\s*\w|speaker\s*\w|narrator|a|b)\s*:',l,re.I)]
     if lab:problems.append('speaker labels are spoken aloud, write plain sentences without "Stick A:" prefixes: '+' | '.join(lab[:2]))
     short=[l for l in lines if len(l.split())<4]
@@ -196,10 +201,12 @@ else:real,text,url=source(title)
 os.makedirs(out,exist_ok=True)
 old=fp.load(IDX);seed0=int(hashlib.md5(title.encode()).hexdigest()[:8],16)
 best=None;extra=''
+PLANRULE=''
 if PLAN:
     extra=('HOOK AND ENDING RULES: the first line is this question or a sharper version of it: "%s?" Open on the tension, no setup. '
       'Keep sentences short. Place ONE twist (a surprising fact from the source that reverses what the viewer expects) in the last third. '
       'The last line is the twist payoff followed by: "Next video: %s." Educational only, no medical, legal or financial advice.')%(PLAN[3].rstrip('?'),NEXT)
+    PLANRULE=' '+extra
 for attempt in range(6):
     rng=random.Random(seed0+attempt*7919+len(old)+int(os.environ.get('SEED_BUMP',0)));seq,sty,hue,speed,gap=compose(rng,old)
     nl=len(seq);per=round(int(os.environ.get('TARGET_WORDS',190))/nl)
@@ -223,14 +230,14 @@ for attempt in range(6):
     cand=(len(pr),top,(seq,sty,hue,speed,gap,lines,sc,m,cmp,notes,pr))
     if best is None or cand[:2]<best[:2]:best=cand
     if not pr:break
-    extra='Previous attempt failed: '+'; '.join(pr)+'. Fix this.'
+    extra='Previous attempt failed: '+'; '.join(pr)+'. Fix this.'+PLANRULE
     if any('unsupported' in x for x in pr):extra+=(' ANOTHER ANGLE: build the script from a DIFFERENT set of facts than the failed attempt (%s). Use only names, numbers and statements that appear literally in the source text. No background knowledge, no explanations that the source does not give.'%['the first half of the source','the second half of the source','the most concrete numbers and dates','one single story from the source'][attempt%4])
 if not best:sys.exit('LLM unreachable, no script produced')
 seq,sty,hue,speed,gap,lines,sc,m,cmp,notes,pr=best[2]
 m['claims']='%d factual sentences, %d unsupported'%(sum(n['kind']=='factual' for n in notes),sum(n['status']=='UNSUPPORTED' for n in notes))
 m['retries']=attempt
 open(out+'/claims.json','w',encoding='utf8').write(json.dumps(notes,indent=1,ensure_ascii=False));open(out+'/claims.txt','w',encoding='utf8').write(claims.report(notes)+'\n')
-REJECT=[x for x in pr if x.startswith(('unsupported','only','copies','keep the wording','too close','word count','lines too short','speaker labels','time-sensitive','first line must','last line must'))]
+REJECT=[x for x in pr if x.startswith(('unsupported','only','copies','keep the wording','too close','word count','lines too short','speaker labels','lines describe','time-sensitive','first line must','last line must'))]
 if REJECT:
     open(out+'/rejected.txt','w',encoding='utf8').write('\n'.join(REJECT)+'\n');print('REJECTED draft after %d attempts: %s'%(attempt+1,' || '.join(REJECT))[:600]);sys.exit(3)
 json.dump(lines,open(out+'/lines.json','w'),indent=1)
