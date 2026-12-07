@@ -346,18 +346,21 @@ for attempt in range(int(os.environ.get('ATTEMPTS','6'))):
     extra='Previous attempt failed: '+'; '.join(pr)+'. Fix this.'+PLANRULE
     if any('unsupported' in x for x in pr):extra+=(' ANOTHER ANGLE: build the script from a DIFFERENT set of facts than the failed attempt (%s). Use only names, numbers and statements that appear literally in the source text. No background knowledge, no explanations that the source does not give.'%['the first half of the source','the second half of the source','the most concrete numbers and dates','one single story from the source'][attempt%4])
 REJ_PREFIX=('unsupported','only','copies','keep the wording','too close','word count','lines too short','speaker labels','lines describe','time-sensitive','first line must','last line must','hook not answered')
+def normu(t):
+    t=re.sub(r'\b1 ?\u00b0F','1 degree Fahrenheit',t);t=re.sub(r'(\d) ?\u00b0C',r'\1 degrees Celsius',t);t=re.sub(r'(\d) ?\u00b0F',r'\1 degrees Fahrenheit',t);return re.sub(r'(\d)[\u2013-](\d)',r'\1 to \2',t).replace('\u00b1','plus or minus')
 def extractive(real,text,hook,nxt,tries=6):
+    text=normu(text)
     """Emergency tier: the script is built from the article's own sentences, no free generation, so no unsupported claim by construction. Same engine, voice and visuals."""
     body=re.sub(r'\n=+[^=\n]+=+\n',' ',text);body=re.sub(r'\s+',' ',body)
     sents=[x.strip() for x in re.split(r'(?<=[.!?])\s+(?=[A-Z])',body)]
     BAD=re.compile(r'\b(currently|now|today|nowadays|recently|modern|latest|as of|according|however|also|thus|therefore|hence|moreover|furthermore|similarly|overall|consequently|such|these|those|this|they|their|he|she|his|her|it|its)\b',re.I)
     cand=[];seen=set()
-    MED=re.compile(r'medic|treat|therap|drug|dose|dosage|cure|should|recommend|helpful|lowered|antipyretic|prescri|diagnos|symptom|patient|aspirin|ibuprofen|paracetamol|acetaminophen|supplement|vaccin|surg|contracept|pregnan|hormon',re.I)
+    MED=re.compile(r'medic|treat|therap|drug|dose|dosage|cure|should|recommend|helpful|lowered|antipyretic|prescri|diagnos|menstrua|luteal|sweat|dehydrat|skin|catheter|gold standard|rectal|vagin|hypotherm|fever|enzym|arter|brachial|illness|disease|symptom|patient|aspirin|ibuprofen|paracetamol|acetaminophen|supplement|vaccin|surg|contracept|pregnan|hormon',re.I)
     for x in sents:
         x=re.sub(r'\s+',' ',re.sub(r'\s*\([^)]*\)','',x)).strip()
         w=len(x.split());key=re.sub(r'[^a-z0-9]','',x.lower())
         if key in seen:continue
-        if w<12 or w>30 or x[-1] not in '.!?' or BAD.search(x[:200]) or any(c in x for c in '();=[]') or 'e.g' in x or 'i.e' in x or MED.search(x):continue
+        if w<12 or w>30 or x[-1] not in '.!?' or BAD.search(x[:200]) or any(c in x for c in '();=[]') or 'e.g' in x or 'i.e' in x or re.search(r'\d \d|\.\.|[ap]\.m\.',x) or MED.search(x):continue
         if safe.risky_script([x]):continue
         seen.add(key);cand.append(x)
     spec=lambda x:bool(re.search(r'\d',x)) or bool(re.findall(r'(?<!^)\b[A-Z][a-z]{2,}',x))
@@ -369,12 +372,21 @@ def extractive(real,text,hook,nxt,tries=6):
     def pick(skip):
         P=[x for x in pool if x not in skip]
         if len(P)<nb+1:return None
-        idx=[round(i*(len(P)-1)/(nb)) for i in range(nb+1)]
-        ch=[P[i] for i in idx]
+        hw_=set(w for w in re.findall(r'[a-z]{4,}',hook.lower()) if w not in ('really','your','that','whole','range','normal','what'))|{'normal','range'}
+        def sc_(x):
+            lw=set(re.findall(r'[a-z]{4,}',x.lower()));return len(lw&hw_)*2+(2 if re.search(r'\d',x) else 0)-0.01*len(x.split())
+        ranked=sorted(P,key=lambda x:-sc_(x));ch=[];usednum=set()
+        for x in ranked:
+            nm=frozenset(re.findall(r'\d+(?:\.\d+)?',x))
+            if nm and nm&usednum and len(nm&usednum)==len(nm):continue
+            usednum|=nm;ch.append(x)
+            if len(ch)==nb+1:break
+        if len(ch)<nb+1:return None
+        ch=sorted(ch,key=P.index)
         nums=[x for x in P if isnum(x)]
         for pos in (3,6):
             if not isnum(ch[pos]):
-                alt=[x for x in nums if x not in ch]
+                alt=[x for x in nums if x not in ch and not any(set(re.findall(r'\d+(?:\.\d+)?',x))==set(re.findall(r'\d+(?:\.\d+)?',c)) for c in ch)]
                 if alt:
                     ai=P.index(ch[pos]);ch[pos]=min(alt,key=lambda y:abs(P.index(y)-ai))
         return ch
@@ -384,7 +396,7 @@ def extractive(real,text,hook,nxt,tries=6):
         if not ch:break
         notes,cbad=claims.check(ch,text)
         if not cbad:lines=ch;break
-        skip|=set(n['sentence'] for n in cbad)
+        print('EXTRACTIVE claims rejected',[n['sentence'][:90] for n in cbad][:5],flush=True);skip|=set(n['sentence'] for n in cbad)
     print('EXTRACTIVE debug: text chars',len(text),'sents',len(sents),'cand',len(cand),'pool',len(pool),'lines',bool(lines),flush=True)
     if not lines:return None
     numre=re.compile(r'\d[\d,.]*(?:[\u2013-]\d[\d,.]*)?')
@@ -413,8 +425,8 @@ if os.environ.get('EMERGENCY','1')!='0' and PLAN and (not best or [x for x in be
         _rng=random.Random(seed0+len(old)+int(os.environ.get('SEED_BUMP',0)));_c=compose(_rng,old)
         sty_e,hue_e,speed_e,gap_e=_c[1],_c[2],_c[3],_c[4]
         lines_e,sc_e=build(seq_e,j_e)
-        _pr,m_e=gates(lines_e,text);m_e['emergency']='extractive'
-        notes_e,cbad_e=claims.check(lines_e,text)
+        _tn=normu(text);_pr,m_e=gates(lines_e,_tn);m_e['emergency']='extractive'
+        notes_e,cbad_e=claims.check(lines_e,_tn)
         rec_e=fp.make(out,''.join(LET[t] for t in seq_e),hue_e,sty_e['pal'],speed_e,lines_e);cmp_e=fp.compare(rec_e,old)
         print('EMERGENCY extractive script built',m_e,'claims unsupported',len(cbad_e),flush=True)
         best=(0,0.0,(seq_e,sty_e,hue_e,speed_e,gap_e,lines_e,sc_e,m_e,cmp_e,notes_e,['unsupported claims' for _ in cbad_e]));EMERGENCY_USED=True
@@ -435,6 +447,6 @@ for i,s in enumerate(sc):
     if s['type']=='cta':sfx.append({'scene':i,'at':.4,'kind':'win'})
 json.dump(sfx,open(out+'/sfx.json','w'))
 if os.path.exists(out+'/timeline.json'):os.remove(out+'/timeline.json')
-json.dump({'blueprint':BP,'title':real,'source_url':url,'seq':''.join(LET[t] for t in seq),'hue':hue,'pal':sty['pal'],'speed':speed,'gap':gap,'gates':m,'compare':[{'to':c[5],'text':round(c[0],2),'seq':round(c[1],2),'hue':round(c[2],2)} for c in cmp],'voice':voice},open(out+'/meta.json','w'),indent=1)
+json.dump({'display':(PLAN[2] if PLAN else ''),'blueprint':BP,'title':real,'source_url':url,'seq':''.join(LET[t] for t in seq),'hue':hue,'pal':sty['pal'],'speed':speed,'gap':gap,'gates':m,'compare':[{'to':c[5],'text':round(c[0],2),'seq':round(c[1],2),'hue':round(c[2],2)} for c in cmp],'voice':voice},open(out+'/meta.json','w'),indent=1)
 open(out+'/source.txt','w',encoding='utf8').write('Source: %s\nLicense: CC BY-SA 4.0 (Wikipedia). Script is a retelling, not a copy.\n\n%s\n'%(url,text))
 print('SCRIPT OK',out,'seq',''.join(LET[t] for t in seq),'speed',speed,'gap',gap)
