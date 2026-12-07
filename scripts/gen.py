@@ -6,7 +6,7 @@ Source question/story -> composed video spec -> script. No fixed arcs and no han
 4. Plain-code steering (zero LLM tokens, never refuses): fingerprint similarity vs scripts/../videos/fingerprints.bin, source-copy check, specificity check.
 5. Writes lines.json, scenes.js, sfx.json, meta.json. Build + check run next (scripts/build_parallel.sh, scripts/check.py)."""
 import sys,json,re,os,time,hashlib,random,colorsys,urllib.request,urllib.error,urllib.parse
-sys.path.insert(0,os.path.dirname(__file__));import fp,safe,claims
+sys.path.insert(0,os.path.dirname(__file__));import fp,safe,claims,lens
 title,out=sys.argv[1],sys.argv[2];voice=sys.argv[3] if len(sys.argv)>3 else 'am_michael'
 IDX=os.environ.get('STATE_DIR','state')+'/index.tsv'
 ICONS=['lock','key','phone','money','clock','heart','warning','check','cross','shield','mail','cart','bulb','bed','water','apple','star','moon','screen','globe','flag','bird','tree','fire','book','crown','ship','rocket','atom','sun','cloud','house','car','plane','people','magnifier','map','hourglass','bolt','mountain','paw','fish','flower','tank']
@@ -58,7 +58,7 @@ def compose1(rng):
     if globals().get('PLAN'):W=dict(W,duo=0)   # planned explainers: the two-character scene made the model narrate stage directions ("stick figure one asks...")
     for _ in range(200):
         body=[];last=None;total=1;it=0
-        target=rng.randint(9,12)
+        target=rng.randint(*lens.SCENES)
         while total<target-1:
             it+=1
             if it>300:break   # no scene kind fits any more: give up on this draw, the outer loop draws again
@@ -100,7 +100,7 @@ FIELDS={'hook':'{"line":"...","words":["BIG","WORDS"],"icon":"ICON"}  (2-3 words
 'stat':'{"line":"...","value":"a short real number from the source, max 6 chars","unit":"%, or empty","label":"what the number counts (max 40 chars)","icon":"ICON","emotion":"EMO"}',
 'timeline':'{"line":"...","label":"max 16 chars, the stage name","tag":"LABEL","icon":"ICON"}  (consecutive timeline scenes are stages of one process, in order)',
 'step':'{"line":"...","tag":"LABEL","icon":"ICON","emotion":"EMO"}','title':'{"line":"...","word":"ONE UPPERCASE WORD"}  (line is a full spoken sentence of at least 6 words that introduces the numbered points that follow, never a bare heading)','cta':'{"line":"...","tag":"closing label max 22 chars","word":"closing words max 24 chars"}  (end with a question or thought for the viewer)'}
-PROMPT="""You write a vertical explainer video (about 75 seconds) narrated by a stick figure, for a worldwide English-speaking audience.
+PROMPT="""You write a vertical explainer video (about %s seconds) narrated by a stick figure, for a worldwide English-speaking audience.
 Every number, date, count, name and place you write must appear in the source text below; never round, add up, estimate or write 'exactly N' unless the source says it. If the source lacks a detail, leave it out. Use ONLY facts from this source (Wikipedia, "%s"). Retell them in your own words, never copy sentences. Pick the single most surprising question or story in it and build the video around it, with real specifics (names, numbers, dates) from the source. No invented facts.
 SOURCE:
 %s
@@ -248,7 +248,7 @@ def gates(lines,src):
     caps=set(re.findall(r'\b[A-Z][a-z]{2,}\b|\b\d[\d,.]*\b',src))
     spec=sum(1 for l in lines if any(c in l for c in caps) or re.search(r'\d',l))
     if spec/len(lines)<0.5:problems.append('only %d of %d lines carry a specific name/number from the source'%(spec,len(lines)))
-    nw=sum(len(l.split()) for l in lines);T=int(os.environ.get('TARGET_WORDS',190))
+    nw=sum(len(l.split()) for l in lines);T=lens.WORDS
     if not T-10<=nw<=T+25:problems.append('word count %d, target %d to %d'%(nw,T-10,T+25))   # about 2.4 words a second: 160 words is 65 s
     sf=[l for l in lines if re.search(r'\bstick( figure| one| two|s?\b)|\bfigure (one|two|a|b)\b',l,re.I)]
     if sf:problems.append('lines describe the stick figures instead of explaining the topic: '+' | '.join(sf[:2]))
@@ -289,9 +289,9 @@ JW={'escalation':{'story':5,'stat':2,'steps':2,'compare':1,'timeline':0,'duo':0}
 BP=None
 def make_blueprint(real,text,hook):
     """One deliberate story blueprint per video, written by the strongest available model BEFORE any scene exists. Returns None if it cannot (the video then follows the plain rules)."""
-    q=('You design the story architecture of a 60-90 second vertical explainer about: %s. Hook question (line 1): %s\nSOURCE:\n%s\n\n'
+    q=('You design the story architecture of a %d-%d second vertical explainer about: %s. Hook question (line 1): %s\nSOURCE:\n%s\n\n'
        'Choose ONE entry style, ONE journey and ONE exit that fit THIS topic best, and say why in one sentence. Entry options: %s. Journey options: %s. Exit options: %s.\n'
-       'Return JSON only: {"entry":"<key>","journey":"<key>","exit":"<key>","world":"one sentence describing the setting/visual world of the story","why":"one sentence","beats":["5 to 7 short strings, each naming the source fact that carries that beat"]}')%(real,hook,text[:6000],', '.join(ENTRY),', '.join(JOURNEY),', '.join(EXIT))
+       'Return JSON only: {"entry":"<key>","journey":"<key>","exit":"<key>","world":"one sentence describing the setting/visual world of the story","why":"one sentence","beats":["5 to 7 short strings, each naming the source fact that carries that beat"]}')%(lens.MIN,lens.MAX,real,hook,text[:6000],', '.join(ENTRY),', '.join(JOURNEY),', '.join(EXIT))
     try:
         b=ask(q)
         if b.get('entry') in ENTRY and b.get('journey') in JOURNEY and b.get('exit') in EXIT and isinstance(b.get('beats'),list):return b
@@ -314,9 +314,9 @@ attempt=0
 for attempt in range(int(os.environ.get('ATTEMPTS','6'))):
     if os.environ.get('FORCE_EMERGENCY')=='1' and PLAN:break
     rng=random.Random(seed0+attempt*7919+len(old)+int(os.environ.get('SEED_BUMP',0)));seq,sty,hue,speed,gap=compose(rng,old)
-    nl=len(seq);per=round(int(os.environ.get('TARGET_WORDS',190))/nl)
+    nl=len(seq);per=round(lens.WORDS/nl)
     try:
-        j=ask(PROMPT%(real,text,nl,', '.join('%d:%s'%(i+1,t) for i,t in enumerate(seq)),'\n'.join('%s: %s'%(t,FIELDS[t]) for t in dict.fromkeys(seq)),', '.join(ICONS),', '.join(EMOS),per,per-5,per+6,extra))
+        j=ask(PROMPT%(lens.SECS,real,text,nl,', '.join('%d:%s'%(i+1,t) for i,t in enumerate(seq)),'\n'.join('%s: %s'%(t,FIELDS[t]) for t in dict.fromkeys(seq)),', '.join(ICONS),', '.join(EMOS),per,per-5,per+6,extra))
         lines,sc=build(seq,j)
     except Exception as e:
         print('attempt',attempt,'LLM/parse failure',repr(e)[:100],flush=True)
@@ -329,7 +329,7 @@ for attempt in range(int(os.environ.get('ATTEMPTS','6'))):
     if cbad:pr.append('unsupported claims, rewrite these sentences so every fact is stated in the source: '+' | '.join(n['sentence'] for n in cbad[:4]))
     if not pr and PLAN:   # semantic gate: the script must answer its own hook and stay on one idea (strongest model judges, facts are checked separately by claims.py)
         try:
-            jd=ask('You are a strict editor of 60-90 second explainer videos. HOOK QUESTION: %s\nSCRIPT LINES (numbered from 0):\n%s\n\nJudge ONLY from these lines. Return JSON only: {"answers_hook": true/false (do the lines actually explain WHY/HOW in answer to the hook question, in plain words a viewer understands?), "off_topic": [line numbers that are trivia unrelated to answering the hook, e.g. word origins, discovery dates, unrelated numbers], "payoff": true/false (does the last content line before the next-video pointer land a clear takeaway or twist?), "reason": "one short sentence"}'%(PLAN[3].strip(),'\n'.join('%d: %s'%(i,l) for i,l in enumerate(lines))))
+            jd=ask('You are a strict editor of %d-%d second explainer videos. HOOK QUESTION: %s\nSCRIPT LINES (numbered from 0):\n%s\n\nJudge ONLY from these lines. Return JSON only: {"answers_hook": true/false (do the lines actually explain WHY/HOW in answer to the hook question, in plain words a viewer understands?), "off_topic": [line numbers that are trivia unrelated to answering the hook, e.g. word origins, discovery dates, unrelated numbers], "payoff": true/false (does the last content line before the next-video pointer land a clear takeaway or twist?), "reason": "one short sentence"}'%(lens.MIN,lens.MAX,PLAN[3].strip(),'\n'.join('%d: %s'%(i,l) for i,l in enumerate(lines))))
             off=[x for x in jd.get('off_topic',[]) if isinstance(x,int) and 0<x<len(lines)-1]
             if not jd.get('answers_hook') or not jd.get('payoff') or len(off)>1:pr.append('hook not answered or off topic: answers_hook=%s payoff=%s off_topic_lines=%s (%s). Rewrite so lines 1 to the end explain the answer to the hook step by step and the last line before the pointer is the takeaway; drop unrelated trivia.'%(jd.get('answers_hook'),jd.get('payoff'),off,str(jd.get('reason',''))[:120]))
         except Exception as e:print('judge failure',repr(e)[:80],flush=True)
