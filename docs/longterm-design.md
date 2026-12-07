@@ -117,7 +117,7 @@ Monthly review order: Facebook and YouTube first, TikTok third.
 The same video goes to YouTube, Facebook and TikTok, so each video must pass every platform's gate. Stricter, not faster.
 
 Per-video requirements (all enforced by check.py or publish.txt unless marked manual):
-- Length 62-90 s (TikTok Creator Rewards needs over one minute; 2 s margin against rounding). Source for the TikTok rule: https://www.tiktok.com/support/faq_detail?id=7581821550694013452 (already quoted in section 2; re-verify monthly).
+- Length window per profile in config/lengths.json (default long80 = 62-90 s; mid60 and short40 are the YouTube/Facebook A/B). TikTok needs over one minute (2 s margin against rounding). Source for the TikTok rule: https://www.tiktok.com/support/faq_detail?id=7581821550694013452 (already quoted in section 2; re-verify monthly).
 - Synthetic-voice disclosure and source credit in publish.txt, used on all three platforms (YouTube altered/synthetic disclosure, TikTok AI-generated content label, Meta AI labelling). Manual step for whoever publishes: tick the platform's AI/altered-content toggle where it exists.
 - Added value over the source (YouTube and Meta "enhanced" test, TikTok originality): thin-script gate now; added-value field queued (P1).
 - No near-duplicate across videos, and the same file is not re-uploaded as a second variant on one platform (manual).
@@ -126,6 +126,6 @@ Topic policy:
 - High-demand topics with a fresh angle. The topic engine now has two "most read" series (Most Read, Trending Now) out of nine, and the space series was removed. channel.json sets max_series_share 0.34 and audit.py fails if one series exceeds 40% of the last 12 videos.
 - Honest limit: topic demand comes from Wikipedia pageviews, which is demand for reading, not proof of short-video demand. No platform trend data is used; adding it would need an API I do not have. "Fresh angle" is only enforced as far as the added-value field will enforce it, which is not built yet.
 
-Weekly audit now adds: series spread, videos under 62 s, disclosure present in publish.txt. These read state/series.tsv and videos/*/*/publish.txt, which exist only for runs from now on, so for a few weeks those checks cover few videos.
+Weekly audit now adds: series spread, videos under the shortest profile minimum, disclosure present in publish.txt. These read state/series.tsv and videos/*/*/publish.txt, which exist only for runs from now on, so for a few weeks those checks cover few videos.
 
 Monthly review additions: re-read YouTube, Facebook Reels and TikTok rules in that equal-priority order, with the Meta official URLs retried first because they were unreachable on Dec 5.
