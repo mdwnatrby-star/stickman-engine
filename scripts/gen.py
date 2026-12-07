@@ -112,95 +112,19 @@ ICON is any word naming a drawable object, ideally one of: %s. EMO is one of: %s
 Each line is spoken aloud: plain short sentences, about %d words (range %d-%d). The lines together must tell one coherent story or argument with a beginning, a turn and an ending. Tags are UPPERCASE, max 18 characters. No markdown.
 %s"""
 CACHE=os.environ.get('LLM_CACHE','.cache/llm')   # inside the repo dir (gitignored), survives /tmp cleaning and reruns
-PROVIDERS=[]   # strongest models only (Med's rule): no weak free fallbacks; when Gemini is rate limited the run backs off and retries until the topic budget, then exits 4 so the stall is reported
-T_END=time.time()+float(os.environ.get('TOPIC_BUDGET',1200))   # one wall-clock budget for the whole topic
-if os.environ.get('GEMINI_API_KEY'):   # optional first choice when a key is in the environment (never stored in the repo). Model ids checked against the live models list; busy ones (503) are skipped for a while, the next one is tried
-    for GM in reversed(os.environ.get('GEMINI_TEXT_MODELS','gemini-3.1-pro-preview,gemini-3.5-flash,gemini-3-flash-preview').split(',')):
-        PROVIDERS.insert(0,('gemini:'+GM,'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent'%GM,GM,{'x-goog-api-key':os.environ['GEMINI_API_KEY']}))
-if os.environ.get('NVIDIA_API_KEY'):   # second top-tier provider behind Gemini: NVIDIA Build free API, largest models only (checked live), same JSON/judge gates apply to every answer
-    for NM in os.environ.get('NVIDIA_TEXT_MODELS','mistralai/mistral-large-4-1t-a52b,nvidia/nemotron-3-ultra-550b-a55b').split(','):
-        PROVIDERS.append(('nvidia:'+NM,'https://integrate.api.nvidia.com/v1/chat/completions',NM,{'Authorization':'Bearer '+os.environ['NVIDIA_API_KEY']}))
-if not PROVIDERS:sys.exit('no top-tier provider key set (GEMINI_API_KEY / NVIDIA_API_KEY)')
-DEAD={}   # provider -> unix time before which it is skipped (quota/budget messages, 402/429)
+import router as _router
+ROUTER=_router.Router(budget=1200)   # config/providers.json: ordered providers, failover with full history, per-provider cooldown (scripts/router.py)
 def ask(prompt):
     ck=CACHE+'/'+hashlib.md5(prompt.encode()).hexdigest()
     os.makedirs(CACHE,exist_ok=True)
     if os.path.exists(ck):return json.load(open(ck))
     r=_ask(prompt);json.dump(r,open(ck,'w'));return r
 def _ask(prompt):
-    """Free endpoints only. Rotates providers; a provider that answers with a quota/budget/rate message is skipped until its retry time;
-    backoff with jitter; gives up after TOPIC_BUDGET seconds (default 900) so one stalled topic cannot freeze a run (exit code 4).
-    Per-request timeout is 45s (see get()). Every skip/cooldown/answer is printed with a timestamp so a stall is visible in the log.
-    Failures use exponential backoff with jitter per provider (5 * 2**n seconds, capped at 300s, plus random jitter); a Retry-After
-    header, when present, is honoured as the cooldown instead. When TOPIC_BUDGET is used up the RuntimeError below is raised and the
-    caller exits with code 4, as before."""
-    t_end=T_END;k=0;err='';fails={}
-    def _ts():return time.strftime('%Y-%m-%d %H:%M:%S',time.localtime())
-    def _log(m):print('%s %s'%(_ts(),m),flush=True)
-    def _retry_after(e):
-        h=getattr(e,'headers',None) or getattr(e,'hdrs',None)
-        if not h:return None
-        v=None
-        try:v=h.get('Retry-After')
-        except Exception:v=None
-        if v is None:
-            try:
-                for kk,vv in h.items():
-                    if str(kk).lower()=='retry-after':v=vv;break
-            except Exception:pass
-        if v is None:return None
-        v=str(v).strip()
-        try:return max(0,int(float(v)))
-        except Exception:pass
-        try:
-            from email.utils import parsedate_to_datetime
-            import datetime as _datetime
-            dt=parsedate_to_datetime(v)
-            if dt is not None:return max(0,int((dt-_datetime.datetime.now(dt.tzinfo if dt.tzinfo else None)).total_seconds()))
-        except Exception:pass
-        return None
-    def _backoff(name,retry_after=None):
-        if retry_after is not None:
-            fails[name]=fails.get(name,0)+1;return float(retry_after)
-        n=fails.get(name,0);fails[name]=n+1
-        return min(300,5*(2**n))+random.random()*3
-    def _cooldown(name,delay,why):
-        DEAD[name]=time.time()+delay;_log('%s put on cooldown for %.0fs (%s), skipped until %s'%(name,delay,why,time.strftime('%Y-%m-%d %H:%M:%S',time.localtime(DEAD[name]))))
-    while time.time()<t_end:
-        now=time.time()
-        for p in PROVIDERS:
-            if DEAD.get(p[0],0)>now:_log('%s skipped (cooldown until %s, %.0fs left)'%(p[0],time.strftime('%Y-%m-%d %H:%M:%S',time.localtime(DEAD[p[0]])),DEAD[p[0]]-now))
-        live=[p for p in PROVIDERS if DEAD.get(p[0],0)<=now]
-        if not live:
-            remaining=t_end-now
-            if remaining<=0:break
-            w=min(max(5,min(DEAD.values())-now),60,remaining);_log('all providers cooling down, waiting %ds'%w);time.sleep(max(w,1));continue
-        name,url,model,hdr=live[0];k+=1   # priority order: strongest Gemini first, NVIDIA only while Gemini models are cooling down
-        gem=name.startswith('gemini:')
-        body=json.dumps({"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"responseMimeType":"application/json"}} if gem else {"model":model,"messages":[{"role":"user","content":prompt}],"max_tokens":8192,"temperature":0.7}).encode()
-        t0=time.time()
-        try:
-            r_=json.loads(get(url,body,{'Content-Type':'application/json',**hdr}))
-            c=r_['candidates'][0]['content']['parts'][0]['text'] if gem else r_['choices'][0]['message']['content']
-            m=re.search(r'\{.*\}',c,re.S)
-            if not m:
-                err='%s: no JSON in answer (%s)'%(name,c[:80].replace('\n',' '))
-                if re.search(r'budget|quota|allowance|rate',c,re.I):_cooldown(name,_backoff(name,300),'quota/budget/rate in answer')
-                _log(err);continue
-            parsed=json.loads(m.group(0));_log('%s answered in %.1fs (model %s)'%(name,time.time()-t0,model));fails.pop(name,None);return parsed
-        except urllib.error.HTTPError as e:
-            try:txt=e.read().decode('utf8','ignore')
-            except Exception:txt=''
-            mm=re.search(r'retry in (\d+) seconds',txt);ra=_retry_after(e)
-            if ra is None and mm:ra=int(mm.group(1))
-            err='%s HTTP %s'%(name,e.code);_cooldown(name,_backoff(name,ra),err+(' (Retry-After %ss)'%ra if ra is not None else ''));_log(err)
-            if e.code not in(400,401,402,403,404,429,500,502,503,504):raise
-        except (json.JSONDecodeError,urllib.error.URLError,TimeoutError,OSError) as e:
-            err='%s %s'%(name,type(e).__name__);_cooldown(name,_backoff(name),err);_log(err)
-            remaining=t_end-time.time()
-            if remaining>0:time.sleep(min(2,remaining))
-    _log('deadline exceeded: TOPIC_BUDGET used up, giving up (exit 4) after: '+err)
-    raise RuntimeError('LLM unavailable after budget: '+err)
+    """Every LLM call goes through the router. The conversation (here one user message) is resent in full to whichever provider answers.
+    A provider whose answer is not parseable JSON is treated as failed and the next one gets the same prompt. TOPIC_BUDGET exhausted -> RuntimeError (exit 4 upstream)."""
+    def v(t):json.loads(re.search(r'\{.*\}',t,re.S).group(0))
+    text,who=ROUTER.chat([{'role':'user','content':prompt}],json_mode=True,validate=v)
+    return json.loads(re.search(r'\{.*\}',text,re.S).group(0))
 def clean(s):
     s=str(s).replace('—',', ').replace('–','-').replace('"',"'").replace('\u2019',"'").replace('\u2018',"'").replace('\u201c',"'").replace('\u201d',"'")
     return re.sub(r'\s+',' ',re.sub(r'([,;:?!])(?=[A-Za-z])',r'\1 ',s)).strip()
