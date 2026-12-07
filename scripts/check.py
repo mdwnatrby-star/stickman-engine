@@ -7,7 +7,8 @@ d=sys.argv[1];TL=json.load(open(d+'/timeline.json'));meta=json.load(open(d+'/met
 weak=[];info=[]
 dur=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',d+'/out.mp4']))
 info.append('duration %.1fs'%dur)
-if not 62<=dur<=90:weak.append('duration %.1fs, target 62-90s (TikTok Creator Rewards needs over 1 minute; margin for rounding)'%dur)
+import lens
+if not lens.MIN<=dur<=lens.MAX:weak.append('duration %.1fs, target %d-%ds for profile %s (config/lengths.json)'%(dur,lens.MIN,lens.MAX,lens.NAME))
 r=subprocess.run(['ffmpeg','-nostats','-i',d+'/out.mp4','-af','ebur128=peak=true','-f','null','-'],capture_output=True,text=True).stderr
 I=re.findall(r'I:\s+(-?[\d.]+) LUFS',r);P=re.findall(r'Peak:\s+(-?[\d.]+) dBFS',r)
 if I:
