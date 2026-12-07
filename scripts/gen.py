@@ -298,7 +298,7 @@ def make_blueprint(real,text,hook):
         print('blueprint rejected: unknown keys',str(b)[:120],flush=True)
     except Exception as e:print('blueprint failure',repr(e)[:100],flush=True)
     return None
-if PLAN and os.environ.get('BLUEPRINT','1')=='1':
+if PLAN and os.environ.get('BLUEPRINT','1')=='1' and os.environ.get('FORCE_EMERGENCY')!='1':
     BP=make_blueprint(real,text,PLAN[3].rstrip('?')+'?')
     if BP:
         print('BLUEPRINT',json.dumps({k:BP[k] for k in('entry','journey','exit','world','why') if k in BP}),flush=True)
@@ -312,6 +312,7 @@ extra+=FACTBANK
 PLANRULE=(PLANRULE if 'PLANRULE' in globals() else '')+FACTBANK
 attempt=0
 for attempt in range(int(os.environ.get('ATTEMPTS','6'))):
+    if os.environ.get('FORCE_EMERGENCY')=='1' and PLAN:break
     rng=random.Random(seed0+attempt*7919+len(old)+int(os.environ.get('SEED_BUMP',0)));seq,sty,hue,speed,gap=compose(rng,old)
     nl=len(seq);per=round(int(os.environ.get('TARGET_WORDS',190))/nl)
     try:
@@ -356,11 +357,12 @@ def extractive(real,text,hook,nxt,tries=6):
         x=re.sub(r'\s+',' ',re.sub(r'\s*\([^)]*\)','',x)).strip()
         w=len(x.split());key=re.sub(r'[^a-z0-9]','',x.lower())
         if key in seen:continue
-        if w<14 or w>26 or x[-1] not in '.!?' or BAD.search(x[:200]) or any(c in x for c in '();=[]') or 'e.g' in x or 'i.e' in x or MED.search(x):continue
+        if w<12 or w>30 or x[-1] not in '.!?' or BAD.search(x[:200]) or any(c in x for c in '();=[]') or 'e.g' in x or 'i.e' in x or MED.search(x):continue
         if safe.risky_script([x]):continue
         seen.add(key);cand.append(x)
     spec=lambda x:bool(re.search(r'\d',x)) or bool(re.findall(r'(?<!^)\b[A-Z][a-z]{2,}',x))
-    pool=[x for x in cand if spec(x)] or cand
+    pool=[x for x in cand if spec(x)]
+    pool+=[x for x in cand if x not in pool] if len(pool)<12 else []
     isnum=lambda x:bool(re.search(r'\d',x)) and len(re.search(r'\d[\d,.]*(?:[\u2013-]\d[\d,.]*)?',x).group(0))<=7
     seqe=['hook','story','story','stat','story','story','stat','story','story','cta']
     nb=len(seqe)-2
@@ -383,6 +385,7 @@ def extractive(real,text,hook,nxt,tries=6):
         notes,cbad=claims.check(ch,text)
         if not cbad:lines=ch;break
         skip|=set(n['sentence'] for n in cbad)
+    print('EXTRACTIVE debug: text chars',len(text),'sents',len(sents),'cand',len(cand),'pool',len(pool),'lines',bool(lines),flush=True)
     if not lines:return None
     numre=re.compile(r'\d[\d,.]*(?:[\u2013-]\d[\d,.]*)?')
     sc=[{'line':hook}];body_l=lines[:nb];last=lines[nb]
