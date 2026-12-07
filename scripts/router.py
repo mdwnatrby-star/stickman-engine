@@ -68,6 +68,7 @@ class Router:
             now=self.clock();live=[p for p in self.providers if self.dead.get(p['name'],0)<=now]
             if not live:
                 w=min(max(1,min(self.dead.values())-now),60,self.deadline-now)
+                if w<=0:break   # hard cap: never wait past the budget
                 self.log('all providers cooling down, waiting %ds'%w);self.sleep(max(w,1));continue
             p=live[0];t0=self.clock()
             try:url,body,hdr=self._request(p,messages,json_mode)
