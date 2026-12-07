@@ -310,7 +310,8 @@ _fb=[k for k,v in sorted(_c.items(),key=lambda kv:-kv[1]) if k not in ('The','Th
 FACTBANK=' SPECIFICS FROM THE SOURCE you may use (names and numbers exactly as written): '+'; '.join(_fb)+'. At least 7 of every 10 spoken lines must contain one of these names or numbers or another one from the source. Never use the words currently, now, today, nowadays, recently or modern day: state facts in the past tense with their dates, or as timeless facts. The whole script must be at least 165 words (count them before answering) and at most 190. The hook question may only use numbers and names that appear in the source. A line with no name or number from the source will be rejected.'
 extra+=FACTBANK
 PLANRULE=(PLANRULE if 'PLANRULE' in globals() else '')+FACTBANK
-for attempt in range(6):
+attempt=0
+for attempt in range(int(os.environ.get('ATTEMPTS','6'))):
     rng=random.Random(seed0+attempt*7919+len(old)+int(os.environ.get('SEED_BUMP',0)));seq,sty,hue,speed,gap=compose(rng,old)
     nl=len(seq);per=round(int(os.environ.get('TARGET_WORDS',190))/nl)
     try:
@@ -318,7 +319,9 @@ for attempt in range(6):
         lines,sc=build(seq,j)
     except Exception as e:
         print('attempt',attempt,'LLM/parse failure',repr(e)[:100],flush=True)
-        if 'LLM unavailable' in str(e):sys.exit(4)
+        if 'LLM unavailable' in str(e):
+            if os.environ.get('EMERGENCY','1')!='0' and PLAN:break   # providers are down: the extractive tier needs no model
+            sys.exit(4)
         extra='Your previous answer did not match the required JSON shape or scene count. Follow it exactly.';continue
     pr,m=gates(lines,text)
     notes,cbad=claims.check(lines,text)
@@ -341,6 +344,77 @@ for attempt in range(6):
     if not pr:break
     extra='Previous attempt failed: '+'; '.join(pr)+'. Fix this.'+PLANRULE
     if any('unsupported' in x for x in pr):extra+=(' ANOTHER ANGLE: build the script from a DIFFERENT set of facts than the failed attempt (%s). Use only names, numbers and statements that appear literally in the source text. No background knowledge, no explanations that the source does not give.'%['the first half of the source','the second half of the source','the most concrete numbers and dates','one single story from the source'][attempt%4])
+REJ_PREFIX=('unsupported','only','copies','keep the wording','too close','word count','lines too short','speaker labels','lines describe','time-sensitive','first line must','last line must','hook not answered')
+def extractive(real,text,hook,nxt,tries=6):
+    """Emergency tier: the script is built from the article's own sentences, no free generation, so no unsupported claim by construction. Same engine, voice and visuals."""
+    body=re.sub(r'\n=+[^=\n]+=+\n',' ',text);body=re.sub(r'\s+',' ',body)
+    sents=[x.strip() for x in re.split(r'(?<=[.!?])\s+(?=[A-Z])',body)]
+    BAD=re.compile(r'\b(currently|now|today|nowadays|recently|modern|latest|as of|according|however|also|thus|therefore|hence|moreover|furthermore|similarly|overall|consequently|such|these|those|this|they|their|he|she|his|her|it|its)\b',re.I)
+    cand=[];seen=set()
+    MED=re.compile(r'medic|treat|therap|drug|dose|dosage|cure|should|recommend|helpful|lowered|antipyretic|prescri|diagnos|symptom|patient|aspirin|ibuprofen|paracetamol|acetaminophen|supplement|vaccin|surg|contracept|pregnan|hormon',re.I)
+    for x in sents:
+        x=re.sub(r'\s+',' ',re.sub(r'\s*\([^)]*\)','',x)).strip()
+        w=len(x.split());key=re.sub(r'[^a-z0-9]','',x.lower())
+        if key in seen:continue
+        if w<14 or w>26 or x[-1] not in '.!?' or BAD.search(x[:200]) or any(c in x for c in '();=[]') or 'e.g' in x or 'i.e' in x or MED.search(x):continue
+        if safe.risky_script([x]):continue
+        seen.add(key);cand.append(x)
+    spec=lambda x:bool(re.search(r'\d',x)) or bool(re.findall(r'(?<!^)\b[A-Z][a-z]{2,}',x))
+    pool=[x for x in cand if spec(x)] or cand
+    isnum=lambda x:bool(re.search(r'\d',x)) and len(re.search(r'\d[\d,.]*(?:[\u2013-]\d[\d,.]*)?',x).group(0))<=7
+    seqe=['hook','story','story','stat','story','story','stat','story','story','cta']
+    nb=len(seqe)-2
+    def pick(skip):
+        P=[x for x in pool if x not in skip]
+        if len(P)<nb+1:return None
+        idx=[round(i*(len(P)-1)/(nb)) for i in range(nb+1)]
+        ch=[P[i] for i in idx]
+        nums=[x for x in P if isnum(x)]
+        for pos in (3,6):
+            if not isnum(ch[pos]):
+                alt=[x for x in nums if x not in ch]
+                if alt:
+                    ai=P.index(ch[pos]);ch[pos]=min(alt,key=lambda y:abs(P.index(y)-ai))
+        return ch
+    skip=set();lines=None
+    for _ in range(tries):
+        ch=pick(skip)
+        if not ch:break
+        notes,cbad=claims.check(ch,text)
+        if not cbad:lines=ch;break
+        skip|=set(n['sentence'] for n in cbad)
+    if not lines:return None
+    numre=re.compile(r'\d[\d,.]*(?:[\u2013-]\d[\d,.]*)?')
+    sc=[{'line':hook}];body_l=lines[:nb];last=lines[nb]
+    tags=lambda x:(re.findall(r'(?<!^)\b[A-Z][a-z]{2,}',x) or ['Fact'])[0].upper()[:20]
+    emos=['surprised','thinking','neutral','happy']
+    stop=set('what does your that this with from have than when really about were been into more most some other which would could their there'.split())
+    hw=[w.upper()[:10] for w in re.findall(r'[A-Za-z]{4,}',hook) if w.lower() not in stop][:3] or ['WHY']
+    sc[0].update(words=hw,icon='star')
+    for i,t in enumerate(seqe[1:-1]):
+        x=body_l[i]
+        if t=='stat':
+            m=numre.search(x)
+            if m and len(m.group(0))<=7:
+                rest=x[m.end():].split();lab=' '.join(w.strip(',.') for w in rest[:4]) or 'in the source'
+                sc.append({'line':x,'value':m.group(0),'unit':'','label':lab,'emotion':'surprised'});continue
+            seqe[i+1]='story'
+        sc.append({'line':x,'tag':tags(x),'emotion':emos[i%len(emos)]})
+    sc.append({'line':last,'tag':'THE FACTS','word':real.upper()[:24]})
+    return seqe,{'scenes':sc}
+EMERGENCY_USED=False
+if os.environ.get('EMERGENCY','1')!='0' and PLAN and (not best or [x for x in best[2][-1] if x.startswith(REJ_PREFIX)]):
+    _r=extractive(real,text,PLAN[3],NEXT);print("EMERGENCY attempt",bool(_r),flush=True)
+    if _r:
+        seq_e,j_e=_r
+        _rng=random.Random(seed0+len(old)+int(os.environ.get('SEED_BUMP',0)));_c=compose(_rng,old)
+        sty_e,hue_e,speed_e,gap_e=_c[1],_c[2],_c[3],_c[4]
+        lines_e,sc_e=build(seq_e,j_e)
+        _pr,m_e=gates(lines_e,text);m_e['emergency']='extractive'
+        notes_e,cbad_e=claims.check(lines_e,text)
+        rec_e=fp.make(out,''.join(LET[t] for t in seq_e),hue_e,sty_e['pal'],speed_e,lines_e);cmp_e=fp.compare(rec_e,old)
+        print('EMERGENCY extractive script built',m_e,'claims unsupported',len(cbad_e),flush=True)
+        best=(0,0.0,(seq_e,sty_e,hue_e,speed_e,gap_e,lines_e,sc_e,m_e,cmp_e,notes_e,['unsupported claims' for _ in cbad_e]));EMERGENCY_USED=True
 if not best:sys.exit('LLM unreachable, no script produced')
 seq,sty,hue,speed,gap,lines,sc,m,cmp,notes,pr=best[2]
 m['claims']='%d factual sentences, %d unsupported'%(sum(n['kind']=='factual' for n in notes),sum(n['status']=='UNSUPPORTED' for n in notes))
