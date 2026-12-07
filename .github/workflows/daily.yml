@@ -28,7 +28,7 @@ jobs:
       - name: deps
         run: |
           sudo apt-get update -y && sudo apt-get install -y ffmpeg
-          pip install kokoro-onnx soundfile numpy pillow onnxruntime
+          pip install kokoro-onnx soundfile numpy pillow onnxruntime faster-whisper google-genai
           npm ci || npm install
       - name: voice model cache
         id: kd
