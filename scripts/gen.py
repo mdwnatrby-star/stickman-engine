@@ -28,7 +28,10 @@ def get(url,body=None,hdr=None):
     r=urllib.request.Request(url,body,{'User-Agent':'stickman-engine/1.0 (research; contact via repo)',**(hdr or {})})
     return urllib.request.urlopen(r,timeout=int(os.environ.get('HTTP_TIMEOUT',120))).read().decode()
 def source(t):
-    q=urllib.parse.urlencode({'action':'query','prop':'extracts','explaintext':1,'exsentences':int(os.environ.get('SRC_SENT','16')),'titles':t,'format':'json','redirects':1})
+    _full=int(os.environ.get('SRC_CHARS','0'))
+    qd={'action':'query','prop':'extracts','explaintext':1,'titles':t,'format':'json','redirects':1}
+    if not _full:qd['exsentences']=int(os.environ.get('SRC_SENT','16'))
+    q=urllib.parse.urlencode(qd)
     for k in range(6):   # Wikipedia answers 429 on busy shared IPs: back off and retry
         try:raw=get('https://en.wikipedia.org/w/api.php?'+q);break
         except urllib.error.HTTPError as e:
@@ -36,6 +39,14 @@ def source(t):
             time.sleep(8*2**k+random.random()*3)
     p=list(json.loads(raw)['query']['pages'].values())[0]
     if 'extract' not in p:sys.exit('no such Wikipedia article: '+t)
+    if _full:
+        ex=p['extract']
+        for h in ('\n== See also','\n== References','\n== External links','\n== Notes','\n== Further reading','\n== Bibliography','\n== Sources'):
+            i=ex.find(h)
+            if i>0:ex=ex[:i]
+        if len(ex)>_full:
+            ex=ex[:_full];j=max(ex.rfind('. '),ex.rfind('.\n'));ex=ex[:j+1] if j>_full//2 else ex
+        p['extract']=ex.strip()
     return p['title'],p['extract'],'https://en.wikipedia.org/wiki/'+urllib.parse.quote(p['title'].replace(' ','_'))
 def hexc(h,s,l):r,g,b=colorsys.hls_to_rgb((h%360)/360,l,s);return '#%02x%02x%02x'%(int(r*255),int(g*255),int(b*255))
 def compose1(rng):
@@ -296,7 +307,7 @@ if PLAN and os.environ.get('BLUEPRINT','1')=='1':
 _c={}
 for _m in re.findall(r'\b[A-Z][a-z]{2,}(?: [A-Z][a-z]{2,})*\b|\b\d[\d,.]*\b',text):_c[_m]=_c.get(_m,0)+1
 _fb=[k for k,v in sorted(_c.items(),key=lambda kv:-kv[1]) if k not in ('The','This','These','They','Its','For','But','And','However','When','While','Some','Many','Other','Although')][:30]
-FACTBANK=' SPECIFICS FROM THE SOURCE you may use (names and numbers exactly as written): '+'; '.join(_fb)+'. At least 7 of every 10 spoken lines must contain one of these names or numbers or another one from the source. A line with no name or number from the source will be rejected.'
+FACTBANK=' SPECIFICS FROM THE SOURCE you may use (names and numbers exactly as written): '+'; '.join(_fb)+'. At least 7 of every 10 spoken lines must contain one of these names or numbers or another one from the source. Never use the words currently, now, today, nowadays, recently or modern day: state facts in the past tense with their dates, or as timeless facts. The whole script must be at least 165 words (count them before answering) and at most 190. The hook question may only use numbers and names that appear in the source. A line with no name or number from the source will be rejected.'
 extra+=FACTBANK
 PLANRULE=(PLANRULE if 'PLANRULE' in globals() else '')+FACTBANK
 for attempt in range(6):
