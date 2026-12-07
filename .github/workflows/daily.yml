@@ -1,7 +1,7 @@
 name: daily-video
 on:
   schedule:
-    - cron: '17 6 * * *'
+    - cron: '20 8 * * *'
     - cron: '17 15 * * *'
   workflow_dispatch:
     inputs:
@@ -53,7 +53,7 @@ jobs:
           TOPIC_BUDGET: '1200'
           ATTEMPTS: '3'
           FORCE_EMERGENCY: '0'
-          EMERGENCY: ${{ (github.event.schedule == '17 6 * * *') && '1' || '0' }}
+          EMERGENCY: ${{ (github.event.schedule == '20 8 * * *') && '1' || '0' }}
           OUTAGE_WAIT: '1800'
           PYTHONUNBUFFERED: '1'
         run: bash bin/make-videos --channel channel.json --count "${{ github.event.inputs.count || '1' }}" > run.log 2>&1 || true; grep -nE "EMERGENCY|REJECT|Traceback|SCRIPT OK|OK |FAIL|Error" run.log | tail -30; tail -25 run.log | sed -E 's/(key|token)=[^ &]+/\1=***/g'
