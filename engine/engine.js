@@ -119,7 +119,7 @@ function caption(t){if(window.NOCAP)return;let i=-1;for(let k=0;k<TL.starts.leng
  const parts=cc.map(k=>ws[k].toUpperCase());const widths=parts.map(p=>X.measureText(p+' ').width);const tw=widths.reduce((a,b)=>a+b,0)-X.measureText(' ').width;
  const y=1085;X.fillStyle='rgba(27,27,31,.94)';X.strokeStyle='rgba(255,255,255,.55)';X.lineWidth=3;rr(360-tw/2-28,y-46,tw+56,92,28);X.fill();X.stroke();
  let x=360-tw/2;cc.forEach((k,j)=>{X.textAlign='left';X.textBaseline='middle';X.fillStyle=k==cur?YEL:'#fff';X.font=`900 ${size}px 'Noto Sans',sans-serif`;X.fillText(parts[j],x,y+3);x+=widths[j]});}
-window.renderAt=function(t){window.TXB.length=0;
+const PXS=cv.width/720;window.renderAt=function(t){X.setTransform(PXS,0,0,PXS,0,0);window.TXB.length=0;
  let i=0;for(let k=0;k<sceneStart.length;k++)if(t>=sceneStart[k])i=k;
  const s0=sceneStart[i],s1=i+1<sceneStart.length?sceneStart[i+1]:END;const u=t-s0-0,d=s1-s0;
  bg(i,t);X.save();
