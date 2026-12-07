@@ -15,3 +15,6 @@ Format: date, platform, what the policy says (with source), what changed in the 
 
 ## 2026-12-07 length profiles
 - Duration windows and word targets moved to config/lengths.json (scripts/lens.py). Default long80 = 62-90 s, 172 words (unchanged behaviour). mid60 = 45-68 s, short40 = 28-44 s, micro20 = 15-26 s for the YouTube/Facebook A/B; RENDER_SCALE=1.5 renders 1080x1920; meta.json, publish.txt and state/*/ab.tsv record the profile. Select with LEN_PROFILE or the len_profile dispatch input. Replaces hard-coded 62 s in check.py, audit.py, fit_audio.py and the gen.py prompts. Reason: the 62 s rule came only from TikTok Creator Rewards; YouTube Shorts (https://support.google.com/youtube/answer/15424877) states no minimum.
+
+## 2026-12-07 provider router
+- scripts/router.py + config/providers.json: all LLM calls go through an ordered provider list with failover (full history resent), per-provider cooldown and per-call provider logging. Replaces the inline provider loop in gen.py. scripts/test_router.py runs in the workflow. Decision vs LiteLLM in docs/provider-router.md.
