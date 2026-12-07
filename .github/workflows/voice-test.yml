@@ -1,0 +1,39 @@
+name: voice-test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: github.repository == 'mdwnatrby-star/stickman-engine'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update -y && sudo apt-get install -y ffmpeg libsndfile1
+          pip install kokoro-onnx soundfile numpy onnxruntime faster-whisper
+      - name: download model
+        run: |
+          mkdir -p kd
+          curl -fL -o kd/kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+          curl -fL -o kd/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+          ls -l kd
+      - name: tts script end to end
+        env:
+          KOKORO_DIR: ${{ github.workspace }}/kd
+          TTS_BACKEND: kokoro
+        run: |
+          pip install pillow
+          mkdir -p vt
+          printf '%s\n' '["This is a short voice test for the stickman factory.","Next video: how a refrigerator works."]' > vt/lines.json
+          python3 scripts/tts.py vt am_michael 1.0
+          ls -l vt vt/build
+          ffprobe -hide_banner vt/build/voice.wav 2>&1 | tail -3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-test
+          path: vt/build/voice.wav
