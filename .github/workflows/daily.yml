@@ -63,7 +63,7 @@ jobs:
           EMERGENCY: ${{ (github.event.schedule == '20 8 * * *') && '1' || '0' }}
           OUTAGE_WAIT: '300'
           PYTHONUNBUFFERED: '1'
-        run: bash bin/make-videos --channel channel.json --count "${{ github.event.inputs.count || '1' }}" > run.log 2>&1 || true; grep -nE "EMERGENCY|REJECT|Traceback|SCRIPT OK|OK |FAIL|Error" run.log | tail -30; tail -25 run.log | sed -E 's/(key|token)=[^ &]+/\1=***/g'
+        run: bash bin/make-videos --channel channel.json --count "${{ github.event.inputs.count || '1' }}" 2>&1 | sed -E 's/(key|token)=[^ &]+/\1=***/g' | tee run.log || true; grep -nE "EMERGENCY|REJECT|Traceback|SCRIPT OK|OK |FAIL|Error" run.log | tail -30; tail -25 run.log | sed -E 's/(key|token)=[^ &]+/\1=***/g'
       - name: publish to release
         env:
           GH_TOKEN: ${{ github.token }}
