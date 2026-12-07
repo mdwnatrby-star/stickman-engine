@@ -48,7 +48,7 @@ jobs:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           KOKORO_DIR: ${{ github.workspace }}/kd
           TARGET_WORDS: '172'
-          SRC_SENT: '40'
+          SRC_CHARS: '14000'
           TOPIC_BUDGET: '2400'
           OUTAGE_WAIT: '1800'
           PYTHONUNBUFFERED: '1'
