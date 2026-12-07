@@ -12,3 +12,7 @@ Format: date, platform, what the policy says (with source), what changed in the 
 - TikTok Creator Rewards length over 1 min (https://www.tiktok.com/support/faq_detail?id=7581821550694013452): check.py minimum duration 60 -> 62 s.
 - All three platforms: synthetic-voice disclosure checked weekly in audit.py (publish.txt).
 - Topic selection: removed the space series, added a second most-read series, added series.tsv and audit.py series-share check (limit 40%).
+
+## 2026-12-07
+- Scheduling (https://ai.google.dev/gemini-api/docs/rate-limits, page undated): Gemini rate limits are per project and daily quotas reset at midnight Pacific time (08:00 UTC in winter). Our own measurement: the 06:17 UTC run found the previous day quota used up (HTTP 429 on all Gemini models) and NVIDIA timed out. Moved the main daily cron from 06:17 UTC to 08:20 UTC (extractive floor stays on for it); the second attempt stays at 15:17 UTC (no floor).
+- Release step: one release per video, extractive videos marked "needs rights check", and the run fails when no video was produced.
