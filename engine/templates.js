@@ -106,4 +106,5 @@ const SC=SPEC.scenes.map((s,i)=>TPL[s.type](s,i));
 const PAL=[['#F4EFE6','#FBEDE4','#EAF6EC','#EAF0FB','#F8E4E4','#EEF4EC'],['#E8F1F8','#EEF0FB','#F3EAF8','#E6F6F2','#F9F1E3','#EAF2E4'],['#FFF3E0','#FDE9E4','#EDE7F6','#E0F2F1','#FFF8E1','#E3F2FD']][STY.pal%3];
 const BGC=SPEC.scenes.map((s,i)=>s.type=='cta'?'#17203a':s.type=='stat'?'#17304f':PAL[i%6]);
 const HOOK_BG=true;
-const ZM=SPEC.scenes.map(()=>[1,1.05,360,600]);
+const TWm=STY.twist?STY.twist.cam:0;   // camera move for this video, drawn from the seed: [zoom from, zoom to, pivot x, pivot y]
+const ZM=SPEC.scenes.map((s,i)=>[[1,1.05,360,600],[1.07,1,360,600],[1,1.08,110,600],[1,1.08,610,600],i%2?[1.06,1,360,500]:[1,1.06,360,700],[1.12,1,360,520]][TWm]);
