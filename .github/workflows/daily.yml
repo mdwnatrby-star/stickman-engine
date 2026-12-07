@@ -49,6 +49,7 @@ jobs:
       - name: router tests (simulated failures)
         run: python3 scripts/test_router.py
       - name: make video
+        timeout-minutes: 50
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
@@ -56,11 +57,11 @@ jobs:
           RENDER_SCALE: '1.5'
           LEN_PROFILE: ${{ github.event.inputs.len_profile || 'long80' }}
           SRC_CHARS: '14000'
-          TOPIC_BUDGET: '1200'
+          TOPIC_BUDGET: '900'
           ATTEMPTS: '3'
           FORCE_EMERGENCY: '0'
           EMERGENCY: ${{ (github.event.schedule == '20 8 * * *') && '1' || '0' }}
-          OUTAGE_WAIT: '1800'
+          OUTAGE_WAIT: '300'
           PYTHONUNBUFFERED: '1'
         run: bash bin/make-videos --channel channel.json --count "${{ github.event.inputs.count || '1' }}" > run.log 2>&1 || true; grep -nE "EMERGENCY|REJECT|Traceback|SCRIPT OK|OK |FAIL|Error" run.log | tail -30; tail -25 run.log | sed -E 's/(key|token)=[^ &]+/\1=***/g'
       - name: publish to release
