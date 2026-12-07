@@ -96,7 +96,21 @@ if _fr and os.path.exists(_fr):
         if _ln in open(_fr,encoding='utf8').read().splitlines()[-8:]:   # same first three words as one of the last 8 videos ("Could you imagine", "Did you know")
             if _f3(_L[0])==_f3(_p[1]):weak.append('opening line starts the same way as a recent video')
             if _f3(_L[-1])==_f3(_p[2]):weak.append('closing line starts the same way as a recent video')
+    # hook-type variety: the opening line is classed question / number / claim; the same class as each of the last 3 videos reads as a template
+    def _hook(t):
+        t=t.strip()
+        return 'question' if t.endswith('?') else 'number' if re.search(r'\d|\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|hundred|thousand|million)\b',t.lower()) else 'claim'
+    _prev=[l.split('\t') for l in open(_fr,encoding='utf8').read().splitlines()[-3:] if len(l.split('\t'))>=3 and l.split('\t')[0]!=d]
+    if len(_prev)==3 and all(_hook(x[1])==_hook(_L[0]) for x in _prev):weak.append('opening hook type (%s) is the same as each of the last 3 videos'%_hook(_L[0]))
     weak=list(dict.fromkeys(weak))
+# frame-image similarity gate (scripts/imgsim.py): 8 frames of this video against every earlier video's frames; near-identical looks read as a template even when the words differ
+_sd=os.environ.get('STATE_DIR','')
+if _sd:
+    try:
+        _o=subprocess.run(['python3',os.path.join(os.path.dirname(__file__),'imgsim.py'),'cmp',d+'/out.mp4',_sd+'/imgsig.tsv'],capture_output=True,text=True,timeout=300).stdout.strip().splitlines()[-1]
+        _j=json.loads(_o);info.append('max frame-image similarity to earlier videos %.2f'%_j['sim'])
+        if _j['sim']>=0.86:weak.append('frames look too much like an earlier video (image similarity %.2f, limit 0.86): change background style, camera move and figure proportions'%_j['sim'])
+    except Exception as _e:info.append('image similarity check failed: %s'%str(_e)[:80])
 rep=['SELF-REVIEW '+d,' | '.join(info)]
 for p,m in R:rep+=['RULE: '+rule(p),'  MEASURED: '+m]
 rep.append('WEAK POINTS (regenerated automatically if any): '+('; '.join(weak) or 'none'))
