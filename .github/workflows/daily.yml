@@ -51,10 +51,11 @@ jobs:
           SRC_CHARS: '14000'
           TOPIC_BUDGET: '1200'
           ATTEMPTS: '3'
+          FORCE_EMERGENCY: '1'
           EMERGENCY: '1'
           OUTAGE_WAIT: '1800'
           PYTHONUNBUFFERED: '1'
-        run: bash bin/make-videos --channel channel.json --count "${{ github.event.inputs.count || '1' }}" > run.log 2>&1 || true; tail -40 run.log | sed -E 's/(key|token)=[^ &]+/\1=***/g'
+        run: bash bin/make-videos --channel channel.json --count "${{ github.event.inputs.count || '1' }}" > run.log 2>&1 || true; grep -nE "EMERGENCY|REJECT|Traceback|SCRIPT OK|OK |FAIL|Error" run.log | tail -30; tail -25 run.log | sed -E 's/(key|token)=[^ &]+/\1=***/g'
       - name: publish to release
         env:
           GH_TOKEN: ${{ github.token }}
