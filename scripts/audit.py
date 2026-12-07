@@ -5,7 +5,7 @@ Reviewers judge a channel as a whole (main theme, most viewed, newest videos), s
  - repeated openers and closers (word 3-grams)
  - skin spread: hue and palette
 Verdict is printed as numbers and PASS/FAIL against the thresholds below. Nothing is shown to a tool user unless this is run."""
-import sys,os,re,collections;sys.path.insert(0,os.path.dirname(__file__));import fp
+import sys,os,re,collections;sys.path.insert(0,os.path.dirname(__file__));import fp,lens
 st=sys.argv[1] if len(sys.argv)>1 else 'state/odd-facts-explained';N=int(sys.argv[2]) if len(sys.argv)>2 else 12
 R=fp.load(st+'/index.tsv')[-N:]
 if len(R)<3:print('need at least 3 videos, have',len(R));sys.exit(0)
@@ -43,7 +43,7 @@ res=[('distinct scene-order skeletons',len(set(seqs)),len(set(seqs))>=0.9*len(R)
 ('highest opener repeat %.2f'%max(op or [0]),max(op or [0]),max(op or [0])<0.5),
 ('highest closer repeat %.2f'%max(cl or [0]),max(cl or [0]),max(cl or [0])<0.5),
 ('largest share of one topic series %.2f (limit 0.40, no niche bias)'%top,top,top<=0.40),
-('videos shorter than 62s: %d of %d (TikTok Creator Rewards needs over 1 min)'%(sum(1 for v in vid if v<62),len(vid)),0,all(v>=62 for v in vid)),
+('videos shorter than %ds (shortest profile in config/lengths.json): %d of %d'%(lens.ALL_MIN,sum(1 for v in vid if v<lens.ALL_MIN),len(vid)),0,all(v>=lens.ALL_MIN for v in vid)),
 ('publish.txt with synthetic-voice disclosure and source credit: %d of %d'%(sum(dis),len(dis)),0,all(dis)),
 ('palettes used %s'%dict(pals),len(pals),len(pals)>=2 or len(R)<6)]
 print('BODY OF WORK, last %d videos in %s'%(len(R),st))
