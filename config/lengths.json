@@ -1,0 +1,59 @@
+{
+ "_note": "One duration window per profile. Default stays 62-90 s until the A/B (about 40 s, 60 s, 80 s) reports. Sources: TikTok Creator Rewards needs 1 min+ (https://www.tiktok.com/support/faq_detail?id=7581821550694013452, undated, terms updated 2026-07-20). YouTube Shorts up to 3 min, no minimum (https://support.google.com/youtube/answer/15424877, undated). Facebook: no official minimum fetched (secondary sources only). Best length per platform: no official source, decided by our own measurement. Range widened to 15-90 s on Med's instruction (75916009); Facebook Reels API floor 3 s (https://developers.facebook.com/docs/video-api/guides/reels-publishing/, undated), YouTube Shorts no floor stated. A/B measured by average % viewed and views = our own measurement.",
+ "default": "long80",
+ "profiles": {
+  "long80": {
+   "min": 62,
+   "max": 90,
+   "words": 172,
+   "platforms": [
+    "tiktok",
+    "youtube",
+    "facebook"
+   ],
+   "scenes": [
+    9,
+    12
+   ]
+  },
+  "mid60": {
+   "min": 45,
+   "max": 68,
+   "words": 128,
+   "platforms": [
+    "youtube",
+    "facebook"
+   ],
+   "scenes": [
+    8,
+    10
+   ]
+  },
+  "short40": {
+   "min": 28,
+   "max": 44,
+   "words": 80,
+   "platforms": [
+    "youtube",
+    "facebook"
+   ],
+   "scenes": [
+    6,
+    8
+   ]
+  },
+  "micro20": {
+   "min": 15,
+   "max": 26,
+   "words": 42,
+   "scenes": [
+    4,
+    5
+   ],
+   "platforms": [
+    "youtube",
+    "facebook"
+   ]
+  }
+ }
+}
