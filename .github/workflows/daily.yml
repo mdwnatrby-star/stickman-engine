@@ -8,6 +8,9 @@ on:
       count:
         description: videos to make
         default: '1'
+      len_profile:
+        description: length profile from config/lengths.json (long80, mid60, short40)
+        default: 'long80'
 permissions:
   contents: write
 concurrency:
@@ -48,7 +51,8 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           KOKORO_DIR: ${{ github.workspace }}/kd
-          TARGET_WORDS: '172'
+          RENDER_SCALE: '1.5'
+          LEN_PROFILE: ${{ github.event.inputs.len_profile || 'long80' }}
           SRC_CHARS: '14000'
           TOPIC_BUDGET: '1200'
           ATTEMPTS: '3'
