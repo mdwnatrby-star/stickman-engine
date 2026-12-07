@@ -15,7 +15,7 @@ jobs:
           python-version: '3.12'
       - run: |
           sudo apt-get update -y && sudo apt-get install -y ffmpeg libsndfile1
-          pip install kokoro-onnx soundfile numpy onnxruntime faster-whisper
+          pip install kokoro-onnx soundfile numpy onnxruntime faster-whisper==1.2.1 av==17.1.0 ctranslate2==4.9.2
       - name: download model
         run: |
           mkdir -p kd
