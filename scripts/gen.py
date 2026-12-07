@@ -2,7 +2,7 @@
 Source question/story -> composed video spec -> script. No fixed arcs and no hand-written scenes.
 1. Source: a real Wikipedia article (extract + URL saved in source.json). The LLM must write from those facts in its own words.
 2. Compose: structure, scene mix, number of characters, hue/palette, pacing come from a seed and RULES (see compose()), not a list of templates.
-3. LLM (free, text.pollinations.ai, no key) fills only the words for the composed scenes.
+3. LLM (Gemini, key from the environment only) fills only the words for the composed scenes.
 4. Plain-code steering (zero LLM tokens, never refuses): fingerprint similarity vs scripts/../videos/fingerprints.bin, source-copy check, specificity check.
 5. Writes lines.json, scenes.js, sfx.json, meta.json. Build + check run next (scripts/build_parallel.sh, scripts/check.py)."""
 import sys,json,re,os,time,hashlib,random,colorsys,urllib.request,urllib.error,urllib.parse
@@ -26,9 +26,9 @@ EMOS=['worried','sad','happy','angry','surprised','thinking','relieved','smug','
 LET={'hook':'H','story':'S','duo':'D','compare':'C','stat':'N','timeline':'L','step':'P','title':'W','cta':'X'}
 def get(url,body=None,hdr=None):
     r=urllib.request.Request(url,body,{'User-Agent':'stickman-engine/1.0 (research; contact via repo)',**(hdr or {})})
-    return urllib.request.urlopen(r,timeout=45).read().decode()
+    return urllib.request.urlopen(r,timeout=int(os.environ.get('HTTP_TIMEOUT',120))).read().decode()
 def source(t):
-    q=urllib.parse.urlencode({'action':'query','prop':'extracts','explaintext':1,'exsentences':16,'titles':t,'format':'json','redirects':1})
+    q=urllib.parse.urlencode({'action':'query','prop':'extracts','explaintext':1,'exsentences':int(os.environ.get('SRC_SENT','16')),'titles':t,'format':'json','redirects':1})
     for k in range(6):   # Wikipedia answers 429 on busy shared IPs: back off and retry
         try:raw=get('https://en.wikipedia.org/w/api.php?'+q);break
         except urllib.error.HTTPError as e:
@@ -43,6 +43,7 @@ def compose1(rng):
     never the same kind twice in a row; at most 2 stats; 'steps' and 'timeline' come as runs of 2-4 scenes; a 'steps' run gets a title scene first;
     body has at least 3 different kinds; length 9-12 scenes. Every choice is seeded, so sequences are combinatorial."""
     W={'story':5,'duo':3,'compare':1,'stat':1,'timeline':1,'steps':2}   # character scenes (story, duo) carry the video; data cards are seasoning: card-style scenes look like a template slideshow when they dominate
+    if globals().get('BP'):W=dict(JW.get(BP['journey'],W))   # the story's journey decides the scene kinds, not a fixed weight table
     if globals().get('PLAN'):W=dict(W,duo=0)   # planned explainers: the two-character scene made the model narrate stage directions ("stick figure one asks...")
     for _ in range(200):
         body=[];last=None;total=1;it=0
@@ -67,6 +68,8 @@ def compose1(rng):
     seq.append('cta')
     h=rng.randrange(360)
     sty={'shirt':hexc(h,.65,.5),'shirt2':hexc(h+150,.55,.45),'cap':hexc(h+180,.7,.5) if rng.random()<.5 else None,'accent':hexc(h+60,.55,.38),'pal':rng.randrange(3)}
+    # per-video visual twist, drawn from the same seed: background style, camera move, figure proportions (engine reads STY.twist; no twist = the old look)
+    sty['twist']={'bg':rng.randrange(6),'cam':rng.randrange(6),'fs':round(rng.uniform(.9,1.12),2),'hs':round(rng.uniform(.88,1.18),2),'lw':rng.choice([8,9,11,13,15]),'cd':rng.randrange(2)}
     return seq,sty,h,round(rng.uniform(.95,1.08),2),round(rng.uniform(.35,.6),2)
 def compose(rng,old=()):
     """Draws 40 composed candidates and keeps the one least like every earlier video: scene-order edit distance first, then hue/palette distance. Plain code."""
@@ -98,13 +101,15 @@ ICON is any word naming a drawable object, ideally one of: %s. EMO is one of: %s
 Each line is spoken aloud: plain short sentences, about %d words (range %d-%d). The lines together must tell one coherent story or argument with a beginning, a turn and an ending. Tags are UPPERCASE, max 18 characters. No markdown.
 %s"""
 CACHE=os.environ.get('LLM_CACHE','.cache/llm')   # inside the repo dir (gitignored), survives /tmp cleaning and reruns
-PROVIDERS=[('pollinations','https://text.pollinations.ai/openai','openai',{}),
- ('llm7:gpt-oss','https://api.llm7.io/v1/chat/completions','gpt-oss:20b',{'Authorization':'Bearer unused'}),
- ('llm7:nemo','https://api.llm7.io/v1/chat/completions','mistral-Nemo-Instruct-2407',{'Authorization':'Bearer unused'})]
+PROVIDERS=[]   # strongest models only (Med's rule): no weak free fallbacks; when Gemini is rate limited the run backs off and retries until the topic budget, then exits 4 so the stall is reported
 T_END=time.time()+float(os.environ.get('TOPIC_BUDGET',1200))   # one wall-clock budget for the whole topic
 if os.environ.get('GEMINI_API_KEY'):   # optional first choice when a key is in the environment (never stored in the repo). Model ids checked against the live models list; busy ones (503) are skipped for a while, the next one is tried
-    for GM in reversed(os.environ.get('GEMINI_TEXT_MODELS','gemini-2.5-flash,gemini-3.8-flash,gemini-2.5-flash-lite').split(',')):
+    for GM in reversed(os.environ.get('GEMINI_TEXT_MODELS','gemini-3.1-pro-preview,gemini-3.5-flash,gemini-3-flash-preview').split(',')):
         PROVIDERS.insert(0,('gemini:'+GM,'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent'%GM,GM,{'x-goog-api-key':os.environ['GEMINI_API_KEY']}))
+if os.environ.get('NVIDIA_API_KEY'):   # second top-tier provider behind Gemini: NVIDIA Build free API, largest models only (checked live), same JSON/judge gates apply to every answer
+    for NM in os.environ.get('NVIDIA_TEXT_MODELS','mistralai/mistral-large-4-1t-a52b,nvidia/nemotron-3-ultra-550b-a55b').split(','):
+        PROVIDERS.append(('nvidia:'+NM,'https://integrate.api.nvidia.com/v1/chat/completions',NM,{'Authorization':'Bearer '+os.environ['NVIDIA_API_KEY']}))
+if not PROVIDERS:sys.exit('no top-tier provider key set (GEMINI_API_KEY / NVIDIA_API_KEY)')
 DEAD={}   # provider -> unix time before which it is skipped (quota/budget messages, 402/429)
 def ask(prompt):
     ck=CACHE+'/'+hashlib.md5(prompt.encode()).hexdigest()
@@ -159,9 +164,9 @@ def _ask(prompt):
             remaining=t_end-now
             if remaining<=0:break
             w=min(max(5,min(DEAD.values())-now),60,remaining);_log('all providers cooling down, waiting %ds'%w);time.sleep(max(w,1));continue
-        name,url,model,hdr=live[k%len(live)];k+=1
+        name,url,model,hdr=live[0];k+=1   # priority order: strongest Gemini first, NVIDIA only while Gemini models are cooling down
         gem=name.startswith('gemini:')
-        body=json.dumps({"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"responseMimeType":"application/json"}} if gem else {"model":model,"messages":[{"role":"user","content":prompt}]}).encode()
+        body=json.dumps({"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"responseMimeType":"application/json"}} if gem else {"model":model,"messages":[{"role":"user","content":prompt}],"max_tokens":8192,"temperature":0.7}).encode()
         t0=time.time()
         try:
             r_=json.loads(get(url,body,{'Content-Type':'application/json',**hdr}))
@@ -206,6 +211,7 @@ def build(seq,j):
         if PLAN and t=='hook':L=PLAN[3].strip().rstrip('?')[:1].upper()+PLAN[3].strip().rstrip('?')[1:]+'?'   # plan videos: the hook question is the plan's, set in code
         if PLAN and t=='cta':
             L=re.split(r'\s*(?:next video|tomorrow)\b',L,flags=re.I)[0].strip().rstrip(':;,- ')
+            L=re.sub(r'[,;:]?\s+(and|but|or|so|then)[,.]?$','',L,flags=re.I).rstrip(':;,- ')   # no dangling conjunction before the pointer line
             if L and L[-1] not in '.!?':L+='.'
             L=(L+' Next video: %s.'%NEXT).strip()   # and so is the pointer to the next video
         lines.append(L);d={'type':t}
@@ -262,8 +268,37 @@ PLANRULE=''
 if PLAN:
     extra=('HOOK AND ENDING RULES: the first line is this question or a sharper version of it: "%s?" Open on the tension, no setup. '
       'Keep sentences short. Place ONE twist (a surprising fact from the source that reverses what the viewer expects) in the last third. '
+      'COPYING RULE: the source is a reference, not a script. Every sentence must be in your own words: never use four words in a row that appear in the source, say numbers and names plainly but build the sentence around them differently (for example turn a list into a short story, a comparison or a question). '
       'The last line is the twist payoff followed by: "Next video: %s." Educational only, no medical, legal or financial advice.')%(PLAN[3].rstrip('?'),NEXT)
     PLANRULE=' '+extra
+ENTRY={'in_media_res':'open the body in the middle of the key moment, then explain how it came to be','from_the_end':'show the outcome first, then go back to the cause','quiet_detail':'open the body on one small, concrete detail the viewer can picture, then widen out','conflict':'open the body on two things that seem to contradict each other','contrast':'open the body on a sharp before/after or big/small contrast'}
+JOURNEY={'escalation':'each beat is bigger or stranger than the last','timeline':'follow the process in time order, stage by stage','reversal':'set up what people expect, then flip it with what the source says','dual_view':'look at the same thing from two sides, then reconcile them','mystery':'pose the puzzle early and hold the key fact until the last third'}
+EXIT={'callback':'the beat before the Next video line returns to the image or words of line 1','twist':'the beat before the Next video line is a sudden, source-backed twist','lingering':'the beat before the Next video line leaves one reveal for the viewer to sit with','hard_cut':'the beat before the Next video line stops at the climax with no wrap-up'}
+JW={'escalation':{'story':5,'stat':2,'steps':2,'compare':1,'timeline':0,'duo':0},'timeline':{'story':3,'timeline':3,'steps':2,'stat':1,'compare':0,'duo':0},'reversal':{'story':4,'compare':3,'stat':1,'steps':1,'timeline':0,'duo':0},'dual_view':{'story':3,'duo':4,'compare':2,'stat':1,'steps':0,'timeline':0},'mystery':{'story':6,'stat':1,'steps':1,'compare':1,'timeline':0,'duo':0}}
+BP=None
+def make_blueprint(real,text,hook):
+    """One deliberate story blueprint per video, written by the strongest available model BEFORE any scene exists. Returns None if it cannot (the video then follows the plain rules)."""
+    q=('You design the story architecture of a 60-90 second vertical explainer about: %s. Hook question (line 1): %s\nSOURCE:\n%s\n\n'
+       'Choose ONE entry style, ONE journey and ONE exit that fit THIS topic best, and say why in one sentence. Entry options: %s. Journey options: %s. Exit options: %s.\n'
+       'Return JSON only: {"entry":"<key>","journey":"<key>","exit":"<key>","world":"one sentence describing the setting/visual world of the story","why":"one sentence","beats":["5 to 7 short strings, each naming the source fact that carries that beat"]}')%(real,hook,text[:6000],', '.join(ENTRY),', '.join(JOURNEY),', '.join(EXIT))
+    try:
+        b=ask(q)
+        if b.get('entry') in ENTRY and b.get('journey') in JOURNEY and b.get('exit') in EXIT and isinstance(b.get('beats'),list):return b
+        print('blueprint rejected: unknown keys',str(b)[:120],flush=True)
+    except Exception as e:print('blueprint failure',repr(e)[:100],flush=True)
+    return None
+if PLAN and os.environ.get('BLUEPRINT','1')=='1':
+    BP=make_blueprint(real,text,PLAN[3].rstrip('?')+'?')
+    if BP:
+        print('BLUEPRINT',json.dumps({k:BP[k] for k in('entry','journey','exit','world','why') if k in BP}),flush=True)
+        extra+=(' STORY BLUEPRINT (follow it): after the hook question, %s. Journey: %s. Exit: %s. World: %s. Beats: %s.')%(ENTRY[BP['entry']],JOURNEY[BP['journey']],EXIT[BP['exit']],BP.get('world',''),' | '.join(str(x) for x in BP['beats'][:7]))
+        PLANRULE=' '+extra
+_c={}
+for _m in re.findall(r'\b[A-Z][a-z]{2,}(?: [A-Z][a-z]{2,})*\b|\b\d[\d,.]*\b',text):_c[_m]=_c.get(_m,0)+1
+_fb=[k for k,v in sorted(_c.items(),key=lambda kv:-kv[1]) if k not in ('The','This','These','They','Its','For','But','And','However','When','While','Some','Many','Other','Although')][:30]
+FACTBANK=' SPECIFICS FROM THE SOURCE you may use (names and numbers exactly as written): '+'; '.join(_fb)+'. At least 7 of every 10 spoken lines must contain one of these names or numbers or another one from the source. A line with no name or number from the source will be rejected.'
+extra+=FACTBANK
+PLANRULE=(PLANRULE if 'PLANRULE' in globals() else '')+FACTBANK
 for attempt in range(6):
     rng=random.Random(seed0+attempt*7919+len(old)+int(os.environ.get('SEED_BUMP',0)));seq,sty,hue,speed,gap=compose(rng,old)
     nl=len(seq);per=round(int(os.environ.get('TARGET_WORDS',190))/nl)
@@ -277,6 +312,12 @@ for attempt in range(6):
     pr,m=gates(lines,text)
     notes,cbad=claims.check(lines,text)
     if cbad:pr.append('unsupported claims, rewrite these sentences so every fact is stated in the source: '+' | '.join(n['sentence'] for n in cbad[:4]))
+    if not pr and PLAN:   # semantic gate: the script must answer its own hook and stay on one idea (strongest model judges, facts are checked separately by claims.py)
+        try:
+            jd=ask('You are a strict editor of 60-90 second explainer videos. HOOK QUESTION: %s\nSCRIPT LINES (numbered from 0):\n%s\n\nJudge ONLY from these lines. Return JSON only: {"answers_hook": true/false (do the lines actually explain WHY/HOW in answer to the hook question, in plain words a viewer understands?), "off_topic": [line numbers that are trivia unrelated to answering the hook, e.g. word origins, discovery dates, unrelated numbers], "payoff": true/false (does the last content line before the next-video pointer land a clear takeaway or twist?), "reason": "one short sentence"}'%(PLAN[3].strip(),'\n'.join('%d: %s'%(i,l) for i,l in enumerate(lines))))
+            off=[x for x in jd.get('off_topic',[]) if isinstance(x,int) and 0<x<len(lines)-1]
+            if not jd.get('answers_hook') or not jd.get('payoff') or len(off)>1:pr.append('hook not answered or off topic: answers_hook=%s payoff=%s off_topic_lines=%s (%s). Rewrite so lines 1 to the end explain the answer to the hook step by step and the last line before the pointer is the takeaway; drop unrelated trivia.'%(jd.get('answers_hook'),jd.get('payoff'),off,str(jd.get('reason',''))[:120]))
+        except Exception as e:print('judge failure',repr(e)[:80],flush=True)
     bad=safe.risky_script(lines)
     if bad:pr.append('keep the wording family-friendly and advertiser-friendly: no graphic or sensitive detail (%s)'%', '.join(bad))
     rec=fp.make(out,''.join(LET[t] for t in seq),hue,sty['pal'],speed,lines);cmp=fp.compare(rec,old)
@@ -294,7 +335,7 @@ seq,sty,hue,speed,gap,lines,sc,m,cmp,notes,pr=best[2]
 m['claims']='%d factual sentences, %d unsupported'%(sum(n['kind']=='factual' for n in notes),sum(n['status']=='UNSUPPORTED' for n in notes))
 m['retries']=attempt
 open(out+'/claims.json','w',encoding='utf8').write(json.dumps(notes,indent=1,ensure_ascii=False));open(out+'/claims.txt','w',encoding='utf8').write(claims.report(notes)+'\n')
-REJECT=[x for x in pr if x.startswith(('unsupported','only','copies','keep the wording','too close','word count','lines too short','speaker labels','lines describe','time-sensitive','first line must','last line must'))]
+REJECT=[x for x in pr if x.startswith(('unsupported','only','copies','keep the wording','too close','word count','lines too short','speaker labels','lines describe','time-sensitive','first line must','last line must','hook not answered'))]
 if REJECT:
     open(out+'/rejected.txt','w',encoding='utf8').write('\n'.join(REJECT)+'\n');print('REJECTED draft after %d attempts: %s'%(attempt+1,' || '.join(REJECT))[:600]);sys.exit(3)
 json.dump(lines,open(out+'/lines.json','w'),indent=1)
@@ -306,6 +347,6 @@ for i,s in enumerate(sc):
     if s['type']=='cta':sfx.append({'scene':i,'at':.4,'kind':'win'})
 json.dump(sfx,open(out+'/sfx.json','w'))
 if os.path.exists(out+'/timeline.json'):os.remove(out+'/timeline.json')
-json.dump({'title':real,'source_url':url,'seq':''.join(LET[t] for t in seq),'hue':hue,'pal':sty['pal'],'speed':speed,'gap':gap,'gates':m,'compare':[{'to':c[5],'text':round(c[0],2),'seq':round(c[1],2),'hue':round(c[2],2)} for c in cmp],'voice':voice},open(out+'/meta.json','w'),indent=1)
+json.dump({'blueprint':BP,'title':real,'source_url':url,'seq':''.join(LET[t] for t in seq),'hue':hue,'pal':sty['pal'],'speed':speed,'gap':gap,'gates':m,'compare':[{'to':c[5],'text':round(c[0],2),'seq':round(c[1],2),'hue':round(c[2],2)} for c in cmp],'voice':voice},open(out+'/meta.json','w'),indent=1)
 open(out+'/source.txt','w',encoding='utf8').write('Source: %s\nLicense: CC BY-SA 4.0 (Wikipedia). Script is a retelling, not a copy.\n\n%s\n'%(url,text))
 print('SCRIPT OK',out,'seq',''.join(LET[t] for t in seq),'speed',speed,'gap',gap)
