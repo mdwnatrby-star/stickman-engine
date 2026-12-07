@@ -43,7 +43,7 @@ for n in range(a.count):
             subprocess.call(['python3','scripts/check.py',d]);weak=json.load(open(d+'/weak.json'))
             weak=[w for w in weak if not w.startswith('overflow')]   # sub-pixel label shrink is cosmetic
             if not weak:break
-        if weak:reject(title,d,'still weak after 3 renders: '+'; '.join(weak));continue   # never counted as made: unsupported claims, duration outside 60-90s, overlap, blank first frame
+        if weak:reject(title,d,'still weak after 3 renders: '+'; '.join(weak));continue   # never counted as made: unsupported claims, duration outside the profile window, overlap, blank first frame
         ok=True;break
     if not ok:raise SystemExit('no acceptable topic found after 6 tries')
     m=json.load(open(d+'/meta.json'));L=json.load(open(d+'/lines.json'))
