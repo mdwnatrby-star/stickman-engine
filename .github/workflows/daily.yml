@@ -74,8 +74,10 @@ jobs:
           N=0
           for V in $(ls videos/*/*/out.mp4 2>/dev/null); do
             D=$(dirname "$V"); S=$(basename "$D"); TAG="v$(date -u +%Y%m%d-%H%M)-$S"
-            if jq -e '.gates.emergency' "$D/meta.json" >/dev/null 2>&1; then R="EXTRACTIVE script (adapted from the Wikipedia article): NEEDS RIGHTS CHECK before publishing"; else R="independently written script"; fi
-            gh release create "$TAG" "$V" "$D"/publish.txt "$D"/thumb*.png --title "$TAG" --notes "gated video, unpublished. $R. See publish.txt" && N=$((N+1))
+            SRCU=$(jq -r '.source_url // ""' "$D/meta.json"); DRAFT=""
+            if jq -e '.gates.emergency' "$D/meta.json" >/dev/null 2>&1; then R="EXTRACTIVE script (sentences adapted from the Wikipedia article): NEEDS RIGHTS CHECK before publishing"; DRAFT="--draft"; else R="independently written script"; fi
+            CREDIT="Source: $SRCU (Wikipedia, text under CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/; authors are listed in the article history). Changes: shortened, rewritten for narration, animated, synthetic voice. This video is shared under CC BY-SA 4.0."
+            gh release create "$TAG" $DRAFT "$V" "$D"/publish.txt "$D"/thumb*.png --title "$TAG" --notes "gated video, unpublished. $R. $CREDIT See publish.txt" && N=$((N+1))
           done
           echo "releases created: $N"
           [ "$N" -gt 0 ] || { echo "NO VIDEO PRODUCED, failing the run"; exit 1; }
