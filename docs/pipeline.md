@@ -22,3 +22,6 @@ exists and logs the reason in state/<channel>/rejects.tsv. A model outage during
 5. make_videos.py: series rotation, the 6-pick fallthrough, and the regenerate-on-weak loop can change content after approval (the loop now needs re-approval); publish.txt title/description text is composed in the factory.
 6. fp.py / mood.py / tts.py: voice speed, gap, music mood and palette are chosen per video. Presentation, but they must be recorded in the scene approval.
 Rebuild plan: write_script.py (stage 2 writer, uses spine) and direct_scenes.py (stage 3 director, deterministic from approved lines, seeded style recorded in scenes.json) replace gen.py; the factory becomes: verify -> voice -> render -> encode -> package from approved text.
+
+## Publishing rule (Med's standing authority, 8 Dec 2026)
+A video that passes the approval chain (topic, script, scenes), the quality bar and the rights check is published automatically to YouTube, Facebook and TikTok. Nobody is asked. A video that fails any of the three stays unpublished. The engine itself never publishes: it hands the package (mp4, thumbnail, text, approval artifacts, rights status) to the channel agents. Extractive (floor) output never passes the rights check by itself: it is a DRAFT release only, needs a rights check, and is not re-uploaded.
