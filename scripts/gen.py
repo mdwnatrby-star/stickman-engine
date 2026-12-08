@@ -110,6 +110,7 @@ Return ONLY JSON: {"scenes":[ one object per scene, in order ]}. Shapes per type
 %s
 ICON is any word naming a drawable object, ideally one of: %s. EMO is one of: %s.
 Each line is spoken aloud: plain short sentences, about %d words (range %d-%d). The lines together must tell one coherent story or argument with a beginning, a turn and an ending. Tags are UPPERCASE, max 18 characters. No markdown.
+Every spoken line must state at least one concrete fact taken from the source (a name, number, date, place or a mechanism the source describes). No filler lines and no announcing lines: never write 'Let us examine', 'Let's look at', 'three astonishing facts', 'here is why', 'prepare to be amazed' or any line that promises facts instead of giving one. Never write that something is amazing, astonishing or incredible; show the fact instead. Do not add any side fact that does not help answer the opening question.
 %s"""
 CACHE=os.environ.get('LLM_CACHE','.cache/llm')   # inside the repo dir (gitignored), survives /tmp cleaning and reruns
 import router as _router
