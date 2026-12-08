@@ -3,6 +3,7 @@
 Format: date, platform, what the policy says (with source), what changed in the repo.
 
 ## 2026-12-08
+- Prompt (gen.py PROMPT): every spoken line must state a concrete source fact; banned announcing/filler lines ('Let us examine', 'three astonishing facts', etc.) and side facts that do not help answer the hook. Reason: run #13 (Octopus) was rejected by the claim gate for a filler opener. Gates unchanged. Not testable locally: no LLM key exists outside GitHub secrets, so the first real test is the next CI run. Octopus stays skipped until a CI run shows the prompt works.
 - Schedule: both scheduled runs on 2026-12-08 (08:20 and 15:17 UTC) never appeared; GitHub says scheduled runs can be delayed or dropped under load (https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows, undated). The 2026-12-09 08:20 UTC run is the next schedule test.
 - Run #12 (normal dispatch): the planned topic Refrigerator was rejected after 3 drafts (article source is mostly history, judge: only 1 line answers the hook). No video, nothing published. Gates unchanged.
 - Floor tier (extractive) hook-answered gate (our own measurement, not a platform rule: the 8 Dec floor video for Refrigerator ignored its hook). A heading glued to a sentence is stripped. At least 3 chosen lines must carry a hook keyword (the article's own title words do not count). If not, the floor refuses and the run fails with NO VIDEO PRODUCED instead of shipping an unanswered hook.
