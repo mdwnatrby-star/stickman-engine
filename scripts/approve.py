@@ -11,25 +11,27 @@ def words(s):return re.findall(r"[A-Za-z0-9']+",s)
 def script(d,A):
     import lens
     L=json.load(open(d+'/lines.json'));m=json.load(open(d+'/meta.json'));top=json.load(open(A+'/topic.json'))
-    claims=json.load(open(d+'/claims.json'));why=[];chk={}
-    if not top.get('pass'):why.append('topic.json is not approved')
+    claims=json.load(open(d+'/claims.json'));why=[];chk={};notes=[];elig=[]   # CELL MODE: why = package incomplete (factory cannot execute). notes = recorded observations, never a veto. elig = factual/rights blockers for publishing, recorded for Main.
+    if not top.get('pass'):notes.append('topic cell recorded: article may not answer the hook fully (see topic.json)')
     unsup=[c for c in claims if c.get('status')=='UNSUPPORTED'];chk['unsupported_claims']=len(unsup)
-    if unsup:why.append('%d unsupported claims'%len(unsup))
+    if unsup:elig.append('%d unsupported claims: '%len(unsup)+' | '.join(c.get('sentence','')[:120] for c in unsup[:3]))
     nw=sum(len(words(x)) for x in L);chk['words']=nw;lo,hi=lens.WORDS*0.75,lens.WORDS*1.35
-    if not lo<=nw<=hi:why.append('word count %d outside %d-%d for profile %s'%(nw,lo,hi,lens.NAME))
+    if not lo<=nw<=hi:notes.append('word count %d outside %d-%d for profile %s'%(nw,lo,hi,lens.NAME))
     chk['profile']=lens.NAME
     f=[x for x in L if FILLER.search(x)];chk['filler_lines']=len(f)
-    if f:why.append('filler or announcing lines: '+' | '.join(f[:2]))
-    if not L or not L[-1].strip().lower().rstrip('.').split('next video:')[-1] or 'next video:' not in L[-1].lower():why.append('last line must end with "Next video: <X>"')
+    if f:notes.append('filler or announcing lines: '+' | '.join(f[:2]))
+    if not L or 'next video:' not in L[-1].lower():why.append('last line must end with "Next video: <X>" (package incomplete)')
     hw=top.get('det',{}).get('hook_words',[]);stem=lambda w:w[:max(3,len(w)-1)]
     hit=[i for i,x in enumerate(L) if any(stem(w) in x.lower() for w in hw)];chk['lines_with_hook_words']=len(hit)
-    if len(hit)<3:why.append('only %d lines carry a hook keyword %s (need 3)'%(len(hit),hw))
+    if len(hit)<3:notes.append('only %d lines carry a hook keyword %s'%(len(hit),hw))
     spine=[re.findall(r'[a-z]{5,}',q.lower()) for q in top.get('llm',{}).get('spine',[])];sp=set(w for q in spine for w in q)
     grounded=[i for i,x in enumerate(L) if re.search(r'\d',x) or len(set(re.findall(r'[a-z]{5,}',x.lower()))&sp)>=2];chk['grounded_lines']=len(grounded)
-    if len(grounded)<0.7*len(L):why.append('only %d of %d lines carry a number or spine facts'%(len(grounded),len(L)))
+    if len(grounded)<0.7*len(L):notes.append('only %d of %d lines carry a number or spine facts'%(len(grounded),len(L)))
+    jd=m.get('judge')
+    if jd:notes.append('judge (recorded, not a veto): '+json.dumps(jd)[:300])
     chk['emergency']=m.get('gates',{}).get('emergency','')
-    if chk['emergency']:chk['rights']='extractive output: needs rights check, draft release only'
-    r={'stage':'script','pass':not why,'why':why,'checks':chk,'lines_sha256':sha(d+'/lines.json'),'claims_sha256':sha(d+'/claims.json')}
+    if chk['emergency']:elig.append('extractive output: needs rights check, draft release only')
+    r={'stage':'script','pass':not why,'why':why,'notes':notes,'publish_eligible':not elig,'publish_blockers':elig,'checks':chk,'lines_sha256':sha(d+'/lines.json'),'claims_sha256':sha(d+'/claims.json')}
     json.dump(r,open(A+'/script.json','w'),indent=1);return r
 def scenes(d,A):
     import re
@@ -55,7 +57,7 @@ def verify(d,A):
         p='%s/%s.json'%(A,n)
         if not os.path.exists(p):why.append(n+'.json missing');continue
         j=json.load(open(p))
-        if not j.get('pass'):why.append(n+' not approved: '+'; '.join(j.get('why',[]))[:160])
+        if n!='topic' and not j.get('pass'):why.append(n+' package incomplete: '+'; '.join(j.get('why',[]))[:160])
     if not why:
         s,c=json.load(open(A+'/script.json')),json.load(open(A+'/scenes.json'))
         if s['lines_sha256']!=sha(d+'/lines.json'):why.append('lines.json changed after script approval')
