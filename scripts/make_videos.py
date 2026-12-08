@@ -21,7 +21,7 @@ def gen_with_retries(title,d,voice,bump):
     global spent
     k=0
     while True:
-        rc=subprocess.call(['python3','scripts/gen.py',title,d,voice],env={**os.environ,'STATE_DIR':ST,'SEED_BUMP':str(bump)})
+        rc=subprocess.call(['python3','scripts/gen.py',title,d,voice],env={**os.environ,'STATE_DIR':ST,'SEED_BUMP':str(bump),'TOPIC_JSON':'approvals/%s/%s/topic.json'%(slug_,re.sub(r'[^a-z0-9]+','-',title.split('|')[0].lower()).strip('-')[:40])})
         if rc in(0,3):return rc
         k+=1;w=min(60*2**k,600)
         if spent+w>float(os.environ.get('OUTAGE_WAIT',3600)):raise SystemExit('LLM outage longer than OUTAGE_WAIT, stopping without a draft for: '+title)
@@ -32,13 +32,32 @@ def reject(title,d,why):
 for n in range(a.count):
     s=ch['series'][(len(fp.load(ST+'/index.tsv'))+n)%len(ch['series'])];voice=ch.get('voice','am_michael');ok=False
     for pick in range(6):   # a rejected draft, or a render that still fails its own review after 3 tries, drops the topic; the next fresh topic is tried; nothing is shown to anyone
+        if not topics.plan_next(ST) and os.environ.get('ALLOW_UNPLANNED','0')!='1':raise SystemExit('no planned topic left: the factory only renders approved topics (stage 1 approval). Add rows to state/%s/plan.tsv upstream.'%slug_)
         title=topics.fresh({'type':'plan'} if topics.plan_next(ST) else s['source'],seed=n+int(day.replace('-',''))+pick*13,state=ST)   # a content plan, when present, is the source
-        slug=re.sub(r'[^a-z0-9]+','-',title.split('|')[0].lower()).strip('-')[:40];d='%s/%s/%s'%(a.out,day,slug)
-        if gen_with_retries(title,d,voice,0)==3:
+        slug=re.sub(r'[^a-z0-9]+','-',title.split('|')[0].lower()).strip('-')[:40];d='%s/%s/%s'%(a.out,day,slug);AP='approvals/%s/%s'%(slug_,slug)
+        # STAGE 1: topic + hook vetting. Nothing is written, voiced or rendered for a topic whose article cannot answer its hook.
+        row=[r for r in topics.plan_rows(ST) if r[1]==title]
+        if not row:raise SystemExit('refusing unplanned topic (no approved plan row): '+title)
+        os.makedirs(AP,exist_ok=True)
+        tj=AP+'/topic.json';ok1=os.path.exists(tj) and json.load(open(tj)).get('pass')
+        if not ok1:
+            rc=subprocess.call(['python3','scripts/vet_topic.py',title,row[0][3].rstrip('?')+'?',tj],env={**os.environ,'STATE_DIR':ST})
+            ok1=(rc==0)
+        if not ok1 and os.path.exists(tj) and any(('unavailable' in w or 'no LLM' in w) for w in json.load(open(tj)).get('llm',{}).get('why',[])):
+            os.remove(tj);raise SystemExit('stage 1 vetting needs a model and no provider answered; topic NOT dropped, stopping honestly: '+title)
+        if not ok1:
+            why=json.load(open(tj)) if os.path.exists(tj) else {};why='; '.join(why.get('det',{}).get('why',[])+why.get('llm',{}).get('why',[])) or 'vetting could not run'
+            open(ST+'/rejects.tsv','a',encoding='utf8').write('%s\t%s\tSTAGE 1 vetting failed (dropped before any script): %s\n'%(day,title,why[:300]));topics.mark(title,ST+'/topics_done.txt');print('STAGE 1 REJECT',title,'->',why[:200],flush=True);continue
+        if gen_with_retries(title,d,voice,0)==3:   # STAGE 2: the writer builds the script from the vetted spine; its gates run inside
             reject(title,d,open(d+'/rejected.txt',encoding='utf8').read().replace('\n',' || ') if os.path.exists(d+'/rejected.txt') else 'LLM unavailable');continue
+        bad=[subprocess.call(['python3','scripts/approve.py',k,d,AP]) for k in('script','scenes')]   # STAGE 2 and 3 approval artifacts
+        if any(bad):
+            reject(title,d,'approval refused: '+'; '.join(json.load(open('%s/%s.json'%(AP,k))).get('why',[''])[0] for k,b in zip(('script','scenes'),bad) if b));continue
         weak=['not reviewed']
         for attempt in range(3):   # internal self-review loop: regenerate the render on a weak result, silently
-            if attempt and gen_with_retries(title,d,voice,attempt*101)==3:break
+            if attempt:   # a regenerated script is a NEW script: it needs its own approvals
+                if gen_with_retries(title,d,voice,attempt*101)==3 or any(subprocess.call(['python3','scripts/approve.py',k,d,AP]) for k in('script','scenes')):break
+            if subprocess.call(['python3','scripts/approve.py','verify',d,AP]):weak=['render refused: approvals missing or stale'];break   # the factory only executes approved artifacts
             stages(d,voice)
             subprocess.call(['python3','scripts/check.py',d]);weak=json.load(open(d+'/weak.json'))
             weak=[w for w in weak if not w.startswith('overflow')]   # sub-pixel label shrink is cosmetic
