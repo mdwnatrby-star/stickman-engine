@@ -101,7 +101,7 @@ FIELDS={'hook':'{"line":"...","words":["BIG","WORDS"],"icon":"ICON"}  (2-3 words
 'timeline':'{"line":"...","label":"max 16 chars, the stage name","tag":"LABEL","icon":"ICON"}  (consecutive timeline scenes are stages of one process, in order)',
 'step':'{"line":"...","tag":"LABEL","icon":"ICON","emotion":"EMO"}','title':'{"line":"...","word":"ONE UPPERCASE WORD"}  (line is a full spoken sentence of at least 6 words that introduces the numbered points that follow, never a bare heading)','cta':'{"line":"...","tag":"closing label max 22 chars","word":"closing words max 24 chars"}  (end with a question or thought for the viewer)'}
 PROMPT="""You write a vertical explainer video (about %s seconds) narrated by a stick figure, for a worldwide English-speaking audience.
-Every number, date, count, name and place you write must appear in the source text below; never round, add up, estimate or write 'exactly N' unless the source says it. If the source lacks a detail, leave it out. Use ONLY facts from this source (Wikipedia, "%s"). Retell them in your own words, never copy sentences. Pick the single most surprising question or story in it and build the video around it, with real specifics (names, numbers, dates) from the source. No invented facts.
+Every number, date, count, name and place you write must appear in the source text below; never round, add up, estimate or write 'exactly N' unless the source says it. If the source lacks a detail, leave it out. Use ONLY facts from this source (Wikipedia, "%s"). Retell them in your own words, never copy sentences. The video answers the HOOK QUESTION given below (if none is given, the single most surprising question in the source). Do not switch to a different story, and no history or trivia that does not help answer it. Use real specifics (names, numbers, dates) from the source. No invented facts.
 SOURCE:
 %s
 
@@ -209,6 +209,10 @@ if PLAN:
       'Keep sentences short. Place ONE twist (a surprising fact from the source that reverses what the viewer expects) in the last third. '
       'COPYING RULE: the source is a reference, not a script. Every sentence must be in your own words: never use four words in a row that appear in the source, say numbers and names plainly but build the sentence around them differently (for example turn a list into a short story, a comparison or a question). '
       'The last line is the twist payoff followed by: "Next video: %s." Educational only, no medical, legal or financial advice.')%(PLAN[3].rstrip('?'),NEXT)
+    _tj=os.environ.get('TOPIC_JSON','')
+    if _tj and os.path.exists(_tj):   # stage-1 approval: the spine is the vetted answer to the hook, in order
+        _sp=json.load(open(_tj)).get('llm',{}).get('spine',[])
+        if _sp:extra+=' ANSWER SPINE (approved source sentences that answer the hook; retell them in this order in your own words, every body line must come from this spine or from other source sentences that directly support it): '+' || '.join(_sp)
     PLANRULE=' '+extra
 ENTRY={'in_media_res':'open the body in the middle of the key moment, then explain how it came to be','from_the_end':'show the outcome first, then go back to the cause','quiet_detail':'open the body on one small, concrete detail the viewer can picture, then widen out','conflict':'open the body on two things that seem to contradict each other','contrast':'open the body on a sharp before/after or big/small contrast'}
 JOURNEY={'escalation':'each beat is bigger or stranger than the last','timeline':'follow the process in time order, stage by stage','reversal':'set up what people expect, then flip it with what the source says','dual_view':'look at the same thing from two sides, then reconcile them','mystery':'pose the puzzle early and hold the key fact until the last third'}
