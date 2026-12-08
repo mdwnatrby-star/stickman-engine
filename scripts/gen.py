@@ -113,7 +113,9 @@ Each line is spoken aloud: plain short sentences, about %d words (range %d-%d). 
 %s"""
 CACHE=os.environ.get('LLM_CACHE','.cache/llm')   # inside the repo dir (gitignored), survives /tmp cleaning and reruns
 import router as _router
-ROUTER=_router.Router(budget=1200)   # config/providers.json: ordered providers, failover with full history, per-provider cooldown (scripts/router.py)
+try:ROUTER=_router.Router(budget=1200)
+except _router.AllFailed as _e:ROUTER=None;print('router: no provider key set; only the extractive floor can run',flush=True)
+#   # config/providers.json: ordered providers, failover with full history, per-provider cooldown (scripts/router.py)
 def ask(prompt):
     ck=CACHE+'/'+hashlib.md5(prompt.encode()).hexdigest()
     os.makedirs(CACHE,exist_ok=True)
@@ -123,6 +125,7 @@ def _ask(prompt):
     """Every LLM call goes through the router. The conversation (here one user message) is resent in full to whichever provider answers.
     A provider whose answer is not parseable JSON is treated as failed and the next one gets the same prompt. TOPIC_BUDGET exhausted -> RuntimeError (exit 4 upstream)."""
     def v(t):json.loads(re.search(r'\{.*\}',t,re.S).group(0))
+    if ROUTER is None:raise RuntimeError('no LLM provider key set')
     text,who=ROUTER.chat([{'role':'user','content':prompt}],json_mode=True,validate=v)
     return json.loads(re.search(r'\{.*\}',text,re.S).group(0))
 def clean(s):
