@@ -51,6 +51,8 @@ jobs:
           curl -L -o kd/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
       - name: router tests (simulated failures)
         run: python3 scripts/test_router.py
+      - name: stage-1 vetting tests (fake model)
+        run: python3 scripts/test_vet.py
       - name: make video
         timeout-minutes: 50
         env:
@@ -96,7 +98,7 @@ jobs:
       - name: commit state
         run: |
           git config user.name "stickman-factory"; git config user.email "factory@users.noreply.github.com"
-          git add state/ && git commit -m "factory state $(date -u +%F)" && git push || true
+          git add state/ approvals/ && git commit -m "factory state $(date -u +%F)" && git push || true
       - name: keep the run log
         if: always()
         uses: actions/upload-artifact@v4
