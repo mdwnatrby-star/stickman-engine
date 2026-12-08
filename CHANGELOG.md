@@ -2,6 +2,11 @@
 
 Format: date, platform, what the policy says (with source), what changed in the repo.
 
+## 2026-12-08
+- Floor tier (extractive) hook-answered gate (our own measurement, not a platform rule: the 8 Dec floor video for Refrigerator ignored its hook). A heading glued to a sentence is stripped. At least 3 chosen lines must carry a hook keyword (the article's own title words do not count). If not, the floor refuses and the run fails with NO VIDEO PRODUCED instead of shipping an unanswered hook.
+- Extractive output goes to DRAFT releases only until the rights check and CC BY-SA credit are done (https://en.wikipedia.org/wiki/Wikipedia:Reusing_Wikipedia_content, undated).
+- Length profiles, 1080p rendering, provider router: see docs/provider-router.md and config/lengths.json.
+
 ## 2026-12-05
 - YouTube (https://support.google.com/youtube/answer/1311392?hl=en): inauthentic / mass-produced and templated content. Added thin-script gate, repeated opener/closer gate, scene-skeleton blocking, daily cap of 2, weekly scripts/audit.py. Character scenes weighted over card scenes (max 2 cards).
 - TikTok (https://www.tiktok.com/support/faq_detail?id=7581821550694013452): Creator Rewards originality. Caption-free default thumbnail; same gates.
