@@ -53,6 +53,14 @@ jobs:
         run: python3 scripts/test_router.py
       - name: stage-1 vetting tests (fake model)
         run: python3 scripts/test_vet.py
+      - name: plan refill (stage 0 proposer, stage 1 vetting)
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          PYTHONUNBUFFERED: '1'
+        run: python3 scripts/propose_topics.py channel.json --ahead 3 --budget 600 2>&1 | sed -E 's/(key|token)=[^ &]+/\1=***/g' | tee -a run.log
       - name: make video
         timeout-minutes: 50
         env:
