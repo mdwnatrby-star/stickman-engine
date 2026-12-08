@@ -3,6 +3,8 @@
 Format: date, platform, what the policy says (with source), what changed in the repo.
 
 ## 2026-12-08
+- Schedule: both scheduled runs on 2026-12-08 (08:20 and 15:17 UTC) never appeared; GitHub says scheduled runs can be delayed or dropped under load (https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows, undated). The 2026-12-09 08:20 UTC run is the next schedule test.
+- Run #12 (normal dispatch): the planned topic Refrigerator was rejected after 3 drafts (article source is mostly history, judge: only 1 line answers the hook). No video, nothing published. Gates unchanged.
 - Floor tier (extractive) hook-answered gate (our own measurement, not a platform rule: the 8 Dec floor video for Refrigerator ignored its hook). A heading glued to a sentence is stripped. At least 3 chosen lines must carry a hook keyword (the article's own title words do not count). If not, the floor refuses and the run fails with NO VIDEO PRODUCED instead of shipping an unanswered hook.
 - Extractive output goes to DRAFT releases only until the rights check and CC BY-SA credit are done (https://en.wikipedia.org/wiki/Wikipedia:Reusing_Wikipedia_content, undated).
 - Length profiles, 1080p rendering, provider router: see docs/provider-router.md and config/lengths.json.
