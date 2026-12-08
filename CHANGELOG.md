@@ -18,3 +18,6 @@ Format: date, platform, what the policy says (with source), what changed in the 
 
 ## 2026-12-07 provider router
 - scripts/router.py + config/providers.json: all LLM calls go through an ordered provider list with failover (full history resent), per-provider cooldown and per-call provider logging. Replaces the inline provider loop in gen.py. scripts/test_router.py runs in the workflow. Decision vs LiteLLM in docs/provider-router.md.
+
+## 2026-12-08 rights
+- Extractive (floor) outputs are created as DRAFT releases (visible to repo collaborators only, not publicly downloadable) until the rights check is done. All releases carry the CC BY-SA 4.0 credit, the license URL and the list of changes in their notes. Terms: https://en.wikipedia.org/wiki/Wikipedia:Reusing_Wikipedia_content (credit authors via link to the page, state the license with a URL, modified versions under CC BY-SA 4.0; undated; the page says the reuser must determine how the license applies, not legal advice).
