@@ -285,6 +285,7 @@ def extractive(real,text,hook,nxt,tries=6):
     MED=re.compile(r'medic|treat|therap|drug|dose|dosage|cure|should|recommend|helpful|lowered|antipyretic|prescri|diagnos|menstrua|luteal|sweat|dehydrat|skin|catheter|gold standard|rectal|vagin|hypotherm|fever|enzym|arter|brachial|illness|disease|symptom|patient|aspirin|ibuprofen|paracetamol|acetaminophen|supplement|vaccin|surg|contracept|pregnan|hormon',re.I)
     for x in sents:
         x=re.sub(r'\s+',' ',re.sub(r'\s*\([^)]*\)','',x)).strip()
+        x=re.sub(r'^[A-Z][a-z]+(?: [a-z]+){0,3} (?=(?:The|In|A|An|During|Since|Before|After|Early|Modern) )','',x)   # a section heading glued to the first sentence ('Artificial refrigeration The history ...')
         w=len(x.split());key=re.sub(r'[^a-z0-9]','',x.lower())
         if key in seen:continue
         if w<12 or w>30 or x[-1] not in '.!?' or BAD.search(x[:200]) or any(c in x for c in '();=[]') or 'e.g' in x or 'i.e' in x or re.search(r'\d \d|\.\.|[ap]\.m\.',x) or MED.search(x):continue
@@ -299,7 +300,7 @@ def extractive(real,text,hook,nxt,tries=6):
     def pick(skip):
         P=[x for x in pool if x not in skip]
         if len(P)<nb+1:return None
-        hw_=set(w for w in re.findall(r'[a-z]{4,}',hook.lower()) if w not in ('really','your','that','whole','range','normal','what'))|{'normal','range'}
+        hw_=HKW
         def sc_(x):
             lw=set(re.findall(r'[a-z]{4,}',x.lower()));return len(lw&hw_)*2+(2 if re.search(r'\d',x) else 0)-0.01*len(x.split())
         ranked=sorted(P,key=lambda x:-sc_(x));ch=[];usednum=set()
@@ -317,12 +318,20 @@ def extractive(real,text,hook,nxt,tries=6):
                 if alt:
                     ai=P.index(ch[pos]);ch[pos]=min(alt,key=lambda y:abs(P.index(y)-ai))
         return ch
+    _tw=set(re.findall(r'[a-z]{3,}',real.lower()))
+    _stop=set('how does what why when where which that this with from have than your really whole there them they were been into more most some other would could their about inside make makes made things thing has not the and for are can you its'.split())
+    HKW=set(w for w in re.findall(r'[a-z]{3,}',hook.lower()) if w not in _stop and w not in _tw)|({'normal','range'} if 'normal' in hook.lower() else set())
+    HKW|=set(w+'s' for w in list(HKW))|set(w[:-1] for w in list(HKW) if w.endswith('s') and len(w)>4)
+    print('EXTRACTIVE hook words (topic words excluded):',sorted(HKW),flush=True)
     skip=set();lines=None
     for _ in range(tries):
         ch=pick(skip)
         if not ch:break
         notes,cbad=claims.check(ch,text)
-        if not cbad:lines=ch;break
+        if not cbad:
+            hits=[l for l in ch if set(re.findall(r'[a-z]{3,}',l.lower()))&HKW]
+            if len(hits)>=3:lines=ch;break
+            print('EXTRACTIVE hook not answered: only %d lines carry a hook word %s, refusing (no floor video rather than a video that ignores its question)'%(len(hits),sorted(HKW)),flush=True);break
         print('EXTRACTIVE claims rejected',[n['sentence'][:90] for n in cbad][:5],flush=True);skip|=set(n['sentence'] for n in cbad)
     print('EXTRACTIVE debug: text chars',len(text),'sents',len(sents),'cand',len(cand),'pool',len(pool),'lines',bool(lines),flush=True)
     if not lines:return None
