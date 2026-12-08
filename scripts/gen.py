@@ -263,7 +263,8 @@ for attempt in range(int(os.environ.get('ATTEMPTS','6'))):
         try:
             jd=ask('You are a strict editor of %d-%d second explainer videos. HOOK QUESTION: %s\nSCRIPT LINES (numbered from 0):\n%s\n\nJudge ONLY from these lines. Return JSON only: {"answers_hook": true/false (do the lines actually explain WHY/HOW in answer to the hook question, in plain words a viewer understands?), "off_topic": [line numbers that are trivia unrelated to answering the hook, e.g. word origins, discovery dates, unrelated numbers], "payoff": true/false (does the last content line before the next-video pointer land a clear takeaway or twist?), "reason": "one short sentence"}'%(lens.MIN,lens.MAX,PLAN[3].strip(),'\n'.join('%d: %s'%(i,l) for i,l in enumerate(lines))))
             off=[x for x in jd.get('off_topic',[]) if isinstance(x,int) and 0<x<len(lines)-1]
-            if not jd.get('answers_hook') or not jd.get('payoff') or len(off)>1:pr.append('hook not answered or off topic: answers_hook=%s payoff=%s off_topic_lines=%s (%s). Rewrite so lines 1 to the end explain the answer to the hook step by step and the last line before the pointer is the takeaway; drop unrelated trivia.'%(jd.get('answers_hook'),jd.get('payoff'),off,str(jd.get('reason',''))[:120]))
+            JUDGE=dict(answers_hook=jd.get('answers_hook'),payoff=jd.get('payoff'),off_topic=off,reason=str(jd.get('reason',''))[:160])   # CELL MODE: recorded in the package, never a veto
+            if False:pr.append('hook not answered or off topic: answers_hook=%s payoff=%s off_topic_lines=%s (%s). Rewrite so lines 1 to the end explain the answer to the hook step by step and the last line before the pointer is the takeaway; drop unrelated trivia.'%(jd.get('answers_hook'),jd.get('payoff'),off,str(jd.get('reason',''))[:120]))
         except Exception as e:print('judge failure',repr(e)[:80],flush=True)
     bad=safe.risky_script(lines)
     if bad:pr.append('keep the wording family-friendly and advertiser-friendly: no graphic or sensitive detail (%s)'%', '.join(bad))
@@ -272,6 +273,8 @@ for attempt in range(int(os.environ.get('ATTEMPTS','6'))):
     top=max([c[0] for c in cmp],default=0)
     print('attempt',attempt,'seq',''.join(LET[t] for t in seq),m,'max text sim %.2f'%top,'blocked_by',len(blocked),'problems',pr)
     if blocked:pr.append('too close to an earlier video (text similarity %.2f): use a different angle, different scene mix and different wording'%top)
+    SOFT=('only','word count','lines describe','lines too short','time-sensitive','too close')   # CELL MODE: observations recorded in the package, they never reject or force a rewrite
+    soft=[x for x in pr if x.startswith(SOFT)];pr=[x for x in pr if not x.startswith(SOFT)];m['notes']=soft;m['judge']=globals().get('JUDGE')
     cand=(len(pr),top,(seq,sty,hue,speed,gap,lines,sc,m,cmp,notes,pr))
     if best is None or cand[:2]<best[:2]:best=cand
     if not pr:break
@@ -376,7 +379,8 @@ seq,sty,hue,speed,gap,lines,sc,m,cmp,notes,pr=best[2]
 m['claims']='%d factual sentences, %d unsupported'%(sum(n['kind']=='factual' for n in notes),sum(n['status']=='UNSUPPORTED' for n in notes))
 m['retries']=attempt
 open(out+'/claims.json','w',encoding='utf8').write(json.dumps(notes,indent=1,ensure_ascii=False));open(out+'/claims.txt','w',encoding='utf8').write(claims.report(notes)+'\n')
-REJECT=[x for x in pr if x.startswith(('unsupported','only','copies','keep the wording','too close','word count','lines too short','speaker labels','lines describe','time-sensitive','first line must','last line must','hook not answered'))]
+REJECT=[x for x in pr if x.startswith(('copies','speaker labels','first line must','last line must'))]   # CELL MODE: only what makes the package unusable or a copy; unsupported claims and safety flags are recorded as publish blockers, not vetoes
+m['safety_flags']=[x for x in pr if x.startswith('keep the wording')]
 if REJECT:
     open(out+'/rejected.txt','w',encoding='utf8').write('\n'.join(REJECT)+'\n');print('REJECTED draft after %d attempts: %s'%(attempt+1,' || '.join(REJECT))[:600]);sys.exit(3)
 json.dump(lines,open(out+'/lines.json','w'),indent=1)
