@@ -1,0 +1,39 @@
+{
+ "stage": "topic",
+ "title": "Octopus|Cephalopod intelligence",
+ "article": "Octopus",
+ "source_url": "https://en.wikipedia.org/wiki/Octopus",
+ "hook": "where are an octopus's neurons, and is it smarter than you think?",
+ "article_sha256": "a68c75ca8ccb2e302efb59572bc00af340a6c92cdd2926244eff3ecbee2d5e03",
+ "det": {
+  "article_chars": 38379,
+  "body_chars": 35633,
+  "body_sentences": 306,
+  "hook_words": [
+   "neurons",
+   "smarter",
+   "think"
+  ],
+  "hook_sentences": 14,
+  "history_share": 0.07,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "Octopuses and their relatives have a more expansive and complex nervous system than other invertebrates, containing over 500 million neurons, around the same as a dog.",
+   "One part is localised in the brain, contained in a cartilaginous capsule.",
+   "Two-thirds of the neurons are in the nerve cords of its arms.",
+   "This allows their arms to perform actions with a degree of independence.",
+   "Learning mainly occurs in the brain, while arms make decisions independently when supplied with information.",
+   "If an octopus arm becomes severed it can still move and respond to stimuli.",
+   "Octopuses have the same jumping genes (genes which change chromosome location) that are active in the human brain, implying an evolutionary convergence at molecular level."
+  ],
+  "reason": "The article details the specific anatomical location of neurons and provides comparisons to mammalian intelligence and molecular evolution."
+ },
+ "pass": true
+}
