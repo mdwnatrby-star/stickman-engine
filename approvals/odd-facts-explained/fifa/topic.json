@@ -1,0 +1,46 @@
+{
+ "stage": "topic",
+ "title": "FIFA",
+ "article": "FIFA",
+ "source_url": "https://en.wikipedia.org/wiki/FIFA",
+ "hook": "How does FIFA govern international soccer across over two hundred national associations?",
+ "article_sha256": "9102bb725311d1ea78877c028859cbce4a73085c1110862acb0e5dc4b1d32d43",
+ "det": {
+  "article_chars": 21207,
+  "body_chars": 17251,
+  "body_sentences": 106,
+  "hook_words": [
+   "across",
+   "associations",
+   "govern",
+   "hundred",
+   "international",
+   "national",
+   "over",
+   "soccer",
+   "two"
+  ],
+  "hook_sentences": 52,
+  "history_share": 0.19,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3.5-flash",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "Headquartered in Zurich, Switzerland, its membership now comprises 211 national associations.",
+   "These national associations must also be members of one of the six regional confederations: CAF (Africa), AFC (Asia), UEFA (Europe), CONCACAF (North and Central America and the Caribbean), OFC (Oceania), and CONMEBOL (South America).",
+   "The FIFA Statutes form the overarching document guiding FIFA's governing system.",
+   "FIFA's supreme body is the FIFA Congress, an assembly of representatives from each affiliated member association.",
+   "Each national football association has one vote, regardless of size or footballing strength.",
+   "The FIFA Council – formerly called the FIFA Executive Committee – is the organisation's main strategic body, making decisions in the intervals between Congress meetings.",
+   "The President and the Secretary General are the main office holders of FIFA and are in charge of its daily administration, carried out by the general secretariat, with its staff of approximately 280 members.",
+   "One of its sanctions is to suspend teams and associated members from international competition when a government interferes in the running of FIFA's associate member organizations or if the associate is not functioning correctly."
+  ],
+  "reason": "The article details FIFA's governing framework step by step, including its membership structure, core statutes, voting congress, strategic council, administration, and sanctioning powers."
+ },
+ "pass": true
+}

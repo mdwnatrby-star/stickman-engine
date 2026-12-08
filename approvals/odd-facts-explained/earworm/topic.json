@@ -1,0 +1,40 @@
+{
+ "stage": "topic",
+ "title": "Earworm",
+ "article": "Earworm",
+ "source_url": "https://en.wikipedia.org/wiki/Earworm",
+ "hook": "why can you not get that song out of your head?",
+ "article_sha256": "7e1b360672eca485ba8a8149f97cd1346367bf3a458c76b2ef11e3d0d2ecb998",
+ "det": {
+  "article_chars": 13055,
+  "body_chars": 8081,
+  "body_sentences": 50,
+  "hook_words": [
+   "get",
+   "head",
+   "out",
+   "song"
+  ],
+  "hook_sentences": 26,
+  "history_share": 0.38,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3.5-flash",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "Researcher Vicky Williamson at Goldsmiths, University of London, found in an uncontrolled study that earworms correlated with music exposure, but could also be triggered by experiences that trigger the memory of a song (involuntary memory) such as seeing a word that reminds one of the song, hearing a few notes from the song, or feeling an emotion one associates with the song.",
+   "According to research done in 2016 by Kelly Jakubowski and colleagues, published by the American Psychological Association, there are certain characteristics that make songs more likely to become earworms.",
+   "Earworm songs usually have a fast-paced tempo and an easy-to-remember melody.",
+   "However, earworms also tend to have unusual intervals or repetitions that make them stand out from other songs.",
+   "Another publication points out that melodic music has a tendency to demonstrate repeating rhythm which may lead to endless repetition, unless a climax can be achieved to break the cycle.",
+   "In 2010, published data in the British Journal of Psychology directly addressed the subject, and its results support earlier claims that earworms are usually 15 to 30 seconds in length and are more common in those with an interest in music.",
+   "Since earworms are usually only a fragment of music, playing the tune all the way through can help break the loop."
+  ],
+  "reason": "The article explains how earworms are memory-triggered, what music characteristics cause them, and how short melodic fragments get stuck in an endless loop."
+ },
+ "pass": true
+}

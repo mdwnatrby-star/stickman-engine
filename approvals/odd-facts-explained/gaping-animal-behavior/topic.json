@@ -1,0 +1,35 @@
+{
+ "stage": "topic",
+ "title": "Gaping (animal behavior)",
+ "article": "Gaping (animal behavior)",
+ "source_url": "https://en.wikipedia.org/wiki/Gaping_%28animal_behavior%29",
+ "hook": "Why do animals open their mouths wide when facing a threat?",
+ "article_sha256": "39537dae2f13563a761cceabfc25e20a0658ebb50f5665e777c6c2088988ae31",
+ "det": {
+  "article_chars": 1947,
+  "body_chars": 1905,
+  "body_sentences": 13,
+  "hook_words": [
+   "animals",
+   "facing",
+   "mouths",
+   "open",
+   "threat",
+   "wide"
+  ],
+  "hook_sentences": 11,
+  "history_share": 0.02,
+  "pass": false,
+  "why": [
+   "article body under 3500 chars after dropping history/reference sections"
+  ]
+ },
+ "llm": {
+  "ran": false,
+  "pass": false,
+  "why": [
+   "det check failed first"
+  ]
+ },
+ "pass": false
+}

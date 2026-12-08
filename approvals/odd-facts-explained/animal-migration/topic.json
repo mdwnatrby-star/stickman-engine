@@ -1,0 +1,43 @@
+{
+ "stage": "topic",
+ "title": "Animal migration",
+ "article": "Animal migration",
+ "source_url": "https://en.wikipedia.org/wiki/Animal_migration",
+ "hook": "Why do millions of animals travel thousands of miles every year?",
+ "article_sha256": "92de0267cc3ef1b00ff1f4ccc30deda64223cfb522ccd2f0ac712f96f3303761",
+ "det": {
+  "article_chars": 14735,
+  "body_chars": 13430,
+  "body_sentences": 106,
+  "hook_words": [
+   "animals",
+   "every",
+   "miles",
+   "millions",
+   "thousands",
+   "travel",
+   "year"
+  ],
+  "hook_sentences": 33,
+  "history_share": 0.09,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "The cause of migration may be local climate, local availability of food, the season of the year or for mating.",
+   "Resource availability changes depending on seasonal fluctuations, which influence migration patterns.",
+   "Temperature is a driving factor of migration that is dependent on the time of year.",
+   "Many species, especially birds, migrate to warmer locations during the winter to escape poor environmental conditions.",
+   "Some species such as Pacific salmon migrate to reproduce; every year, they swim upstream to mate and then return to the ocean.",
+   "The Arctic tern has the longest migration journey of any bird: it flies from its Arctic breeding grounds to the Antarctic and back again each year, a distance of at least 19,000 km (12,000 mi), giving it two summers every year.",
+   "Irregular (non-cyclical) migrations such as irruptions can occur under pressure of famine, overpopulation of a locality, or some more obscure influence."
+  ],
+  "reason": "The article explains that migration is driven by seasonal changes in climate, food availability, and reproduction, while also providing specific examples of long-distance travelers."
+ },
+ "pass": true
+}
