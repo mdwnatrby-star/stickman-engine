@@ -81,6 +81,18 @@ jobs:
           done
           echo "releases created: $N"
           [ "$N" -gt 0 ] || { echo "NO VIDEO PRODUCED, failing the run"; exit 1; }
+      - name: review info (log only)
+        if: always()
+        run: |
+          for V in $(ls videos/*/*/out.mp4 2>/dev/null); do
+            D=$(dirname "$V"); echo "=== REVIEW $D"
+            ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,codec_name -show_entries format=duration,size -of default=nw=1 "$V"
+            ffmpeg -nostats -i "$V" -af ebur128=peak=true -f null - 2>&1 | grep -E "I:|Peak:" | tail -2
+            echo "--- len_profile/duration:"; jq -c '{len_profile,duration_s,render_scale,gates}' "$D/meta.json"
+            echo "--- spoken lines:"; jq -r 'to_entries[]|"\(.key): \(.value)"' "$D/lines.json"
+            echo "--- claims:"; head -c 3000 "$D/claims.txt"
+            echo "--- publish.txt:"; head -c 2500 "$D/publish.txt"
+          done
       - name: commit state
         run: |
           git config user.name "stickman-factory"; git config user.email "factory@users.noreply.github.com"
