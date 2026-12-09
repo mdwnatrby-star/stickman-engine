@@ -1,0 +1,42 @@
+{
+ "stage": "topic",
+ "title": "Z-Library",
+ "article": "Z-Library",
+ "source_url": "https://en.wikipedia.org/wiki/Z-Library",
+ "hook": "How do massive shadow libraries like Z-Library keep millions of books free?",
+ "article_sha256": "7d9e81d6b9ca2eac768f633f29ed3c8c34dd42e8b4317860dfb5fe38d58bd9ab",
+ "det": {
+  "article_chars": 11581,
+  "body_chars": 11077,
+  "body_sentences": 68,
+  "hook_words": [
+   "books",
+   "free",
+   "keep",
+   "libraries",
+   "like",
+   "massive",
+   "millions",
+   "shadow"
+  ],
+  "hook_sentences": 16,
+  "history_share": 0.04,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3.5-flash",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "It began as a mirror of Library Genesis but has expanded dramatically.",
+   "It operates as a non-profit organization sustained by donations.",
+   "The site is financed by user donations that are collected twice a year (September and March) through fundraising.",
+   "According to a Financial Times interview with an anonymous member of the site's staff, about 20 people were responsible for the site's development and maintenance, with the biggest expense being infrastructure maintenance, followed by the salaries of personnel.",
+   "The website continues to be active and accessible through the Tor network and the I2P network, before returning to the regular Internet through private personal domains issued to each user on February 11, 2023."
+  ],
+  "reason": "The article details how Z-Library builds its library collection, finances operations through biannual user donations, keeps costs low with a small team, and evades domain blocks."
+ },
+ "pass": true
+}
