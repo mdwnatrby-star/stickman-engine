@@ -1,0 +1,21 @@
+name: provider-health
+# One tiny call to every provider, straight at the provider API, no router and no retries.
+# Answers "is the provider down, or is the router failing to reach it".
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: probe every provider directly
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          PROBE_TIMEOUT: '90'
+          PYTHONUNBUFFERED: '1'
+        run: python3 scripts/health_probe.py
