@@ -24,7 +24,7 @@ Kinds:
  figure {x,y (FEET position), s (1.0 is 415px tall; use 0.5-0.9), pose, expr, flip (true faces left), talk (true if narrating), keys [[0,"idle"],[1.5,"point_up"]] (pose changes over seconds)}
    pose: idle relaxed point_left point_up shrug present presentR stop shock facepalm thinking cheer thumbsup handsHips crossed slump phone lookdown, or {"la":[a,b],"ra":[a,b]} arm angles in degrees
    expr: neutral happy sad worried angry surprised smug thinking relieved sly
-Rules of craft: draw the real subject (the animal, object, number, place) big, at least 200 px, built from several shapes (body, details, eyes, limbs). Use colour with purpose (limited palette, strong contrast with the background). At most ONE stick figure, smaller than the subject, reacting or pointing to it. Use motion (bob, sway, wiggle, pulse, move, staged appearance with t0) so it is alive. Keep everything inside x 40-680 and y 60-960 (captions use the bottom). At most 30 elements. Text only when a number or label helps; never repeat the whole line as text.
+Rules of craft: keep the bottom 280 px (y above 1000) free of important drawing, captions are laid over it; no element may sit on top of a text label. Build animals and objects so they read at a glance: a rounded head or body as one shape, limbs and arms starting from the body, eyes on the head, coherent proportions. draw the real subject (the animal, object, number, place) big, at least 200 px, built from several shapes (body, details, eyes, limbs). Use colour with purpose (limited palette, strong contrast with the background). At most ONE stick figure, smaller than the subject, reacting or pointing to it. Use motion (bob, sway, wiggle, pulse, move, staged appearance with t0) so it is alive. Keep everything inside x 40-680 and y 60-960 (captions use the bottom). At most 30 elements. Text only when a number or label helps; never repeat the whole line as text.
 Example of building an object (a fish, to show composition only; draw YOUR subject, not this): [{"k":"ellipse","x":360,"y":500,"w":300,"h":160,"fill":"#F28C28"},{"k":"poly","pts":[[210,500],[130,430],[130,570]],"fill":"#D96C0B"},{"k":"circle","x":450,"y":475,"r":16,"fill":"#fff"},{"k":"circle","x":455,"y":475,"r":7,"fill":"#111"},{"k":"path","x":360,"y":500,"d":"M-40 -75 Q 0 -120 50 -75","stroke":"#D96C0B","sw":10,"sway":{"amp":6,"speed":2}}]
 %s"""
 def _n(v,lo,hi):
@@ -56,12 +56,12 @@ def sanitize(spec):
     if len(els)>45:probs.append('more than 45 elements, extra ones dropped')
     if not out:return None,probs or ['no valid elements']
     return {'idea':str(spec.get('idea',''))[:200],'bg':spec.get('bg') or '#F4EFE6','ground':spec.get('ground',False),'type':'free','els':out},probs
-def draw_scene(R,lines,idx,retries=1):
+def draw_scene(R,lines,idx,retries=1,ctx=''):
     full='\n'.join('%d. %s'%(i,l) for i,l in enumerate(lines))
     fix='';last=None;rep={'attempts':0,'problems':[]}
     for a in range(retries+1):
         rep['attempts']=a+1
-        P=BRIEF%(idx,full,idx,lines[idx],fix)
+        P=BRIEF%(idx,full,idx,lines[idx],ctx+fix)
         def v(t):json.loads(re.search(r'\{.*\}',t,re.S).group(0))
         text,who=R.chat([{'role':'user','content':P}],json_mode=True,validate=v)
         rep['model']=who
