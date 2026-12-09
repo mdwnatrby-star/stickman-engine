@@ -1,0 +1,44 @@
+name: paint-lab
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    if: github.repository == 'mdwnatrby-star/stickman-engine'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: deps
+        run: |
+          pip install pillow
+          npm ci || npm install
+      - name: scene lab (every provider draws the same three lines)
+        timeout-minutes: 50
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          PYTHONUNBUFFERED: '1'
+          PAINT_BUDGET: '120'
+          PAINT_ROUNDS: '2'
+        run: python3 scripts/paint_lab.py 2>&1 | sed -E 's/(key|token)=[^ &]+/\1=***/g'
+      - name: commit lab output
+        if: always()
+        run: |
+          git config user.name "stickman-factory"; git config user.email "factory@users.noreply.github.com"
+          find labs/paint -name build -type d -prune -exec rm -rf {} + 2>/dev/null || true
+          git add -f labs/paint && git commit -m "scene lab output $(date -u +%F-%H%M)" && { git pull --rebase -q; git push; } || echo "lab output commit failed"
+      - name: lab output artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paint-lab-out
+          path: labs/paint
+          if-no-files-found: warn
