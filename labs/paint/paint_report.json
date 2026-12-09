@@ -8,27 +8,34 @@
  ],
  "scenes": [
   {
-   "critique": "kept (could not render a still:  || file:///home/runner/work/stickman-engine/stickman-engine/node_modules/puppeteer-core/lib/puppeteer/cdp/Frame.js:194                         ? new Error(`${response.errorText} at ${url}`)                           ^  Error: net::ERR_FILE_NOT_FOUND at file:///home/runner/work/stickman-engine/stickman-engine//home/runner/work/stickman-engine/stickman-)",
+   "critique": "kept (no provider answered the critique: AllFailed('LLM unavailable after budget: gemini:gemini-3.1-p; AllFailed('LLM unavailable after budget: gemini:gemini-3.5)",
+   "ok": true,
+   "model": "gemini:gemini-3.5-flash",
+   "attempts": 1,
+   "problems": [],
+   "idea": "A glowing octopus floats in a deep ocean surrounded by bioluminescent neural nodes while the narrator wonders where its neurons are."
+  },
+  {
+   "critique": "kept (no provider answered the critique: AllFailed('LLM unavailable after budget: gemini:gemini-3.5-f; AllFailed('LLM unavailable after budget: gemini:gemini-3-f)",
    "ok": true,
    "model": "nvidia:nemotron-3-ultra",
    "attempts": 1,
    "problems": [],
-   "idea": "A giant translucent octopus drifts down from the dark abyss, its eight arms studded with pulsing neuron clusters, while a tiny stick figure on the seabed gazes up with a question mark."
+   "idea": "A large glowing octopus with bioluminescent neural pathways on its tentacles floats beside a smaller dog silhouette, with '500M' label between them, while a diver figure gestures from the corner."
   },
   {
-   "ok": false,
-   "error": "gemini:gemini-3.1-pro-preview: AllFailed('LLM unavailable after budget: gemini:gemini-3.1-pro-preview HTTP 429'); gemini:gemini-3.5-flash: AllFailed('LLM unavailable after budget: gemini:gemini-3.5-flash HTTP 429'); gemini:gemini-3-flash-preview: AllFailed('LLM unavailable after budget: gemini:gemin"
-  },
-  {
-   "ok": false,
-   "error": "gemini:gemini-3.5-flash: AllFailed('LLM unavailable after budget: gemini:gemini-3.5-flash HTTP 429'); gemini:gemini-3-flash-preview: AllFailed('LLM unavailable after budget: gemini:gemini-3-flash-preview HTTP 429'); nvidia:mistral-large-4: AllFailed('LLM unavailable after budget: nvidia:mistral-larg"
+   "critique": "redrawn",
+   "ok": true,
+   "model": "nvidia:nemotron-3-ultra",
+   "attempts": 1,
+   "problems": [],
+   "idea": "A large glowing octopus floats in the deep sea with bioluminescent neural pathways pulsing along its eight arms, while its head remains dim; a small diver in the lower right gestures toward the bright"
   }
  ],
  "look": {
-  "model": "nvidia:nemotron-3-ultra",
+  "model": "gemini:gemini-3.5-flash",
   "attempts": 1,
   "problems": []
  },
- "seconds": 1692,
- "failed": "scenes not drawn: [1, 2]"
+ "seconds": 1005
 }

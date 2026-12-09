@@ -1,13 +1,13 @@
 {
- "mood": "A mysterious, bioluminescent deep-sea laboratory vibe where neural pathways glow against the dark abyss.",
- "staging": "The figure stands at the center-bottom, dwarfed by a giant glowing neural map of an octopus floating above it.",
- "motion": "Constant gentle sway as if submerged in a slow-moving ocean current.",
- "bg_top": "#000B18",
- "bg_bottom": "#002B36",
+ "mood": "A glowing, mysterious deep-sea environment filled with floating bioluminescent neural pathways and oceanic wonder.",
+ "staging": "The figure stands small in the lower-right corner wearing diver gear, gesturing up toward glowing tentacles made of brain cells floating around the frame.",
+ "motion": "Fluid underwater drift with sudden electric pulses traveling along glowing tentacle pathways.",
+ "bg_top": "#031926",
+ "bg_bottom": "#0A364F",
  "ink": "#E0F7FA",
- "accent": "#FF00FF",
- "shirt": "#005F73",
- "cap": "#0A9396",
- "ground": "#001219",
+ "accent": "#FF0055",
+ "shirt": "#FFB703",
+ "cap": "#020E17",
+ "ground": "#062233",
  "camera": 0
 }
