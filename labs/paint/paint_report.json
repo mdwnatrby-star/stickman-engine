@@ -13,29 +13,22 @@
    "model": "nvidia:nemotron-3-ultra",
    "attempts": 1,
    "problems": [],
-   "idea": "A giant bioluminescent octopus neural map floats in the deep sea, its eight arms glowing with magenta nerve pathways and pulsing ganglia, while a small stick figure at the bottom points up in wonder."
+   "idea": "A giant translucent octopus drifts down from the dark abyss, its eight arms studded with pulsing neuron clusters, while a tiny stick figure on the seabed gazes up with a question mark."
   },
   {
-   "critique": "kept (could not render a still:  || file:///home/runner/work/stickman-engine/stickman-engine/node_modules/puppeteer-core/lib/puppeteer/cdp/Frame.js:194                         ? new Error(`${response.errorText} at ${url}`)                           ^  Error: net::ERR_FILE_NOT_FOUND at file:///home/runner/work/stickman-engine/stickman-engine//home/runner/work/stickman-engine/stickman-)",
-   "ok": true,
-   "model": "nvidia:nemotron-3-ultra",
-   "attempts": 1,
-   "problems": [],
-   "idea": "A giant bioluminescent neural map of an octopus floats in the deep, its 8 arms pulsing with 500M glowing synapses; a tiny dog neural map hovers beside it for scale, while a stick figure points up in a"
+   "ok": false,
+   "error": "gemini:gemini-3.1-pro-preview: AllFailed('LLM unavailable after budget: gemini:gemini-3.1-pro-preview HTTP 429'); gemini:gemini-3.5-flash: AllFailed('LLM unavailable after budget: gemini:gemini-3.5-flash HTTP 429'); gemini:gemini-3-flash-preview: AllFailed('LLM unavailable after budget: gemini:gemin"
   },
   {
-   "critique": "kept (could not render a still:  || file:///home/runner/work/stickman-engine/stickman-engine/node_modules/puppeteer-core/lib/puppeteer/cdp/Frame.js:194                         ? new Error(`${response.errorText} at ${url}`)                           ^  Error: net::ERR_FILE_NOT_FOUND at file:///home/runner/work/stickman-engine/stickman-engine//home/runner/work/stickman-engine/stickman-)",
-   "ok": true,
-   "model": "gemini:gemini-3-flash-preview",
-   "attempts": 1,
-   "problems": [],
-   "idea": "A giant glowing diagram of an octopus head and arms, where the arms are filled with intense magenta neural networks while the head has a much smaller cluster."
+   "ok": false,
+   "error": "gemini:gemini-3.5-flash: AllFailed('LLM unavailable after budget: gemini:gemini-3.5-flash HTTP 429'); gemini:gemini-3-flash-preview: AllFailed('LLM unavailable after budget: gemini:gemini-3-flash-preview HTTP 429'); nvidia:mistral-large-4: AllFailed('LLM unavailable after budget: nvidia:mistral-larg"
   }
  ],
  "look": {
-  "model": "gemini:gemini-3-flash-preview",
+  "model": "nvidia:nemotron-3-ultra",
   "attempts": 1,
   "problems": []
  },
- "seconds": 816
+ "seconds": 1692,
+ "failed": "scenes not drawn: [1, 2]"
 }
