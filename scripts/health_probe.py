@@ -14,7 +14,7 @@ def call(p,timeout):
         body={'contents':[{'role':'user','parts':[{'text':ASK}]}],'generationConfig':{'responseMimeType':'application/json'}}
         hdr={'Content-Type':'application/json','x-goog-api-key':key}
     else:
-        url=p['url'];body={'model':p['model'],'messages':[{'role':'user','content':ASK}],'max_tokens':32,'temperature':0}
+        url=p['url'];body={'model':p['model'],'messages':[{'role':'user','content':ASK}],'max_tokens':int(os.environ.get('PROBE_MAX_TOKENS','512')),'temperature':0}
         hdr={'Content-Type':'application/json','Authorization':'Bearer '+key}
     try:
         r=urllib.request.Request(url,json.dumps(body).encode(),hdr)
@@ -37,8 +37,23 @@ def main():
         body=' '.join((raw or '').split())[:200]
         flag=''
         if 'RESOURCE_EXHAUSTED' in body or 'quota' in body.lower():flag=' [quota]'
-        good=status==200 and ('ok' in body.lower() or '"text"' in body or 'choices' in body)
+        # what actually came back: finish reason and where the text sits. A reasoning model can answer with content:null.
+        detail=''
+        good=False
+        try:
+            j=json.loads(raw or '{}')
+            if p['kind']=='gemini':
+                txt=''.join(x.get('text','') for c in j.get('candidates',[]) for x in c.get('content',{}).get('parts',[]))
+                good=bool(txt.strip())
+                detail='finish=%s text_len=%d'%([c.get('finishReason') for c in j.get('candidates',[])],len(txt))
+            else:
+                ch=(j.get('choices') or [{}])[0];msg=ch.get('message') or {}
+                txt=msg.get('content') or ''
+                rsn=msg.get('reasoning_content') or msg.get('reasoning') or ''
+                good=bool(str(txt).strip())
+                detail='finish=%s content_len=%d reasoning_len=%d'%(ch.get('finish_reason'),len(str(txt)),len(str(rsn)))
+        except Exception as e:detail='unparsed: %s'%type(e).__name__
         ok+=1 if good else 0
-        print('%-36s %-10s %5.1fs  %s%s  %s'%(p['name'],'HTTP %s'%status,dt,'ANSWERED' if good else 'no usable answer',flag,body[:150]),flush=True)
+        print('%-36s %-10s %5.1fs  %-14s%s  %s  %s'%(p['name'],'HTTP %s'%status,dt,'ANSWERED' if good else 'no content',flag,detail,body[:110]),flush=True)
     print('summary: %d of %d enabled providers answered'%(ok,total),flush=True)
 if __name__=='__main__':main()
