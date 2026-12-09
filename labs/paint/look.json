@@ -1,13 +1,13 @@
 {
- "mood": "A mysterious and luminous deep-sea realm where alien-like neural intelligence glows in the abyss.",
- "staging": "The figure drifts floating near the lower left corner, pointing up toward expansive glowing tentacle diagrams.",
- "motion": "Fluid underwater floating motion with soft bioluminescent pulses on key callouts.",
- "bg_top": "#0A192F",
- "bg_bottom": "#020C1B",
- "ink": "#E6F1FF",
- "accent": "#FF2A6D",
- "shirt": "#00F5D4",
- "cap": "#0A2540",
- "ground": "#061325",
- "camera": 4
+ "mood": "A glowing bioluminescent deep-sea abyss where organic intelligence meets neon neuro-mapping.",
+ "staging": "The narrator floats weightlessly in the center of the frame, surrounded by glowing orbital diagrams of neural pathways that pulse like jellyfish.",
+ "motion": "Constant gentle sway with liquid, easing transitions that mimic the undulation of water.",
+ "bg_top": "#000B18",
+ "bg_bottom": "#002B40",
+ "ink": "#FFFFFF",
+ "accent": "#00F2FF",
+ "shirt": "#FF5E00",
+ "cap": "#FF007F",
+ "ground": null,
+ "camera": 0
 }

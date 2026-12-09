@@ -1,18 +1,18 @@
 {
- "idea": "A majestic glowing octopus floats in the deep blue abyss, its body and arms pulsing with bioluminescent pink neurons, while a small narrator figure points up in curiosity.",
+ "idea": "A glowing bioluminescent octopus with pulsing neural nodes floats in the deep-sea abyss, with the narrator floating nearby questioning its intelligence.",
  "bg": {
-  "top": "#0A192F",
-  "bottom": "#020C1B"
+  "top": "#000B18",
+  "bottom": "#002B40"
  },
- "ground": "#061325",
+ "ground": false,
  "type": "free",
  "els": [
   {
    "k": "path",
    "x": 360,
    "y": 420,
-   "d": "M -100 50 Q -150 150 -120 300",
-   "stroke": "#E6F1FF",
+   "d": "M -30 20 Q -150 40 -200 180",
+   "stroke": "#00F2FF",
    "sw": 12,
    "sway": {
     "amp": 15,
@@ -23,35 +23,35 @@
    "k": "path",
    "x": 360,
    "y": 420,
-   "d": "M -50 80 Q -80 200 -20 350",
-   "stroke": "#E6F1FF",
+   "d": "M 30 20 Q 150 40 200 180",
+   "stroke": "#00F2FF",
    "sw": 12,
    "sway": {
-    "amp": 10,
+    "amp": 15,
+    "speed": 2
+   }
+  },
+  {
+   "k": "path",
+   "x": 360,
+   "y": 400,
+   "d": "M -40 0 Q -180 -20 -240 -80",
+   "stroke": "#00F2FF",
+   "sw": 10,
+   "sway": {
+    "amp": 20,
     "speed": 3
    }
   },
   {
    "k": "path",
    "x": 360,
-   "y": 420,
-   "d": "M 50 80 Q 80 200 20 350",
-   "stroke": "#E6F1FF",
-   "sw": 12,
+   "y": 400,
+   "d": "M 40 0 Q 180 -20 240 -80",
+   "stroke": "#00F2FF",
+   "sw": 10,
    "sway": {
-    "amp": 12,
-    "speed": 2.5
-   }
-  },
-  {
-   "k": "path",
-   "x": 360,
-   "y": 420,
-   "d": "M 100 50 Q 150 150 120 300",
-   "stroke": "#E6F1FF",
-   "sw": 12,
-   "sway": {
-    "amp": 18,
+    "amp": 20,
     "speed": 3
    }
   },
@@ -59,11 +59,11 @@
    "k": "ellipse",
    "x": 360,
    "y": 380,
-   "w": 220,
-   "h": 260,
-   "fill": "#1B2B48",
-   "stroke": "#E6F1FF",
-   "sw": 4,
+   "w": 180,
+   "h": 220,
+   "fill": "#001A26",
+   "stroke": "#00F2FF",
+   "sw": 5,
    "bob": {
     "amp": 10,
     "speed": 2
@@ -71,38 +71,38 @@
   },
   {
    "k": "circle",
-   "x": 310,
-   "y": 440,
-   "r": 15,
-   "fill": "#E6F1FF"
+   "x": 320,
+   "y": 430,
+   "r": 20,
+   "fill": "#FFFFFF"
   },
   {
    "k": "circle",
-   "x": 410,
-   "y": 440,
-   "r": 15,
-   "fill": "#E6F1FF"
+   "x": 400,
+   "y": 430,
+   "r": 20,
+   "fill": "#FFFFFF"
   },
   {
    "k": "circle",
-   "x": 315,
-   "y": 440,
-   "r": 6,
-   "fill": "#020C1B"
+   "x": 322,
+   "y": 430,
+   "r": 8,
+   "fill": "#000B18"
   },
   {
    "k": "circle",
-   "x": 405,
-   "y": 440,
-   "r": 6,
-   "fill": "#020C1B"
+   "x": 398,
+   "y": 430,
+   "r": 8,
+   "fill": "#000B18"
   },
   {
    "k": "circle",
    "x": 360,
-   "y": 350,
+   "y": 320,
    "r": 12,
-   "fill": "#FF2A6D",
+   "fill": "#00F2FF",
    "pulse": {
     "amp": 0.3,
     "speed": 4
@@ -110,10 +110,10 @@
   },
   {
    "k": "circle",
-   "x": 260,
-   "y": 550,
+   "x": 330,
+   "y": 350,
    "r": 8,
-   "fill": "#FF2A6D",
+   "fill": "#00F2FF",
    "pulse": {
     "amp": 0.2,
     "speed": 3
@@ -122,10 +122,10 @@
   },
   {
    "k": "circle",
-   "x": 320,
-   "y": 620,
+   "x": 390,
+   "y": 350,
    "r": 8,
-   "fill": "#FF2A6D",
+   "fill": "#00F2FF",
    "pulse": {
     "amp": 0.2,
     "speed": 3
@@ -134,57 +134,49 @@
   },
   {
    "k": "circle",
-   "x": 400,
-   "y": 620,
-   "r": 8,
-   "fill": "#FF2A6D",
+   "x": 200,
+   "y": 550,
+   "r": 10,
+   "fill": "#00F2FF",
    "pulse": {
-    "amp": 0.2,
-    "speed": 3
-   },
-   "t0": 0.4
+    "amp": 0.3,
+    "speed": 5
+   }
   },
   {
    "k": "circle",
-   "x": 460,
+   "x": 520,
    "y": 550,
-   "r": 8,
-   "fill": "#FF2A6D",
+   "r": 10,
+   "fill": "#00F2FF",
    "pulse": {
-    "amp": 0.2,
-    "speed": 3
-   },
-   "t0": 0.5
-  },
-  {
-   "k": "text",
-   "x": 360,
-   "y": 200,
-   "text": "?",
-   "size": 80,
-   "fill": "#FF2A6D",
-   "wiggle": {
-    "amp": 10,
-    "speed": 2
+    "amp": 0.3,
+    "speed": 5
    }
   },
   {
    "k": "figure",
-   "x": 120,
-   "y": 960,
-   "s": 0.6,
+   "x": 580,
+   "y": 950,
+   "s": 0.7,
    "pose": "thinking",
    "expr": "thinking",
    "talk": true,
-   "keys": [
-    [
-     0.5,
-     "point_up"
-    ]
-   ],
    "bob": {
     "amp": 15,
     "speed": 2
+   }
+  },
+  {
+   "k": "text",
+   "x": 620,
+   "y": 720,
+   "text": "?",
+   "size": 80,
+   "fill": "#00F2FF",
+   "wiggle": {
+    "amp": 10,
+    "speed": 3
    }
   }
  ]
