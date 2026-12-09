@@ -1,11 +1,66 @@
-{"_note":"Ordered, strongest first. A provider is used only when enabled and its key env var is set (keys come from Actions secrets, never from the repo). Add a provider by adding one entry. kind gemini = Google generateContent; kind openai = any OpenAI-compatible chat/completions endpoint. Groq stays disabled until Med approves a GROQ_API_KEY secret.",
- "cooldown":{"base_s":5,"max_s":300,"auth_s":900},
- "providers":[
-  {"name":"gemini:gemini-3.1-pro-preview","kind":"gemini","model":"gemini-3.1-pro-preview","key_env":"GEMINI_API_KEY","enabled":true},
-  {"name":"gemini:gemini-3.5-flash","kind":"gemini","model":"gemini-3.5-flash","key_env":"GEMINI_API_KEY","enabled":true},
-  {"name":"gemini:gemini-3-flash-preview","kind":"gemini","model":"gemini-3-flash-preview","key_env":"GEMINI_API_KEY","enabled":true},
-  {"name":"nvidia:mistral-large-4","kind":"openai","url":"https://integrate.api.nvidia.com/v1/chat/completions","model":"mistralai/mistral-large-4-1t-a52b","key_env":"NVIDIA_API_KEY","enabled":true},
-  {"name":"nvidia:nemotron-3-ultra","kind":"openai","url":"https://integrate.api.nvidia.com/v1/chat/completions","model":"nvidia/nemotron-3-ultra-550b-a55b","key_env":"NVIDIA_API_KEY","enabled":true},
-  {"name":"nvidia:nemotron-3.5-super-vl","kind":"openai","url":"https://integrate.api.nvidia.com/v1/chat/completions","model":"nvidia/nemotron-3.5-super-vl-120b-a12b","key_env":"NVIDIA_API_KEY","enabled":true,"vision":true,"critique_only":true},
-  {"name":"groq:example","kind":"openai","url":"https://api.groq.com/openai/v1/chat/completions","model":"MODEL_ID_TO_SET","key_env":"GROQ_API_KEY","enabled":false}
- ]}
+{
+ "_note": "Ordered, strongest first. A provider is used only when enabled and its key env var is set (keys come from Actions secrets, never from the repo). Add a provider by adding one entry. kind gemini = Google generateContent; kind openai = any OpenAI-compatible chat/completions endpoint. Groq stays disabled until Med approves a GROQ_API_KEY secret.",
+ "cooldown": {
+  "base_s": 5,
+  "max_s": 300,
+  "auth_s": 900
+ },
+ "providers": [
+  {
+   "name": "gemini:gemini-3.1-pro-preview",
+   "kind": "gemini",
+   "model": "gemini-3.1-pro-preview",
+   "key_env": "GEMINI_API_KEY",
+   "enabled": true,
+   "probe_only": true
+  },
+  {
+   "name": "gemini:gemini-3.5-flash",
+   "kind": "gemini",
+   "model": "gemini-3.5-flash",
+   "key_env": "GEMINI_API_KEY",
+   "enabled": true
+  },
+  {
+   "name": "gemini:gemini-3-flash-preview",
+   "kind": "gemini",
+   "model": "gemini-3-flash-preview",
+   "key_env": "GEMINI_API_KEY",
+   "enabled": true
+  },
+  {
+   "name": "nvidia:mistral-large-4",
+   "kind": "openai",
+   "url": "https://integrate.api.nvidia.com/v1/chat/completions",
+   "model": "mistralai/mistral-large-4-1t-a52b",
+   "key_env": "NVIDIA_API_KEY",
+   "enabled": true
+  },
+  {
+   "name": "nvidia:nemotron-3-ultra",
+   "kind": "openai",
+   "url": "https://integrate.api.nvidia.com/v1/chat/completions",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "key_env": "NVIDIA_API_KEY",
+   "enabled": true
+  },
+  {
+   "name": "nvidia:nemotron-3.5-super-vl",
+   "kind": "openai",
+   "url": "https://integrate.api.nvidia.com/v1/chat/completions",
+   "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "key_env": "NVIDIA_API_KEY",
+   "enabled": true,
+   "vision": true,
+   "critique_only": true
+  },
+  {
+   "name": "groq:example",
+   "kind": "openai",
+   "url": "https://api.groq.com/openai/v1/chat/completions",
+   "model": "MODEL_ID_TO_SET",
+   "key_env": "GROQ_API_KEY",
+   "enabled": false
+  }
+ ]
+}
