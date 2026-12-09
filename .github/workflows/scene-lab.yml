@@ -32,4 +32,11 @@ jobs:
         run: |
           git config user.name "stickman-factory"; git config user.email "factory@users.noreply.github.com"
           find labs/out -name build -type d -prune -exec rm -rf {} + 2>/dev/null || true
-          git add labs/out && git commit -m "scene lab output $(date -u +%F-%H%M)" && git push || true
+          git add -f labs/out && git commit -m "scene lab output $(date -u +%F-%H%M)" && { git pull --rebase -q; git push; } || echo "lab output commit failed"
+      - name: lab output artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scene-lab-out
+          path: labs/out
+          if-no-files-found: warn
