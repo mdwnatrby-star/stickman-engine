@@ -39,3 +39,4 @@
 2026-12-08	Animal migration	hook not answered or off topic: answers_hook=True payoff=True off_topic_lines=[3, 7] (The script answers why animals migrate using clear examples like finding food and following seasonal shifts, though it i). Rewrite so lines 1 to the end explain the answer to the hook step by step and the last line before the pointer is the takeaway; drop unrelated trivia. || 
 2026-12-09	Animal migration	look cell could not draw; video stays unpublished (see paint_report.json)
 2026-12-09	Internal working model of attachment	look cell could not draw; video stays unpublished (see paint_report.json)
+2026-12-09	Masters of the Universe (2026 film)	STAGE 0/1 candidate dropped: model says the article cannot answer the hook: The article provides worldwide gross and production budget but does not state the net financial loss.; only 0 verbatim quotes found in the article (need 5; 0 quotes were not verbatim)

@@ -1,0 +1,41 @@
+{
+ "stage": "topic",
+ "title": "Wicker (film)",
+ "article": "Wicker (film)",
+ "source_url": "https://en.wikipedia.org/wiki/Wicker_%28film%29",
+ "hook": "How does the village's egg-basket ritual predict the next bride?",
+ "article_sha256": "0cf4a4a3454499d3a2fceca9626cbb9a71a9497074399896e3c31563070f3875",
+ "det": {
+  "article_chars": 8762,
+  "body_chars": 8501,
+  "body_sentences": 67,
+  "hook_words": [
+   "basket",
+   "bride",
+   "egg",
+   "next",
+   "predict",
+   "ritual",
+   "village"
+  ],
+  "hook_sentences": 22,
+  "history_share": 0.03,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "nvidia:nemotron-3-ultra",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "A solitary Fisherwoman lives on the outskirts of a village, the people of which often mock and harass her for her spinster status.",
+   "At the wedding of the Tailor's Wife's Sister to the inn's Bottlewasher, he struggles to fasten a ritual collar around her neck.",
+   "After the wedding, unmarried women ritually shake small baskets containing eggs, which emit yellow smoke.",
+   "The Fisherwoman's dropped basket shakes by itself and emits purple smoke, indicating that she will be the next to marry.",
+   "The village women take this as a negative omen."
+  ],
+  "reason": "The article describes the egg-basket ritual where purple smoke from a self-shaking basket predicts the next bride."
+ },
+ "pass": true
+}

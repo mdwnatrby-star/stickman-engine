@@ -1,0 +1,37 @@
+{
+ "stage": "topic",
+ "title": "Masters of the Universe (2026 film)",
+ "article": "Masters of the Universe (2026 film)",
+ "source_url": "https://en.wikipedia.org/wiki/Masters_of_the_Universe_%282026_film%29",
+ "hook": "How much money did the film lose at the box office?",
+ "article_sha256": "a03d9da69307dc12787c2092d7162bfb873221e9abbad0a7955e1aa50f8941db",
+ "det": {
+  "article_chars": 23835,
+  "body_chars": 23408,
+  "body_sentences": 173,
+  "hook_words": [
+   "box",
+   "did",
+   "lose",
+   "money",
+   "much",
+   "office"
+  ],
+  "hook_sentences": 19,
+  "history_share": 0.02,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "nvidia:nemotron-3-ultra",
+  "pass": false,
+  "why": [
+   "model says the article cannot answer the hook: The article provides worldwide gross and production budget but does not state the net financial loss.",
+   "only 0 verbatim quotes found in the article (need 5; 0 quotes were not verbatim)"
+  ],
+  "spine": [],
+  "reason": "The article provides worldwide gross and production budget but does not state the net financial loss."
+ },
+ "pass": false
+}
