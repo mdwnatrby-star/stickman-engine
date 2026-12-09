@@ -16,15 +16,39 @@ def _default_transport(url,body,headers,timeout):
         except Exception:t=''
         return e.code,t,dict(e.headers or {})
 def _ts():return time.strftime('%Y-%m-%d %H:%M:%S')
+REASONING_HITS=[]   # providers that answered with an empty content field and usable text in their reasoning field
+_PROBED={}
+def probe_only_allowed(p,env,timeout=30):
+    """One cheap call decides whether a probe_only provider earns its place in the chain. Cached per process."""
+    n=p['name']
+    if n in _PROBED:return _PROBED[n]
+    ok=False
+    try:
+        key=env.get(p['key_env'],'')
+        if key:
+            if p['kind']=='gemini':
+                url=p.get('url') or 'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent'%p['model']
+                body={'contents':[{'role':'user','parts':[{'text':'Reply with {"ok":true} and nothing else.'}]}],'generationConfig':{'responseMimeType':'application/json'}}
+                hdr={'Content-Type':'application/json','x-goog-api-key':key}
+            else:
+                url=p['url'];body={'model':p['model'],'messages':[{'role':'user','content':'Reply with {"ok":true} and nothing else.'}],'max_tokens':64,'temperature':0}
+                hdr={'Content-Type':'application/json','Authorization':'Bearer '+key}
+            st,raw,rh=_default_transport(url,json.dumps(body).encode(),hdr,timeout)
+            ok=(st==200)
+    except Exception:ok=False
+    _PROBED[n]=ok
+    print('%s probe-only: %s'%(n,'answered, kept in the chain' if ok else 'did not answer, left out of the chain'),flush=True)
+    return ok
 def load_config(path=None):
     return json.load(open(path or os.path.join(HERE,'..','config','providers.json')))
 class AllFailed(RuntimeError):pass
 class Router:
-    def __init__(self,cfg=None,env=None,transport=None,sleep=time.sleep,clock=time.time,log=None,budget=1200,timeout=None,seed=None):
+    def __init__(self,cfg=None,env=None,transport=None,sleep=time.sleep,clock=time.time,log=None,budget=1200,timeout=None,seed=None,max_wait=None):
         cfg=cfg or load_config();self.env=os.environ if env is None else env
         self.cd=cfg.get('cooldown',{});self.tr=transport or _default_transport;self.sleep=sleep;self.clock=clock
         self.log=log or (lambda m:print('%s router: %s'%(_ts(),m),flush=True));self.timeout=timeout or int(self.env.get('HTTP_TIMEOUT',120))
         self.deadline=clock()+float(self.env.get('TOPIC_BUDGET',budget));self.dead={};self.fails={};self.calls=[];self.rnd=random.Random(seed)
+        self.max_wait=max_wait if max_wait is not None else (int(self.env['ROUTER_MAX_WAIT']) if self.env.get('ROUTER_MAX_WAIT') else None)
         ov={'gemini':self.env.get('GEMINI_TEXT_MODELS'),'nvidia':self.env.get('NVIDIA_TEXT_MODELS')}
         self.providers=[]
         for p in cfg['providers']:
@@ -38,6 +62,9 @@ class Router:
                 if tmpl:
                     first=self.providers.index(tmpl[0]);self.providers=[p for p in self.providers if p not in tmpl]
                     self.providers[first:first]=[dict(tmpl[0],model=m,name=fam+':'+m) for m in v.split(',')]
+        if len(cfg['providers'])>1 and self.tr is _default_transport:   # a normal chain: a probe_only provider must earn its place (a single-provider config is the probe itself)
+            for p in [x for x in self.providers if x.get('probe_only')]:
+                if not probe_only_allowed(p,self.env):self.providers.remove(p)
         if not self.providers:raise AllFailed('no provider has a key set (%s)'%', '.join(sorted({p['key_env'] for p in cfg['providers'] if p.get('enabled',True)})))
     def _request(self,p,messages,json_mode):
         key=self.env[p['key_env']]
@@ -55,7 +82,14 @@ class Router:
     @staticmethod
     def _text(p,raw):
         j=json.loads(raw)
-        return j['candidates'][0]['content']['parts'][0]['text'] if p['kind']=='gemini' else j['choices'][0]['message']['content']
+        if p['kind']=='gemini':return j['candidates'][0]['content']['parts'][0]['text']
+        ch=(j.get('choices') or [{}])[0];msg=ch.get('message') or {}
+        txt=msg.get('content') or ''
+        if str(txt).strip():return txt
+        fr=ch.get('finish_reason');rsn=msg.get('reasoning_content') or msg.get('reasoning') or ''
+        if rsn and re.search(r'\{.*\}',str(rsn),re.S):   # reasoning models can put the JSON in their thinking: usable only when it carries the shape we asked for
+            REASONING_HITS.append(p['name']);return str(rsn)
+        raise ValueError('truncated answer (finish_reason=%s, content empty)'%fr if fr=='length' else 'empty answer (finish_reason=%s)'%fr)
     def _fail(self,p,why,retry_after=None,auth=False):
         n=self.fails.get(p['name'],0);self.fails[p['name']]=n+1
         if retry_after is not None:d=float(retry_after)
@@ -71,6 +105,7 @@ class Router:
             if not live:
                 w=min(max(1,min(self.dead.values())-now),60,self.deadline-now)
                 if w<=0:break   # hard cap: never wait past the budget
+                if self.max_wait is not None and w>self.max_wait:raise AllFailed('every provider is cooling down for %ds, longer than the %ds wait cap, so this attempt gives up instead of sleeping through the budget: %s'%(w,self.max_wait,last))
                 self.log('all providers cooling down, waiting %ds'%w);self.sleep(max(w,1));continue
             p=live[0];t0=self.clock()
             try:url,body,hdr=self._request(p,messages,json_mode)
