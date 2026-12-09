@@ -86,7 +86,6 @@ function chunkWords(ws){
 function typed(s,u,t0,cps=28){return s.slice(0,Math.max(0,Math.floor((u-t0)*cps)))}
 function wrap(s,n){const ws=s.split(' '),o=[];let c='';for(const w of ws){if((c+' '+w).trim().length>n){o.push(c);c=w}else c=(c+' '+w).trim()}if(c)o.push(c);return o}
 function popS(u,t0,d=.45){return u<t0?0:eob((u-t0)/d)}
-function badge(n,x,y,u,t0){const s=popS(u,t0);if(s<=0)return;X.save();X.translate(x,y);X.scale(s,s);X.fillStyle=RED;X.beginPath();X.arc(0,0,44,0,7);X.fill();txt(n,0,3,58,'#fff');X.restore()}
 function tag(s,x,y,u,t0,col=INK,tc='#fff',size=40){const k=popS(u,t0);if(k<=0)return;X.save();X.translate(x,y);X.scale(k,k);X.font=`800 ${size}px 'Noto Sans',sans-serif`;const w=X.measureText(s).width+44;X.fillStyle=col;rr(-w/2,-size*.75,w,size*1.5,size*.45);X.fill();txt(s,0,2,size,tc);X.restore()}
 function clock(x,y,r,secs,col=INK,shake=0,t=0){X.save();X.translate(x+Math.sin(t*60)*shake,y+Math.cos(t*47)*shake);X.fillStyle='#fff';X.strokeStyle=col;X.lineWidth=12;X.beginPath();X.arc(0,0,r,0,7);X.fill();X.stroke();
  for(let i=0;i<12;i++){const a=i*Math.PI/6;line([[Math.sin(a)*r*.82,-Math.cos(a)*r*.82],[Math.sin(a)*r*.92,-Math.cos(a)*r*.92]],6,col)}
@@ -97,15 +96,7 @@ function arrowDots(a,b,t,col){const n=8;for(let i=0;i<n;i++){const k=((i/n)+t*.6
 const SAM={shirt:BLUE,cap:'#E5484D'};
 const mug=(p,u)=>{X.save();X.translate(p[0],p[1]);X.fillStyle='#fff';X.strokeStyle=INK;X.lineWidth=7;rr(-17,-36,34,40,8);X.fill();X.stroke();X.beginPath();X.arc(18,-16,10,-1.4,1.4);X.stroke();X.restore()};
 // ---------- background ----------
-function bg(i,t){if(typeof HOOK_BG!=='undefined'&&HOOK_BG&&i==0)return;X.fillStyle=BGC[i];X.fillRect(0,0,W,H);const TWb=((typeof STY!=='undefined'&&STY.twist)||{}).bg||0;X.fillStyle='rgba(0,0,0,.06)';X.strokeStyle='rgba(0,0,0,.06)';X.lineWidth=2;
- if(TWb==0){for(let y=40;y<H;y+=48)for(let x=24;x<W;x+=48){X.beginPath();X.arc(x,y,2,0,7);X.fill()}}
- else if(TWb==1){for(let y=0;y<H;y+=64){X.beginPath();X.moveTo(0,y);X.lineTo(W,y);X.stroke()}for(let x=0;x<W;x+=64){X.beginPath();X.moveTo(x,0);X.lineTo(x,H);X.stroke()}}
- else if(TWb==2){X.lineWidth=14;X.strokeStyle='rgba(0,0,0,.035)';for(let k=-H;k<W+H;k+=70){X.beginPath();X.moveTo(k,0);X.lineTo(k+H*.6,H);X.stroke()}}
- else if(TWb==3){}
- else if(TWb==4){for(let r=120;r<1100;r+=110){X.beginPath();X.arc(360,samFloor*.55,r,0,7);X.stroke()}}
- else{for(let y=60;y<H;y+=96)for(let x=((y/96)%2?48:0)+0;x<W;x+=96){X.beginPath();X.arc(x,y,9,0,7);X.fill()}}
- // floor
- X.fillStyle='rgba(0,0,0,.07)';X.fillRect(0,samFloor,W,H-samFloor);X.fillStyle=INK;X.fillRect(0,samFloor-2,W,5)}
+function bg(i,t){X.fillStyle=BGC[i];X.fillRect(0,0,W,H)}   // plain fill only; the scene draws its own background, ground and decoration
 // captions
 function words(i){return TL.lines[i].split(' ')}
 function caption(t){if(window.NOCAP)return;let i=-1;for(let k=0;k<TL.starts.length;k++)if(t>=TL.starts[k]-.05)i=k;if(i<0)return;if(t>TL.starts[i]+TL.durs[i]+.4&&i==TL.starts.length-1)return;   // between lines the last chunk stays up, so a pause never shows an empty caption bar
