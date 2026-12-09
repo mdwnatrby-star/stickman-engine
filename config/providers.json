@@ -29,6 +29,14 @@
    "enabled": true
   },
   {
+   "name": "gemini:gemini-4-hydrogen",
+   "kind": "gemini",
+   "model": "gemini-4-hydrogen",
+   "key_env": "GEMINI_API_KEY",
+   "enabled": true,
+   "probe_only": true
+  },
+  {
    "name": "nvidia:mistral-large-4",
    "kind": "openai",
    "url": "https://integrate.api.nvidia.com/v1/chat/completions",
