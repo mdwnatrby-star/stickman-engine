@@ -97,8 +97,8 @@ def run(d,topic,lines,out_cfg=None,fake=None):
                             rr=R(p) if not p.get('vision') else router.Router(cfg={'cooldown':cfg.get('cooldown',{}),'providers':[p]},budget=CBUD)
                             t,_w=rr.chat([{'role':'user','content':ask,'image':b}],json_mode=True,validate=lambda t:json.loads(re.search(r'\{.*\}',t,re.S).group(0)))
                             j2=json.loads(re.search(r'\{.*\}',t,re.S).group(0));break
-                        except Exception as e:err.append('%s %s'%(p['name'],repr(e)[:50]))
-                    if not isinstance(j2,dict):gate.append('critique did not run: %s'%'; '.join(err)[:200]);crit='GATE FAILED';break
+                        except Exception as e:err.append('%s %s'%(p['name'],repr(e)[:300 if p.get('vision') else 90]))
+                    if not isinstance(j2,dict):gate.append('critique did not run: %s'%'; '.join(err)[:520]);crit='GATE FAILED';break
                     dfx=[str(x)[:120] for x in (j2.get('defects') or [])]
                     if not dfx and not bp:break
                     if n==2:gate.append('defects remain after 2 redraws: %s'%'; '.join(dfx+bp)[:250]);crit='GATE FAILED';break
