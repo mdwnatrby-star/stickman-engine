@@ -11,11 +11,16 @@ CRIT="""You drew scene %d of a vertical explainer video for this line: "%s"
 Here is your drawing exactly as the viewer sees it (the image; captions are laid over the bottom). Your drawing spec was:
 %s
 Look at it as a viewer would. If anything reads poorly (the subject is not recognisable at a glance, text sits on top of drawing, low contrast, the figure is lost, big empty areas), redraw it ONCE, better, keeping the same visual identity. If it already works, return it unchanged. Return ONLY the full JSON spec, same format as before: {"idea":...,"bg":...,"ground":...,"els":[...]}"""
+_RL=threading.Lock()
+LAST_ERR=[]
 def render_still(spec,line,style):
+  with _RL:
+   return _render_still(spec,line,style)
+def _render_still(spec,line,style):
     tmp=tempfile.mkdtemp(prefix='crit',dir='.');TL={'lines':[line],'starts':[0.4],'durs':[5.5],'end':5.9,'env':[0.0]*48*40,'envfps':48,'wt':[[round(k*.33,2) for k in range(len(line.split())+1)]],'voice':'x','sr':24000}
     json.dump(TL,open(tmp+'/timeline.json','w'));json.dump([],open(tmp+'/sfx.json','w'))
     open(tmp+'/scenes.js','w').write('const SPEC='+json.dumps({'title':'c','style':style,'scenes':[spec]})+';\n'+open('engine/templates.js').read())
-    subprocess.call(['node','scripts/render.mjs',tmp,'stills','3.9'],env={**os.environ,'RENDER_SCALE':'1'},stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    r=subprocess.run(['node','scripts/render.mjs',tmp,'stills','3.9'],env={**os.environ,'RENDER_SCALE':'1'},capture_output=True,text=True,timeout=180);LAST_ERR[:]=[(r.stderr or r.stdout or '')[-200:].replace('\n',' ')]
     f=tmp+'/build/frames/s3.9.png';b=base64.b64encode(open(f,'rb').read()).decode() if os.path.exists(f) else None
     shutil.rmtree(tmp,ignore_errors=True);return b
 def run(d,topic,lines,out_cfg=None,fake=None):
@@ -66,7 +71,7 @@ def run(d,topic,lines,out_cfg=None,fake=None):
                                 sp2['bg']=sp2.get('bg') or spec['bg'];sp2['ground']=sp2.get('ground') or spec.get('ground');spec=sp2;crit='redrawn'
                             else:crit='kept (redraw failed technical checks)'
                         else:crit='kept (no provider answered the critique: %s)'%'; '.join(err)[:120]
-                    else:crit='kept (could not render a still)'
+                    else:crit='kept (could not render a still: %s)'%(LAST_ERR[0] if LAST_ERR else '')
                 except Exception as e:crit='kept (critique error %s)'%repr(e)[:80]
             scenes[i]=spec;reps[i]={'critique':crit,'ok':True,'model':who,'attempts':r.get('attempts'),'problems':r.get('problems',[]),'idea':spec.get('idea')}
         except Exception as e:reps[i]={'ok':False,'error':str(e)[:300]}
