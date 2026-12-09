@@ -12,7 +12,7 @@ Here is your drawing exactly as the viewer sees it (the image; the caption bar i
 %s
 Programmatic facts about the spec (geometry only): %s
 Judge it as a viewer would. Defects to look for: any part of the subject cut off by the frame edge; a subject that is not recognisable at a glance; stray marks, orphan shapes or dashes; text sitting on top of drawing; low contrast; the figure lost or on the edge; big empty areas.
-Return ONLY JSON: {"defects":["short plain description of each defect, empty list if none"],"spec":{full spec in the same format as before: {"idea":...,"bg":...,"ground":...,"els":[...]}; redrawn to fix EVERY defect when there are defects, identical to the original when there are none}}"""
+Return ONLY a short JSON object: {"defects":["short plain description of each defect, at most 6, empty list if the scene works"]}"""
 
 def _bb(e):
     k=e.get('k');s=float(e.get('s',1) or 1);x=float(e.get('x',360));y=float(e.get('y',640))
@@ -94,18 +94,19 @@ def run(d,topic,lines,out_cfg=None,fake=None):
                     j2=None;err=[]
                     for p in CP[i%len(CP):]+CP[:i%len(CP)]:
                         try:
-                            rr=R(p) if not p.get('vision') else router.Router(cfg={'cooldown':cfg.get('cooldown',{}),'providers':[p]},budget=CBUD)
+                            rr=router.Router(cfg={'cooldown':cfg.get('cooldown',{}),'providers':[p]},budget=CBUD if p.get('vision') else min(CBUD,25))
                             t,_w=rr.chat([{'role':'user','content':ask,'image':b}],json_mode=True,validate=lambda t:json.loads(re.search(r'\{.*\}',t,re.S).group(0)))
                             j2=json.loads(re.search(r'\{.*\}',t,re.S).group(0));break
                         except Exception as e:err.append('%s %s'%(p['name'],repr(e)[:300 if p.get('vision') else 90]))
                     if not isinstance(j2,dict):gate.append('critique did not run: %s'%'; '.join(err)[:520]);crit='GATE FAILED';break
-                    dfx=[str(x)[:120] for x in (j2.get('defects') or [])]
+                    dfx=[str(x)[:120] for x in (j2.get('defects') or [])][:6]
                     if not dfx and not bp:break
                     if n==2:gate.append('defects remain after 2 redraws: %s'%'; '.join(dfx+bp)[:250]);crit='GATE FAILED';break
-                    sp2,pr2=scene_cell.sanitize(j2.get('spec'))
-                    if sp2 and not any('off screen' in x or 'invalid' in x or 'out of range' in x for x in pr2):
+                    fix=ctx+'\nYOUR PREVIOUS DRAWING of this scene (JSON): %s\nA viewer-side review of its rendered still found these defects: %s. Redraw the scene so every one is fixed, keep the same visual identity, keep the subject recognisable, and keep every element inside the 720x1280 frame.\n'%(json.dumps({k:spec[k] for k in('idea','bg','ground','els') if k in spec})[:5000],'; '.join(dfx+bp))
+                    try:
+                        (sp2,_r2),_w2=with_providers(lambda rr:(lambda sr:(sr if sr[0] else (_ for _ in ()).throw(RuntimeError(str(sr[1])[:120]))))(scene_cell.draw_scene(rr,lines,i,ctx=fix)),i)
                         sp2['bg']=sp2.get('bg') or spec['bg'];sp2['ground']=sp2.get('ground') or spec.get('ground');spec=sp2;crit='redrawn %d'%(n+1)
-                    else:gate.append('redraw %d failed technical checks'%(n+1))
+                    except Exception as e:gate.append('redraw %d failed: %s'%(n+1,str(e)[:120]));crit='GATE FAILED';break
             scenes[i]=spec;reps[i]={'critique':crit,'gate':gate,'ok':True,'model':who,'attempts':r.get('attempts'),'problems':r.get('problems',[]),'idea':spec.get('idea')}
         except Exception as e:reps[i]={'ok':False,'error':str(e)[:300]}
     with cf.ThreadPoolExecutor(max_workers=max(2,len(PROV))) as ex:list(ex.map(one,range(len(lines))))
