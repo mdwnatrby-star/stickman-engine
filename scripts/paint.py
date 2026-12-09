@@ -48,7 +48,7 @@ def _defects(t):
     j=json.loads(re.search(r'\{.*\}',t,re.S).group(0));d=j.get('defects')
     if not isinstance(d,list):raise ValueError('defects is not a list')
     return [str(x)[:120] for x in d][:6]
-def critic(i,line,spec,bp,b,CP,cfg,BUD,TOTAL=150):
+def critic(i,line,spec,bp,b,CP,cfg,BUD,TOTAL=90):
     """Provider-agnostic vision critique: chain over CP (Gemini, NVIDIA vision, any other vision provider with a key). Returns (defects or None, provider name or None, errors).
     Strict JSON, defect list only; a parse failure or empty answer retries with a smaller prompt (3 prompts per provider)."""
     err=[];facts='; '.join(bp) or 'no element crosses the frame edge'
@@ -104,7 +104,7 @@ def run(d,topic,lines,out_cfg=None,fake=None):
     look=None
     try:
         (look,lr),who=with_providers(lambda r:look_cell.draw_look(r,topic,lines),0);rep['look']={'model':who,**lr}
-    except Exception as e:rep['look']={'error':str(e)[:300]}
+    except Exception as e:rep['look']={'error':str(e)[:800]}
     if not look:rep['failed']='look cell could not draw';return None,rep
     ctx='\nVISUAL IDENTITY of this video (decided by the art director; keep to it): mood: %s. Background %s to %s, ink %s, accent %s. Figure staging: %s. Motion style: %s.\n'%(look['mood'],look['bg_top'],look['bg_bottom'],look['ink'],look.get('accent',''),look['staging'],look['motion'])
     style={'shirt':look.get('shirt','#2F6FE4'),'cap':look.get('cap','#E5484D'),'accent':look.get('accent','#2FA66A'),'ink':look['ink'],'bg':look['bg_top'],'cam':look['camera'],'pal':0}
@@ -116,7 +116,7 @@ def run(d,topic,lines,out_cfg=None,fake=None):
             (spec,r),who=with_providers(lambda rr:(lambda sr:(sr if sr[0] else (_ for _ in ()).throw(RuntimeError(str(sr[1])[:120]))))(scene_cell.draw_scene(rr,lines,i,ctx=ctx)),i)
             spec.setdefault('bg',{'top':look['bg_top'],'bottom':look['bg_bottom']});spec['bg']=spec['bg'] or {'top':look['bg_top'],'bottom':look['bg_bottom']}
             if look.get('ground') and not spec.get('ground'):spec['ground']=look['ground']
-            crit='skipped';gate=None;critic_by=None;crit_s=0.0
+            crit='skipped';gate=None;critic_by=None;crit_s=0.0;crit_err=[]
             if not fake and os.environ.get('PAINT_CRITIQUE','1')=='1':
                 gate=[];crit='passed';T0=time.time();SB=int(os.environ.get('PAINT_SCENE_BUDGET','600'));floor_only=False   # SB: seconds of critique and redraw per scene; past it the gate fails with that reason
                 for n in range(3):   # evaluation 0, redraw, evaluation 1, redraw, evaluation 2 (max 2 redraws)
@@ -125,7 +125,7 @@ def run(d,topic,lines,out_cfg=None,fake=None):
                     try:b=render_still(spec,lines[i],style)
                     except Exception as e:b=None;LAST_ERR[:]=[repr(e)[:150]]
                     if not b:gate.append('could not render a still: %s'%(LAST_ERR[0] if LAST_ERR else ''));crit='GATE FAILED';break
-                    _c0=time.time();dfx,who_c,err=critic(i,lines[i],spec,bp,b,CP,cfg,CBUD,int(os.environ.get('PAINT_CRIT_TOTAL','150')));crit_s+=time.time()-_c0
+                    _c0=time.time();dfx,who_c,err=critic(i,lines[i],spec,bp,b,CP,cfg,CBUD,int(os.environ.get('PAINT_CRIT_TOTAL','90')));crit_s+=time.time()-_c0;crit_err=crit_err+[e for e in err if e not in crit_err][:8]
                     if dfx is None:   # no vision critique answered: floor-only for this scene, the geometry check still drives redraws
                         floor_only=True;dfx=[];gate.append('no vision critique answered (floor-only): %s'%'; '.join(err)[-300:])
                     else:critic_by=who_c
@@ -137,8 +137,8 @@ def run(d,topic,lines,out_cfg=None,fake=None):
                         sp2['bg']=sp2.get('bg') or spec['bg'];sp2['ground']=sp2.get('ground') or spec.get('ground');spec=sp2;crit='redrawn %d'%(n+1)
                     except Exception as e:gate.append('redraw %d failed: %s'%(n+1,str(e)[:120]));crit='GATE FAILED';break
                 if crit!='GATE FAILED' and floor_only:crit='floor-only'
-            scenes[i]=spec;reps[i]={'critique':crit,'critic':critic_by,'critique_s':round(crit_s,1),'gate':gate,'ok':True,'model':who,'attempts':r.get('attempts'),'problems':r.get('problems',[]),'idea':spec.get('idea')}
-        except Exception as e:reps[i]={'ok':False,'error':str(e)[:300]}
+            scenes[i]=spec;reps[i]={'critique':crit,'critic':critic_by,'critique_s':round(crit_s,1),'critic_err':crit_err[:8],'gate':gate,'ok':True,'model':who,'attempts':r.get('attempts'),'problems':r.get('problems',[]),'idea':spec.get('idea')}
+        except Exception as e:reps[i]={'ok':False,'error':str(e)[:1600]}   # keep every provider's own error: a truncated list hides which provider failed and why
     with cf.ThreadPoolExecutor(max_workers=max(2,len(PROV))) as ex:list(ex.map(one,range(len(lines))))
     rep['scenes']=reps;rep['seconds']=round(time.time()-t0)
     rep['gate_mode']='floor-only (no vision critique answered for at least one scene)' if any(r and r.get('critique')=='floor-only' for r in reps) else ('vision critique by '+', '.join(sorted({r['critic'] for r in reps if r and r.get('critic')})) if any(r and r.get('critic') for r in reps) else 'not run')
