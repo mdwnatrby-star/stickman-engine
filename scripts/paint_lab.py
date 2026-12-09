@@ -6,7 +6,7 @@ lines=json.load(open('labs/octopus_lines.json'));out='labs/paint';os.makedirs(ou
 spec,rep=paint.run(out,'How smart is an octopus?',lines)
 json.dump(rep,open(out+'/paint_report.json','w'),indent=1)
 if not spec:   # never leave a stale sheet behind: a failed gate must not look like the previous run's frames
-    for f in ('sheet.png',)+tuple('still%d.png'%i for i in range(12))+tuple('scene%d.json'%i for i in range(12)):
+    for f in ('sheet.png',)+tuple('scene%d.json'%i for i in range(12)):   # keep still*.png: a failed run must still show what was drawn
         try:os.remove(out+'/'+f)
         except OSError:pass
     print('PAINT FAILED',rep.get('failed'),'gate_mode',rep.get('gate_mode'));sys.exit(0)
