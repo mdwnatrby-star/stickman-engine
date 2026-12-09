@@ -92,14 +92,30 @@ def run(d,topic,lines,out_cfg=None,fake=None):
     def R(p):
         if fake:return fake
         return router.Router(cfg={'cooldown':cfg.get('cooldown',{}),'providers':[p]},budget=BUD)
-    def with_providers(fn,start):
+    DRAW_BUDGET=float(os.environ.get('PAINT_DRAW_TOTAL','600'));ORD={'ok':{},'cool':{}}
+    def _order(now,start):   # learned order: the provider that answered most recently first, providers still in cooldown last; start only breaks ties
+        idx={p['name']:k for k,p in enumerate(PROV)}
+        def key(p):
+            n=p['name'];c=ORD['cool'].get(n,0)
+            return (1 if c>now else 0,-ORD['ok'].get(n,0),(idx[n]-start)%len(PROV))
+        return sorted(PROV,key=key)
+    def _note(p,e):
+        m=repr(e);n=p['name']
+        d=90 if 'HTTP 429' in m else (30 if 'imeout' in m else (60 if 'HTTP 4' in m or 'HTTP 5' in m else 20))
+        ORD['cool'][n]=time.time()+d
+    def with_providers(fn,start,deadline=None):
         err=[]
         for r in range(ROUNDS):
-            for k in range(len(PROV)):
-                p=PROV[(start+k)%len(PROV)]
-                try:return fn(R(p)),p['name']
-                except Exception as e:err.append('%s: %s'%(p['name'],repr(e)[:90]))
-        raise RuntimeError('; '.join(err[-6:]))
+            order=_order(time.time(),start)
+            for p in order:
+                if deadline and time.time()>deadline:raise RuntimeError('draw capacity: per-scene draw budget %.0fs used up after %d attempt(s): %s'%(DRAW_BUDGET,len(err),' | '.join(err)))
+                now=time.time();c=ORD['cool'].get(p['name'],0)
+                if c>now and any(ORD['cool'].get(q['name'],0)<=now for q in order):
+                    err.append('%s: not tried, still in cooldown for another %.0fs'%(p['name'],c-now));continue
+                try:
+                    out=fn(R(p));ORD['ok'][p['name']]=time.time();ORD['cool'].pop(p['name'],None);return out,p['name']
+                except Exception as e:_note(p,e);err.append('%s: %s'%(p['name'],repr(e)[:200]))
+        raise RuntimeError('draw capacity: all %d attempt(s) failed: %s'%(len(err),' | '.join(err)))
     t0=time.time();rep={'providers':[p['name'] for p in PROV],'scenes':[]}
     look=None
     try:
@@ -112,8 +128,9 @@ def run(d,topic,lines,out_cfg=None,fake=None):
     _VP=[p for p in cfg['providers'] if p.get('enabled',True) and p.get('vision') and os.environ.get(p['key_env'])];CBUD=int(os.environ.get('PAINT_CRIT_BUDGET','90'))
     CP=[p for p in PROV if p.get('kind')=='gemini']+_VP   # critique chain: Gemini, then every vision provider we hold a key for (NVIDIA vision; any other added to providers.json with vision:true)
     def one(i):
+        DL=time.time()+DRAW_BUDGET
         try:
-            (spec,r),who=with_providers(lambda rr:(lambda sr:(sr if sr[0] else (_ for _ in ()).throw(RuntimeError(str(sr[1])[:120]))))(scene_cell.draw_scene(rr,lines,i,ctx=ctx)),i)
+            (spec,r),who=with_providers(lambda rr:(lambda sr:(sr if sr[0] else (_ for _ in ()).throw(RuntimeError(str(sr[1])[:120]))))(scene_cell.draw_scene(rr,lines,i,ctx=ctx)),i,DL)
             spec.setdefault('bg',{'top':look['bg_top'],'bottom':look['bg_bottom']});spec['bg']=spec['bg'] or {'top':look['bg_top'],'bottom':look['bg_bottom']}
             if look.get('ground') and not spec.get('ground'):spec['ground']=look['ground']
             crit='skipped';gate=None;critic_by=None;crit_s=0.0;crit_err=[]
@@ -133,18 +150,18 @@ def run(d,topic,lines,out_cfg=None,fake=None):
                     if n==2:gate.append('defects remain after 2 redraws: %s'%'; '.join(dfx+bp)[:250]);crit='GATE FAILED';break
                     fix=ctx+'\nYOUR PREVIOUS DRAWING of this scene (JSON): %s\nA review of its rendered still found these defects: %s. Redraw the scene so every one is fixed, keep the same visual identity, keep the subject recognisable, and keep every element inside the 720x1280 frame.\n'%(json.dumps({k:spec[k] for k in('idea','bg','ground','els') if k in spec})[:5000],'; '.join(dfx+bp))
                     try:
-                        (sp2,_r2),_w2=with_providers(lambda rr:(lambda sr:(sr if sr[0] else (_ for _ in ()).throw(RuntimeError(str(sr[1])[:120]))))(scene_cell.draw_scene(rr,lines,i,ctx=fix)),i)
+                        (sp2,_r2),_w2=with_providers(lambda rr:(lambda sr:(sr if sr[0] else (_ for _ in ()).throw(RuntimeError(str(sr[1])[:120]))))(scene_cell.draw_scene(rr,lines,i,ctx=fix)),i,DL)
                         sp2['bg']=sp2.get('bg') or spec['bg'];sp2['ground']=sp2.get('ground') or spec.get('ground');spec=sp2;crit='redrawn %d'%(n+1)
                     except Exception as e:gate.append('redraw %d failed: %s'%(n+1,str(e)[:120]));crit='GATE FAILED';break
                 if crit!='GATE FAILED' and floor_only:crit='floor-only'
             scenes[i]=spec;reps[i]={'critique':crit,'critic':critic_by,'critique_s':round(crit_s,1),'critic_err':crit_err[:8],'gate':gate,'ok':True,'model':who,'attempts':r.get('attempts'),'problems':r.get('problems',[]),'idea':spec.get('idea')}
-        except Exception as e:reps[i]={'ok':False,'error':str(e)[:1600]}   # keep every provider's own error: a truncated list hides which provider failed and why
+        except Exception as e:reps[i]={'ok':False,'error':str(e)[:4000]}   # keep every provider's own error: a truncated list hides which provider failed and why
     with cf.ThreadPoolExecutor(max_workers=max(2,len(PROV))) as ex:list(ex.map(one,range(len(lines))))
     rep['scenes']=reps;rep['seconds']=round(time.time()-t0)
     rep['gate_mode']='floor-only (no vision critique answered for at least one scene)' if any(r and r.get('critique')=='floor-only' for r in reps) else ('vision critique by '+', '.join(sorted({r['critic'] for r in reps if r and r.get('critic')})) if any(r and r.get('critic') for r in reps) else 'not run')
     bad=[(i,r['gate']) for i,r in enumerate(reps) if r and r.get('ok') and r.get('critique')=='GATE FAILED']
     if bad and not any(s is None for s in scenes):rep['failed']='quality gate failed: '+'; '.join('scene %d: %s'%(i,'; '.join(g)) for i,g in bad)[:600];rep['gate_failed']=True;return None,rep
-    if any(s is None for s in scenes):rep['failed']='scenes not drawn: %s'%[i for i,s in enumerate(scenes) if s is None];return None,rep
+    if any(s is None for s in scenes):rep['failed']='draw capacity: scenes not drawn: %s; every provider refused or timed out, per-provider errors are in those scene entries'%[i for i,s in enumerate(scenes) if s is None];return None,rep
     return {'title':topic,'style':style,'scenes':scenes,'look':look},rep
 if __name__=='__main__':
     d=sys.argv[1];lines=json.load(open(d+'/lines.json'));m=json.load(open(d+'/meta.json')) if os.path.exists(d+'/meta.json') else {}
