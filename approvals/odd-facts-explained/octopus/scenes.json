@@ -1,13 +1,11 @@
 {
  "stage": "scenes",
- "pass": false,
- "why": [
-  "scene 2 unknown type title"
- ],
+ "pass": true,
+ "why": [],
  "checks": {
-  "scenes": 11,
-  "types": "HS?PPSCSCSX"
+  "scenes": 10,
+  "types": "HSCWPPSCSX"
  },
- "scenes_sha256": "7bb5091f64c7e128909f31a615e73210fc4d8efab561bf35849cc9fa19e6540c",
- "lines_sha256": "deb5b6875b909d6a75c97ded22479f133ad4d07321a040b41324192c74e0344c"
+ "scenes_sha256": "a0d1cae425aab13a9f6c93e123322d33d54bf448d9530e2ac43d03658af7c1a5",
+ "lines_sha256": "14c7bc77a24105e3f769806e609b038394db2890a8f89e45fd4a1ba1f3865abf"
 }

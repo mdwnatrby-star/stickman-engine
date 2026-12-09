@@ -7,13 +7,13 @@
  "publish_blockers": [],
  "checks": {
   "unsupported_claims": 0,
-  "words": 194,
+  "words": 179,
   "profile": "long80",
   "filler_lines": 0,
-  "lines_with_hook_words": 4,
+  "lines_with_hook_words": 3,
   "grounded_lines": 9,
   "emergency": ""
  },
- "lines_sha256": "deb5b6875b909d6a75c97ded22479f133ad4d07321a040b41324192c74e0344c",
- "claims_sha256": "4c3dbe70e4f517bcaec3533a9c6ec94f781cb0676d327a486e2e6785272a8208"
+ "lines_sha256": "14c7bc77a24105e3f769806e609b038394db2890a8f89e45fd4a1ba1f3865abf",
+ "claims_sha256": "854f1f27c451c75472084b15db62f612c3d729ed59ec9152d1c8c52145088f5d"
 }
