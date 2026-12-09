@@ -1,0 +1,42 @@
+{
+ "stage": "topic",
+ "title": "Sinon",
+ "article": "Sinon",
+ "source_url": "https://en.wikipedia.org/wiki/Sinon",
+ "hook": "How did the Greeks signal their hidden fleet to attack Troy?",
+ "article_sha256": "4c872ef7bb22bb848a4d61779fadc07ad68b82fafffc14e0d63998b093f4ee05",
+ "det": {
+  "article_chars": 10856,
+  "body_chars": 9626,
+  "body_sentences": 68,
+  "hook_words": [
+   "attack",
+   "did",
+   "fleet",
+   "greeks",
+   "hidden",
+   "signal",
+   "troy"
+  ],
+  "hook_sentences": 54,
+  "history_share": 0.11,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "Before departing, they left Sinon behind, whose task was to light a beacon as a signal to the fleet.",
+   "Later, when night had fallen and the Trojans were asleep, Sinon kindled the beacon on the grave of Achilles to guide the Greek fleet back from Tenedos.",
+   "The beacon guided the Greeks back to the city so that they could enter the walls and begin their attack.",
+   "After the Trojans celebrated and fell asleep, Sinon gave the signal for the Greek forces to return by raising a torch beside the tomb of Achilles.",
+   "At the same time, Helen also signaled the Greeks by displaying a golden torch from her chamber within the city.",
+   "Sinon also informed the Greeks when the soldiers in the horse had begun their fight."
+  ],
+  "reason": "The article explains how Sinon and Helen used fire beacons and torches, specifically from Achilles' tomb and the city chambers, to signal the Greek fleet to return to Troy."
+ },
+ "pass": true
+}

@@ -1,0 +1,44 @@
+{
+ "stage": "topic",
+ "title": "2026 in film",
+ "article": "2026 in film",
+ "source_url": "https://en.wikipedia.org/wiki/2026_in_film",
+ "hook": "How did Spider-Man: Brand New Day become the highest-grossing film in domestic box office history?",
+ "article_sha256": "e6b99f707627edbb433e6152fdea5bb2002d4ade2bf10631fae8df7879aaf29d",
+ "det": {
+  "article_chars": 9737,
+  "body_chars": 9334,
+  "body_sentences": 70,
+  "hook_words": [
+   "become",
+   "box",
+   "brand",
+   "day",
+   "did",
+   "domestic",
+   "grossing",
+   "highest",
+   "history",
+   "man",
+   "new",
+   "office",
+   "spider"
+  ],
+  "hook_sentences": 41,
+  "history_share": 0.04,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3.5-flash",
+  "pass": false,
+  "why": [
+   "model says the article cannot answer the hook: The article lists box office milestones set by the film but does not explain how or why it achieved them.",
+   "only 0 verbatim quotes found in the article (need 5; 0 quotes were not verbatim)"
+  ],
+  "spine": [],
+  "reason": "The article lists box office milestones set by the film but does not explain how or why it achieved them."
+ },
+ "pass": false
+}
