@@ -50,6 +50,8 @@ for n in range(a.count):
             open(ST+'/rejects.tsv','a',encoding='utf8').write('%s\t%s\tSTAGE 1 vetting failed (dropped before any script): %s\n'%(day,title,why[:300]));topics.mark(title,ST+'/topics_done.txt');print('STAGE 1 REJECT',title,'->',why[:200],flush=True);continue
         if gen_with_retries(title,d,voice,0)==3:   # STAGE 2: the writer builds the script from the vetted spine; its gates run inside
             reject(title,d,open(d+'/rejected.txt',encoding='utf8').read().replace('\n',' || ') if os.path.exists(d+'/rejected.txt') else 'LLM unavailable');continue
+        _pt=subprocess.call(['python3','scripts/paint.py',d,title.split('|')[0]],env={**os.environ,'STATE_DIR':ST})   # look cell + scene cell draw every scene; no template exists to fall back on
+        if _pt:reject(title,d,'scene cell could not draw every line (see paint_report.json); video stays unpublished');continue
         bad=[subprocess.call(['python3','scripts/approve.py',k,d,AP]) for k in('script','scenes')]   # seal the package: records checks and hashes; fails only if the package is incomplete
         if any(bad):raise SystemExit('package incomplete, factory stops and reports (it does not substitute or rewrite): '+'; '.join(json.load(open('%s/%s.json'%(AP,k))).get('why',[''])[0] for k,b in zip(('script','scenes'),bad) if b))
         if subprocess.call(['python3','scripts/approve.py','verify',d,AP]):raise SystemExit('package hashes do not match, factory stops and reports')
