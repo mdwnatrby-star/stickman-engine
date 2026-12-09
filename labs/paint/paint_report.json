@@ -8,25 +8,28 @@
  ],
  "scenes": [
   {
+   "critique": "kept (could not render a still)",
+   "ok": true,
+   "model": "gemini:gemini-3-flash-preview",
+   "attempts": 1,
+   "problems": [],
+   "idea": "A majestic glowing octopus floats in the deep blue abyss, its body and arms pulsing with bioluminescent pink neurons, while a small narrator figure points up in curiosity."
+  },
+  {
+   "critique": "kept (could not render a still)",
    "ok": true,
    "model": "gemini:gemini-3.5-flash",
    "attempts": 1,
    "problems": [],
-   "idea": "A bioluminescent octopus with glowing neuron clusters floats in the dark ocean while a stick figure narrator looks up and points."
+   "idea": "An octopus and a dog are compared side-by-side with a glowing 500 million neuron count highlighting their equal brainpower."
   },
   {
+   "critique": "kept (could not render a still)",
    "ok": true,
    "model": "gemini:gemini-3-flash-preview",
    "attempts": 1,
    "problems": [],
-   "idea": "A glowing pink bioluminescent octopus floats next to a ghostly blue schematic of a dog, with the number 500,000,000 pulsing above them."
-  },
-  {
-   "ok": true,
-   "model": "gemini:gemini-3-flash-preview",
-   "attempts": 1,
-   "problems": [],
-   "idea": "A glowing bioluminescent schematic of an octopus where the majority of the pink nerve nodes are clustered in the arms rather than the head."
+   "idea": "A bioluminescent octopus with glowing nerve clusters concentrated in its eight arms and a very faint cluster in its head."
   }
  ],
  "look": {
@@ -34,5 +37,5 @@
   "attempts": 1,
   "problems": []
  },
- "seconds": 403
+ "seconds": 432
 }

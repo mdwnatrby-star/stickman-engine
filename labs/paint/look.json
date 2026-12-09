@@ -1,13 +1,13 @@
 {
- "mood": "A mysterious, bioluminescent deep-sea exploration probing the alien intelligence of the ocean depths.",
- "staging": "The figure stands on the lower-left looking up through a dive mask, gesturing toward glowing octopus schematics floating in the dark water.",
- "motion": "Fluid underwater floating with smooth drifts and pulsing bioluminescent glows.",
- "bg_top": "#0A1128",
- "bg_bottom": "#001D3D",
- "ink": "#E2F1F8",
- "accent": "#FF487E",
- "shirt": "#FFB703",
- "cap": "#000814",
- "ground": "#051329",
- "camera": 0
+ "mood": "A mysterious and luminous deep-sea realm where alien-like neural intelligence glows in the abyss.",
+ "staging": "The figure drifts floating near the lower left corner, pointing up toward expansive glowing tentacle diagrams.",
+ "motion": "Fluid underwater floating motion with soft bioluminescent pulses on key callouts.",
+ "bg_top": "#0A192F",
+ "bg_bottom": "#020C1B",
+ "ink": "#E6F1FF",
+ "accent": "#FF2A6D",
+ "shirt": "#00F5D4",
+ "cap": "#0A2540",
+ "ground": "#061325",
+ "camera": 4
 }

@@ -1,111 +1,69 @@
 {
- "idea": "A bioluminescent octopus with glowing neuron clusters floats in the dark ocean while a stick figure narrator looks up and points.",
+ "idea": "A majestic glowing octopus floats in the deep blue abyss, its body and arms pulsing with bioluminescent pink neurons, while a small narrator figure points up in curiosity.",
  "bg": {
-  "top": "#0A1128",
-  "bottom": "#001D3D"
+  "top": "#0A192F",
+  "bottom": "#020C1B"
  },
- "ground": "#051329",
+ "ground": "#061325",
  "type": "free",
  "els": [
   {
-   "k": "circle",
-   "x": 420,
-   "y": 380,
-   "r": 140,
-   "fill": "#00B4D8",
-   "a": 0.12,
-   "pulse": {
-    "amp": 0.25,
-    "speed": 2
-   }
-  },
-  {
    "k": "path",
-   "x": 420,
+   "x": 360,
    "y": 420,
-   "d": "M -40 40 Q -120 120 -180 220 Q -220 280 -160 300 Q -110 310 -100 240",
-   "fill": "none",
-   "stroke": "#023E8A",
-   "sw": 22,
+   "d": "M -100 50 Q -150 150 -120 300",
+   "stroke": "#E6F1FF",
+   "sw": 12,
    "sway": {
-    "amp": 8,
+    "amp": 15,
     "speed": 2
    }
   },
   {
    "k": "path",
-   "x": 420,
+   "x": 360,
    "y": 420,
-   "d": "M 40 40 Q 120 120 180 220 Q 220 280 160 300 Q 110 310 100 240",
-   "fill": "none",
-   "stroke": "#023E8A",
-   "sw": 22,
+   "d": "M -50 80 Q -80 200 -20 350",
+   "stroke": "#E6F1FF",
+   "sw": 12,
    "sway": {
     "amp": 10,
-    "speed": 1.8
+    "speed": 3
    }
   },
   {
    "k": "path",
-   "x": 420,
+   "x": 360,
    "y": 420,
-   "d": "M -60 10 Q -180 30 -230 100 Q -250 160 -190 180 Q -140 190 -120 130",
-   "fill": "none",
-   "stroke": "#0077B6",
-   "sw": 20,
+   "d": "M 50 80 Q 80 200 20 350",
+   "stroke": "#E6F1FF",
+   "sw": 12,
    "sway": {
     "amp": 12,
-    "speed": 2.2
-   }
-  },
-  {
-   "k": "path",
-   "x": 420,
-   "y": 420,
-   "d": "M 60 10 Q 180 30 230 100 Q 250 160 190 180 Q 140 190 120 130",
-   "fill": "none",
-   "stroke": "#0077B6",
-   "sw": 20,
-   "sway": {
-    "amp": 9,
     "speed": 2.5
    }
   },
   {
    "k": "path",
-   "x": 420,
+   "x": 360,
    "y": 420,
-   "d": "M -30 70 Q -80 180 -110 320 Q -130 400 -70 380 Q -30 350 -50 250",
-   "fill": "none",
-   "stroke": "#00B4D8",
-   "sw": 24,
+   "d": "M 100 50 Q 150 150 120 300",
+   "stroke": "#E6F1FF",
+   "sw": 12,
    "sway": {
-    "amp": 15,
-    "speed": 2.1
-   }
-  },
-  {
-   "k": "path",
-   "x": 420,
-   "y": 420,
-   "d": "M 30 70 Q 80 180 110 320 Q 130 400 70 380 Q 30 350 50 250",
-   "fill": "none",
-   "stroke": "#00B4D8",
-   "sw": 24,
-   "sway": {
-    "amp": 14,
-    "speed": 1.9
+    "amp": 18,
+    "speed": 3
    }
   },
   {
    "k": "ellipse",
-   "x": 420,
-   "y": 360,
+   "x": 360,
+   "y": 380,
    "w": 220,
-   "h": 250,
-   "fill": "#00B4D8",
-   "stroke": "#E2F1F8",
-   "sw": 3,
+   "h": 260,
+   "fill": "#1B2B48",
+   "stroke": "#E6F1FF",
+   "sw": 4,
    "bob": {
     "amp": 10,
     "speed": 2
@@ -113,225 +71,121 @@
   },
   {
    "k": "circle",
-   "x": 370,
-   "y": 400,
-   "r": 22,
-   "fill": "#E2F1F8",
-   "bob": {
-    "amp": 10,
-    "speed": 2
-   }
+   "x": 310,
+   "y": 440,
+   "r": 15,
+   "fill": "#E6F1FF"
   },
   {
    "k": "circle",
-   "x": 370,
-   "y": 400,
-   "r": 10,
-   "fill": "#0A1128",
-   "bob": {
-    "amp": 10,
-    "speed": 2
-   }
+   "x": 410,
+   "y": 440,
+   "r": 15,
+   "fill": "#E6F1FF"
   },
   {
    "k": "circle",
-   "x": 373,
-   "y": 397,
-   "r": 4,
-   "fill": "#FFFFFF",
-   "bob": {
-    "amp": 10,
-    "speed": 2
-   }
+   "x": 315,
+   "y": 440,
+   "r": 6,
+   "fill": "#020C1B"
   },
   {
    "k": "circle",
-   "x": 470,
-   "y": 400,
-   "r": 22,
-   "fill": "#E2F1F8",
-   "bob": {
-    "amp": 10,
-    "speed": 2
-   }
+   "x": 405,
+   "y": 440,
+   "r": 6,
+   "fill": "#020C1B"
   },
   {
    "k": "circle",
-   "x": 470,
-   "y": 400,
-   "r": 10,
-   "fill": "#0A1128",
-   "bob": {
-    "amp": 10,
-    "speed": 2
-   }
-  },
-  {
-   "k": "circle",
-   "x": 473,
-   "y": 397,
-   "r": 4,
-   "fill": "#FFFFFF",
-   "bob": {
-    "amp": 10,
-    "speed": 2
-   }
-  },
-  {
-   "k": "circle",
-   "x": 420,
-   "y": 310,
-   "r": 20,
-   "fill": "#FF487E",
-   "pulse": {
-    "amp": 0.25,
-    "speed": 4
-   },
-   "bob": {
-    "amp": 10,
-    "speed": 2
-   }
-  },
-  {
-   "k": "circle",
-   "x": 385,
-   "y": 325,
+   "x": 360,
+   "y": 350,
    "r": 12,
-   "fill": "#FF487E",
-   "pulse": {
-    "amp": 0.3,
-    "speed": 3.5
-   },
-   "bob": {
-    "amp": 10,
-    "speed": 2
-   }
-  },
-  {
-   "k": "circle",
-   "x": 455,
-   "y": 325,
-   "r": 12,
-   "fill": "#FF487E",
-   "pulse": {
-    "amp": 0.3,
-    "speed": 3.5
-   },
-   "bob": {
-    "amp": 10,
-    "speed": 2
-   }
-  },
-  {
-   "k": "circle",
-   "x": 330,
-   "y": 570,
-   "r": 9,
-   "fill": "#FF487E",
-   "pulse": {
-    "amp": 0.3,
-    "speed": 5
-   }
-  },
-  {
-   "k": "circle",
-   "x": 510,
-   "y": 570,
-   "r": 9,
-   "fill": "#FF487E",
-   "pulse": {
-    "amp": 0.3,
-    "speed": 4.5
-   }
-  },
-  {
-   "k": "circle",
-   "x": 380,
-   "y": 680,
-   "r": 10,
-   "fill": "#FF487E",
+   "fill": "#FF2A6D",
    "pulse": {
     "amp": 0.3,
     "speed": 4
    }
+  },
+  {
+   "k": "circle",
+   "x": 260,
+   "y": 550,
+   "r": 8,
+   "fill": "#FF2A6D",
+   "pulse": {
+    "amp": 0.2,
+    "speed": 3
+   },
+   "t0": 0.2
+  },
+  {
+   "k": "circle",
+   "x": 320,
+   "y": 620,
+   "r": 8,
+   "fill": "#FF2A6D",
+   "pulse": {
+    "amp": 0.2,
+    "speed": 3
+   },
+   "t0": 0.3
+  },
+  {
+   "k": "circle",
+   "x": 400,
+   "y": 620,
+   "r": 8,
+   "fill": "#FF2A6D",
+   "pulse": {
+    "amp": 0.2,
+    "speed": 3
+   },
+   "t0": 0.4
   },
   {
    "k": "circle",
    "x": 460,
-   "y": 680,
-   "r": 10,
-   "fill": "#FF487E",
+   "y": 550,
+   "r": 8,
+   "fill": "#FF2A6D",
    "pulse": {
-    "amp": 0.3,
-    "speed": 5.2
-   }
+    "amp": 0.2,
+    "speed": 3
+   },
+   "t0": 0.5
   },
   {
    "k": "text",
-   "x": 590,
-   "y": 250,
+   "x": 360,
+   "y": 200,
    "text": "?",
-   "size": 96,
-   "fill": "#FF487E",
-   "pulse": {
-    "amp": 0.15,
-    "speed": 3
-   },
+   "size": 80,
+   "fill": "#FF2A6D",
    "wiggle": {
-    "amp": 8,
+    "amp": 10,
     "speed": 2
    }
   },
   {
-   "k": "circle",
-   "x": 250,
-   "y": 650,
-   "r": 7,
-   "fill": "#E2F1F8",
-   "a": 0.4,
-   "move": {
-    "to": [
-     250,
-     530
-    ],
-    "f0": 0,
-    "f1": 1
-   }
-  },
-  {
-   "k": "circle",
-   "x": 600,
-   "y": 400,
-   "r": 10,
-   "fill": "#E2F1F8",
-   "a": 0.3,
-   "move": {
-    "to": [
-     600,
-     280
-    ],
-    "f0": 0,
-    "f1": 1
-   }
-  },
-  {
    "k": "figure",
-   "x": 150,
-   "y": 870,
-   "s": 0.65,
+   "x": 120,
+   "y": 960,
+   "s": 0.6,
    "pose": "thinking",
-   "expr": "surprised",
+   "expr": "thinking",
    "talk": true,
    "keys": [
     [
-     0,
-     "thinking"
-    ],
-    [
-     1.2,
-     "presentR"
+     0.5,
+     "point_up"
     ]
-   ]
+   ],
+   "bob": {
+    "amp": 15,
+    "speed": 2
+   }
   }
  ]
 }
