@@ -85,8 +85,10 @@ def run(d,topic,lines,out_cfg=None,fake=None):
             crit='skipped';gate=None
             if not fake and os.environ.get('PAINT_CRITIQUE','1')=='1':
                 gate=[];crit='passed'
+                T0=time.time();SB=int(os.environ.get('PAINT_SCENE_BUDGET','600'))   # seconds of critique and redraw per scene; past it the gate fails with that reason instead of running for an hour
                 for n in range(3):   # evaluation 0, redraw, evaluation 1, redraw, evaluation 2 (max 2 redraws)
                     bp=bounds_problems(spec)
+                    if time.time()-T0>SB:gate.append('critique time budget (%ds) used up'%SB);crit='GATE FAILED';break
                     try:b=render_still(spec,lines[i],style)
                     except Exception as e:b=None;LAST_ERR[:]=[repr(e)[:150]]
                     if not b:gate.append('could not render a still: %s'%(LAST_ERR[0] if LAST_ERR else ''));crit='GATE FAILED';break
