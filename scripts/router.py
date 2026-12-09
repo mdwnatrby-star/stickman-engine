@@ -29,6 +29,7 @@ class Router:
         self.providers=[]
         for p in cfg['providers']:
             if not p.get('enabled',True):continue
+            if p.get('critique_only') and len(cfg['providers'])>1:continue   # vision-critique models are used only when asked for by name (paint.py passes a one-provider config)
             if not self.env.get(p['key_env']):self.log('%s skipped, %s not set'%(p['name'],p['key_env']));continue
             self.providers.append(p)
         for fam,v in ov.items():   # an env override replaces that family's model ids, same order
@@ -48,7 +49,8 @@ class Router:
             if json_mode:body['generationConfig']={'responseMimeType':'application/json'}
             url=p.get('url') or 'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent'%p['model']
             return url,json.dumps(body).encode(),{'Content-Type':'application/json','x-goog-api-key':key}
-        body={'model':p['model'],'messages':messages,'max_tokens':p.get('max_tokens',8192),'temperature':p.get('temperature',0.7)}
+        msgs=[({'role':m['role'],'content':[{'type':'text','text':m['content']},{'type':'image_url','image_url':{'url':'data:image/png;base64,'+m['image']}}]} if m.get('image') else m) for m in messages]   # openai-style vision: image as a data URI part
+        body={'model':p['model'],'messages':msgs,'max_tokens':p.get('max_tokens',8192),'temperature':p.get('temperature',0.7)}
         return p['url'],json.dumps(body).encode(),{'Content-Type':'application/json','Authorization':'Bearer '+key}
     @staticmethod
     def _text(p,raw):
