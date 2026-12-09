@@ -20,7 +20,7 @@ def _render_still(spec,line,style):
     tmp=tempfile.mkdtemp(prefix='crit',dir='.');TL={'lines':[line],'starts':[0.4],'durs':[5.5],'end':5.9,'env':[0.0]*48*40,'envfps':48,'wt':[[round(k*.33,2) for k in range(len(line.split())+1)]],'voice':'x','sr':24000}
     json.dump(TL,open(tmp+'/timeline.json','w'));json.dump([],open(tmp+'/sfx.json','w'))
     open(tmp+'/scenes.js','w').write('const SPEC='+json.dumps({'title':'c','style':style,'scenes':[spec]})+';\n'+open('engine/templates.js').read())
-    r=subprocess.run(['node','scripts/render.mjs',tmp,'stills','3.9'],env={**os.environ,'RENDER_SCALE':'1'},capture_output=True,text=True,timeout=180);LAST_ERR[:]=[(r.stderr or r.stdout or '')[-200:].replace('\n',' ')]
+    r=subprocess.run(['node','scripts/render.mjs',tmp,'stills','3.9'],env={**os.environ,'RENDER_SCALE':'1'},capture_output=True,text=True,timeout=180);LAST_ERR[:]=[((r.stdout or '')[:150]+' || '+(r.stderr or '')[:350]).replace('\n',' ')]
     f=tmp+'/build/frames/s3.9.png';b=base64.b64encode(open(f,'rb').read()).decode() if os.path.exists(f) else None
     shutil.rmtree(tmp,ignore_errors=True);return b
 def run(d,topic,lines,out_cfg=None,fake=None):
