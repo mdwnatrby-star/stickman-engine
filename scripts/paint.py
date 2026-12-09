@@ -58,7 +58,9 @@ def critic(i,line,spec,bp,b,CP,cfg,BUD):
         gem=p.get('kind')=='gemini'
         for k,ask in enumerate(prompts[:1] if gem else prompts):
             try:
-                rr=router.Router(cfg={'cooldown':cfg.get('cooldown',{}),'providers':[p]},budget=12 if gem else min(BUD,45))
+                _e={k:v for k,v in os.environ.items() if k!='TOPIC_BUDGET'}   # the router's deadline must be this call's, not the script writer's 900 s
+                _b=12 if gem else min(BUD,45)
+                rr=router.Router(cfg={'cooldown':cfg.get('cooldown',{}),'providers':[p]},env=_e,budget=_b,timeout=max(20,min(_b,60)))
                 t,_w=rr.chat([{'role':'user','content':ask,'image':b}],json_mode=True,validate=_defects)
                 return _defects(t),p['name'],err
             except Exception as e:
