@@ -1,0 +1,296 @@
+{
+ "idea": "An octopus and a dog face each other with a giant '500M' neuron count glowing between them, while a stick figure narrator points up at the comparison.",
+ "bg": {
+  "top": "#1A3A5C",
+  "bottom": "#0D1F3A"
+ },
+ "ground": false,
+ "type": "free",
+ "els": [
+  {
+   "k": "ellipse",
+   "x": 200,
+   "y": 450,
+   "w": 180,
+   "h": 140,
+   "fill": "#E85D3D",
+   "sway": {
+    "amp": 3,
+    "speed": 1.5
+   }
+  },
+  {
+   "k": "circle",
+   "x": 160,
+   "y": 410,
+   "r": 18,
+   "fill": "#FFF"
+  },
+  {
+   "k": "circle",
+   "x": 162,
+   "y": 410,
+   "r": 8,
+   "fill": "#111"
+  },
+  {
+   "k": "circle",
+   "x": 240,
+   "y": 410,
+   "r": 18,
+   "fill": "#FFF"
+  },
+  {
+   "k": "circle",
+   "x": 242,
+   "y": 410,
+   "r": 8,
+   "fill": "#111"
+  },
+  {
+   "k": "path",
+   "x": 200,
+   "y": 520,
+   "d": "M-60 0 Q -120 -40 -150 20",
+   "stroke": "#E85D3D",
+   "sw": 14,
+   "sway": {
+    "amp": 8,
+    "speed": 2
+   }
+  },
+  {
+   "k": "path",
+   "x": 200,
+   "y": 520,
+   "d": "M-40 10 Q -90 -10 -130 50",
+   "stroke": "#E85D3D",
+   "sw": 12,
+   "sway": {
+    "amp": 7,
+    "speed": 2.2
+   }
+  },
+  {
+   "k": "path",
+   "x": 200,
+   "y": 520,
+   "d": "M0 20 Q -30 0 -50 80",
+   "stroke": "#E85D3D",
+   "sw": 10,
+   "sway": {
+    "amp": 6,
+    "speed": 2.4
+   }
+  },
+  {
+   "k": "path",
+   "x": 200,
+   "y": 520,
+   "d": "M40 10 Q 90 -10 130 50",
+   "stroke": "#E85D3D",
+   "sw": 12,
+   "sway": {
+    "amp": 7,
+    "speed": 2.1
+   }
+  },
+  {
+   "k": "path",
+   "x": 200,
+   "y": 520,
+   "d": "M60 0 Q 120 -40 150 20",
+   "stroke": "#E85D3D",
+   "sw": 14,
+   "sway": {
+    "amp": 8,
+    "speed": 1.9
+   }
+  },
+  {
+   "k": "path",
+   "x": 200,
+   "y": 520,
+   "d": "M-20 30 Q -60 40 -80 100",
+   "stroke": "#E85D3D",
+   "sw": 10,
+   "sway": {
+    "amp": 5,
+    "speed": 2.3
+   }
+  },
+  {
+   "k": "path",
+   "x": 200,
+   "y": 520,
+   "d": "M20 30 Q 60 40 80 100",
+   "stroke": "#E85D3D",
+   "sw": 10,
+   "sway": {
+    "amp": 5,
+    "speed": 2.5
+   }
+  },
+  {
+   "k": "ellipse",
+   "x": 520,
+   "y": 550,
+   "w": 200,
+   "h": 120,
+   "fill": "#C49A6C"
+  },
+  {
+   "k": "circle",
+   "x": 620,
+   "y": 480,
+   "r": 60,
+   "fill": "#C49A6C"
+  },
+  {
+   "k": "poly",
+   "pts": [
+    [
+     590,
+     440
+    ],
+    [
+     570,
+     380
+    ],
+    [
+     550,
+     440
+    ]
+   ],
+   "fill": "#C49A6C"
+  },
+  {
+   "k": "poly",
+   "pts": [
+    [
+     650,
+     440
+    ],
+    [
+     670,
+     380
+    ],
+    [
+     690,
+     440
+    ]
+   ],
+   "fill": "#C49A6C"
+  },
+  {
+   "k": "circle",
+   "x": 600,
+   "y": 470,
+   "r": 10,
+   "fill": "#FFF"
+  },
+  {
+   "k": "circle",
+   "x": 602,
+   "y": 470,
+   "r": 4,
+   "fill": "#111"
+  },
+  {
+   "k": "circle",
+   "x": 640,
+   "y": 470,
+   "r": 10,
+   "fill": "#FFF"
+  },
+  {
+   "k": "circle",
+   "x": 642,
+   "y": 470,
+   "r": 4,
+   "fill": "#111"
+  },
+  {
+   "k": "ellipse",
+   "x": 660,
+   "y": 500,
+   "w": 30,
+   "h": 50,
+   "fill": "#8B5E3C"
+  },
+  {
+   "k": "rect",
+   "x": 460,
+   "y": 610,
+   "w": 30,
+   "h": 80,
+   "fill": "#C49A6C",
+   "r": 5
+  },
+  {
+   "k": "rect",
+   "x": 500,
+   "y": 610,
+   "w": 30,
+   "h": 80,
+   "fill": "#C49A6C",
+   "r": 5
+  },
+  {
+   "k": "rect",
+   "x": 580,
+   "y": 610,
+   "w": 30,
+   "h": 80,
+   "fill": "#C49A6C",
+   "r": 5
+  },
+  {
+   "k": "rect",
+   "x": 620,
+   "y": 610,
+   "w": 30,
+   "h": 80,
+   "fill": "#C49A6C",
+   "r": 5
+  },
+  {
+   "k": "path",
+   "x": 680,
+   "y": 550,
+   "d": "M0 0 Q 40 -20 60 0 Q 40 20 0 0",
+   "fill": "#C49A6C",
+   "sway": {
+    "amp": 15,
+    "speed": 3
+   }
+  },
+  {
+   "k": "text",
+   "x": 360,
+   "y": 200,
+   "text": "500M",
+   "size": 72,
+   "fill": "#FFD700",
+   "pulse": {
+    "amp": 0.15,
+    "speed": 2
+   },
+   "t0": 0.1
+  },
+  {
+   "k": "figure",
+   "x": 360,
+   "y": 850,
+   "s": 0.6,
+   "pose": "point_up",
+   "expr": "thinking",
+   "talk": true,
+   "bob": {
+    "amp": 4,
+    "speed": 2
+   },
+   "t0": 0.2
+  }
+ ]
+}

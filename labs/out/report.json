@@ -1,0 +1,81 @@
+{
+ "gemini:gemini-3.1-pro-preview": {
+  "seconds": 240,
+  "scenes": [
+   {
+    "error": "AllFailed('LLM unavailable after budget: gemini:gemini-3.1-pro-preview HTTP 429')"
+   },
+   {
+    "error": "AllFailed('LLM unavailable after budget: ')"
+   },
+   {
+    "error": "AllFailed('LLM unavailable after budget: ')"
+   }
+  ],
+  "drawn": 0
+ },
+ "gemini:gemini-3.5-flash": {
+  "seconds": 240,
+  "scenes": [
+   {
+    "error": "AllFailed('LLM unavailable after budget: gemini:gemini-3.5-flash HTTP 429')"
+   },
+   {
+    "error": "AllFailed('LLM unavailable after budget: ')"
+   },
+   {
+    "error": "AllFailed('LLM unavailable after budget: ')"
+   }
+  ],
+  "drawn": 0
+ },
+ "gemini:gemini-3-flash-preview": {
+  "seconds": 240,
+  "scenes": [
+   {
+    "error": "AllFailed('LLM unavailable after budget: gemini:gemini-3-flash-preview HTTP 429')"
+   },
+   {
+    "error": "AllFailed('LLM unavailable after budget: ')"
+   },
+   {
+    "error": "AllFailed('LLM unavailable after budget: ')"
+   }
+  ],
+  "drawn": 0
+ },
+ "nvidia:mistral-large-4": {
+  "seconds": 247,
+  "scenes": [
+   {
+    "error": "AllFailed('LLM unavailable after budget: nvidia:mistral-large-4 TimeoutError')"
+   },
+   {
+    "error": "AllFailed('LLM unavailable after budget: ')"
+   },
+   {
+    "error": "AllFailed('LLM unavailable after budget: ')"
+   }
+  ],
+  "drawn": 0
+ },
+ "nvidia:nemotron-3-ultra": {
+  "seconds": 244,
+  "scenes": [
+   {
+    "attempts": 1,
+    "problems": [],
+    "model": "nvidia:nemotron-3-ultra"
+   },
+   {
+    "attempts": 1,
+    "problems": [],
+    "model": "nvidia:nemotron-3-ultra"
+   },
+   {
+    "error": "AllFailed('LLM unavailable after budget: nvidia:nemotron-3-ultra TimeoutError')"
+   }
+  ],
+  "drawn": 2
+ }
+}
