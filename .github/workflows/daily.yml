@@ -103,6 +103,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: run-log
+          retention-days: 1
           path: |
             run.log
             videos/**/lines.json
@@ -114,7 +115,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: review-package
-          retention-days: 7
+          retention-days: 1
           path: |
             videos/*/*/out.mp4
             videos/*/*/publish.txt
