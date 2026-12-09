@@ -9,8 +9,8 @@ import sys,json,re,os,time,hashlib,random,colorsys,urllib.request,urllib.error,u
 sys.path.insert(0,os.path.dirname(__file__));import fp,safe,claims,lens
 title,out=sys.argv[1],sys.argv[2];voice=sys.argv[3] if len(sys.argv)>3 else 'am_michael'
 IDX=os.environ.get('STATE_DIR','state')+'/index.tsv'
-ICONS=['lock','key','phone','money','clock','heart','warning','check','cross','shield','mail','cart','bulb','bed','water','apple','star','moon','screen','globe','flag','bird','tree','fire','book','crown','ship','rocket','atom','sun','cloud','house','car','plane','people','magnifier','map','hourglass','bolt','mountain','paw','fish','flower','tank']
-ALIAS={'bird':['emu','bird','eagle','owl','penguin','flock','feather'],'paw':['animal','dog','cat','wolf','bear','lion','horse','pet'],'fish':['fish','shark','ocean','whale','sea'],'tank':['tank','machine-gun','gun','army','war','soldier','military','battle'],'flag':['flag','nation','country','government','republic'],'crown':['king','queen','emperor','royal','empire','throne'],'ship':['ship','boat','navy','voyage','sail'],'plane':['plane','flight','aircraft','airport','pilot'],'rocket':['rocket','space','launch','satellite','moon landing'],'atom':['atom','physics','nuclear','particle','quantum','electron'],'fire':['fire','burn','flame','explosion'],'book':['book','written','novel','library','study','paper'],'map':['map','border','territory','region','explor'],'globe':['world','global','earth','international'],'people':['people','crowd','farmers','veterans','population','public','villagers','citizens'],'money':['money','cost','price','pay','tax','depression','economy','wage','debt'],'hourglass':['years','century','time','later','history','ancient'],'bolt':['electric','energy','lightning','power','shock'],'mountain':['mountain','volcano','peak','himalaya','alps'],'tree':['tree','forest','plant','wood','jungle'],'sun':['sun','solar','heat','summer'],'cloud':['weather','storm','rain','climate','cloud'],'house':['house','home','village','town','city'],'car':['car','road','vehicle','driver','traffic'],'magnifier':['investigat','discover','search','detective','evidence','found'],'heart':['love','heart','health','blood'],'bulb':['idea','invent','theory','clever','discover'],'lock':['secret','password','lock','secure','locked'],'warning':['danger','warning','risk','threat','crisis'],'flower':['flower','garden','bloom']}
+ICONS=['brain','eye','lock','key','phone','money','clock','heart','warning','check','cross','shield','mail','cart','bulb','bed','water','apple','star','moon','screen','globe','flag','bird','tree','fire','book','crown','ship','rocket','atom','sun','cloud','house','car','plane','people','magnifier','map','hourglass','bolt','mountain','paw','fish','flower','tank']
+ALIAS={'brain':['brain','neuron','mind','cortex','cognition'],'eye':['eye','vision','sight','retina','camouflage'],'bird':['emu','bird','eagle','owl','penguin','flock','feather'],'paw':['animal','dog','cat','wolf','bear','lion','horse','pet'],'fish':['fish','shark','ocean','whale','sea'],'tank':['tank','machine-gun','gun','army','war','soldier','military','battle'],'flag':['flag','nation','country','government','republic'],'crown':['king','queen','emperor','royal','empire','throne'],'ship':['ship','boat','navy','voyage','sail'],'plane':['plane','flight','aircraft','airport','pilot'],'rocket':['rocket','space','launch','satellite','moon landing'],'atom':['atom','physics','nuclear','particle','quantum','electron'],'fire':['fire','burn','flame','explosion'],'book':['book','written','novel','library','study','paper'],'map':['map','border','territory','region','explor'],'globe':['world','global','earth','international'],'people':['people','crowd','farmers','veterans','population','public','villagers','citizens'],'money':['money','cost','price','pay','tax','depression','economy','wage','debt'],'hourglass':['years','century','time','later','history','ancient'],'bolt':['electric','energy','lightning','power','shock'],'mountain':['mountain','volcano','peak','himalaya','alps'],'tree':['tree','forest','plant','wood','jungle'],'sun':['sun','solar','heat','summer'],'cloud':['weather','storm','rain','climate','cloud'],'house':['house','home','village','town','city'],'car':['car','road','vehicle','driver','traffic'],'magnifier':['investigat','discover','search','detective','evidence','found'],'heart':['love','heart','health','blood'],'bulb':['idea','invent','theory','clever','discover'],'lock':['secret','password','lock','secure','locked'],'warning':['danger','warning','risk','threat','crisis'],'flower':['flower','garden','bloom']}
 def pick_icon(name,text):
     """Keyword-scored icon choice, plain code. An icon the LLM named that has aliases (fire, sun, house, flag ...) is kept only when the line text actually mentions one of them;
     otherwise the best-scoring alias wins; otherwise a neutral bulb. No wrong specific icon."""
@@ -95,11 +95,11 @@ def compose(rng,old=()):
         if worst<=0.30:break
     return best[1]
 FIELDS={'hook':'{"line":"...","words":["BIG","WORDS"],"icon":"ICON"}  (2-3 words, max 10 letters each, visualise the opening question)',
-'story':'{"line":"...","tag":"LABEL","icon":"ICON","emotion":"EMO"}','duo':'{"line":"...","tag":"LABEL","icon":"ICON","speaker":"a or b","emotion":"EMO","react":"EMO"}  (two characters; speaker says the line, the other reacts)',
-'compare':'{"line":"...","left":"what people think (max 26 chars)","right":"what really happened (max 26 chars)","licon":"ICON","ricon":"ICON","emotion":"EMO"}',
+'story':'{"line":"...","tag":"LABEL","key":"2 to 3 words copied from the line: the thing or number this line is about","icon":"ICON","emotion":"EMO"}','duo':'{"line":"...","tag":"LABEL","icon":"ICON","speaker":"a or b","emotion":"EMO","react":"EMO"}  (two characters; speaker says the line, the other reacts)',
+'compare':'{"line":"...","left":"what people think, in words taken from the line (max 26 chars)","right":"what really happened, in words taken from the line (max 26 chars)","licon":"ICON","ricon":"ICON","emotion":"EMO"}',
 'stat':'{"line":"...","value":"a short real number from the source, max 6 chars","unit":"%, or empty","label":"what the number counts (max 40 chars)","icon":"ICON","emotion":"EMO"}',
 'timeline':'{"line":"...","label":"max 16 chars, the stage name","tag":"LABEL","icon":"ICON"}  (consecutive timeline scenes are stages of one process, in order)',
-'step':'{"line":"...","tag":"LABEL","icon":"ICON","emotion":"EMO"}','title':'{"line":"...","word":"ONE UPPERCASE WORD"}  (line is a full spoken sentence of at least 6 words that introduces the numbered points that follow, never a bare heading)','cta':'{"line":"...","tag":"closing label max 22 chars","word":"closing words max 24 chars"}  (end with a question or thought for the viewer)'}
+'step':'{"line":"...","tag":"LABEL","key":"2 to 3 words copied from the line: the thing or number this line is about","icon":"ICON","emotion":"EMO"}','title':'{"line":"...","word":"ONE UPPERCASE WORD"}  (line is a full spoken sentence of at least 6 words that introduces the numbered points that follow, never a bare heading)','cta':'{"line":"...","tag":"closing label max 22 chars","word":"closing words max 24 chars"}  (end with a question or thought for the viewer)'}
 PROMPT="""You write a vertical explainer video (about %s seconds) narrated by a stick figure, for a worldwide English-speaking audience.
 Every number, date, count, name and place you write must appear in the source text below; never round, add up, estimate or write 'exactly N' unless the source says it. If the source lacks a detail, leave it out. Use ONLY facts from this source (Wikipedia, "%s"). Retell them in your own words, never copy sentences. The video answers the HOOK QUESTION given below (if none is given, the single most surprising question in the source). Do not switch to a different story, and no history or trivia that does not help answer it. Use real specifics (names, numbers, dates) from the source. No invented facts.
 SOURCE:
@@ -141,10 +141,29 @@ def statfix(v,u,label):
     if u and label.lower().startswith(u.lower()):u=''
     if u and v.strip().endswith(u.strip()) and not u.strip()[-1:].isalnum():u=''   # '0.08%' + unit '%' printed '0.08%%'
     return {'value':v[:7],'unit':u[:3],'label':label[:44]}
+def fitw(s,n):
+    """Never cut a word in half: drop whole trailing words, keep a single long word whole (the renderer shrinks it to fit)."""
+    s=clean(s)
+    if len(s)<=n:return s
+    out=''
+    for w in s.split():
+        if len((out+' '+w).strip())>n:break
+        out=(out+' '+w).strip()
+    return out or s.split()[0]
+def derive_key(L):
+    m=re.search(r'\d[\d,.]*(?:\s+(?:million|billion|thousand|percent|per cent|%))?(?:\s+[A-Za-z]{3,})?',L)
+    if m:return fitw(m.group(0),22)
+    ws=sorted(set(re.findall(r"[A-Za-z]{6,}",L)),key=lambda w:-len(w));return ws[0] if ws else ''
+def key_of(s,L):
+    k=clean(s.get('key','')) if isinstance(s.get('key',''),str) else ''
+    if k and all(w.lower() in L.lower() for w in re.findall(r"[A-Za-z0-9]+",k)):return fitw(k,22)   # the key must be words of the approved line itself
+    return derive_key(L)
+def on_line(phrase,L):
+    ws=[w for w in re.findall(r"[a-z]{4,}",phrase.lower())];return bool(ws) and any(w[:5] in L.lower() for w in ws)
 def build(seq,j):
     S=j['scenes'];assert len(S)==len(seq),'scene count';lines=[];sc=[];n=0
     labels=[S[i].get('label','') for i,t in enumerate(seq) if t=='timeline']
-    ti=0;steps=seq.count('step')
+    ti=0;steps=seq.count('step');prev_icon=''
     for t,s in zip(seq,S):
         L=clean(s['line']);L=re.sub(r'(^|\s)[a-d]: ',lambda m:' ' if m.group(1) else '',L).strip();L=L[:1].upper()+L[1:] if L else L   # the model sometimes echoes the schema keys ("a: ... b: ...") into the spoken line
         if PLAN and t=='hook':L=PLAN[3].strip().rstrip('?')[:1].upper()+PLAN[3].strip().rstrip('?')[1:]+'?'   # plan videos: the hook question is the plan's, set in code
@@ -154,15 +173,22 @@ def build(seq,j):
             if L and L[-1] not in '.!?':L+='.'
             L=(L+' Next video: %s.'%NEXT).strip()   # and so is the pointer to the next video
         lines.append(L);d={'type':t}
-        if t=='hook':d.update(icon=ic(s.get('icon'),'star',L),words=[clean(w).upper()[:12] for w in s['words']][:3])
-        elif t=='title':d.update(num=str(steps),word=clean(s.get('word','POINTS')).upper().split(' ')[0][:10])
-        elif t=='step':n+=1;d.update(n=n,icon=ic(s.get('icon'),'star',L),emotion=em(s.get('emotion'),'happy'),tag=clean(s['tag']).upper()[:20])
-        elif t=='story':d.update(icon=ic(s.get('icon'),'star',L),emotion=em(s.get('emotion')),tag=clean(s['tag']).upper()[:20])
-        elif t=='duo':d.update(icon=ic(s.get('icon'),'star',L),emotion=em(s.get('emotion')),react=em(s.get('react'),'worried'),speaker='b' if s.get('speaker')=='b' else 'a',tag=clean(s.get('tag','')).upper()[:20])
-        elif t=='compare':d.update(left=clean(s['left'])[:30],right=clean(s['right'])[:30],licon=(lambda x:'cross' if x in('check','cross') else x)(ic(s.get('licon'),'cross')),ricon=(lambda x:'check' if x in('check','cross') else x)(ic(s.get('ricon'),'check')),emotion=em(s.get('emotion'),'thinking'))
+        if t=='hook':d.update(icon=ic(s.get('icon'),'star',L),words=[fitw(w,14).upper() for w in s['words']][:3])
+        elif t=='title':
+            _w=clean(s.get('word','POINTS')).upper().split(' ')[0]
+            if _w.lower()[:5] in L.lower():d.update(num=str(steps),word=_w[:16])
+            else:d.update(type='story',icon='none',emotion='thinking',key=derive_key(L),tag='')   # the card word must come from the line, otherwise a plain scene
+        elif t=='step':n+=1;d.update(n=n,icon=ic(s.get('icon'),'star',L),emotion=em(s.get('emotion'),'happy'),tag=fitw(s['tag'],20).upper(),key=key_of(s,L))
+        elif t=='story':d.update(icon=ic(s.get('icon'),'star',L),emotion=em(s.get('emotion')),tag=fitw(s['tag'],20).upper(),key=key_of(s,L))
+        elif t=='duo':d.update(icon=ic(s.get('icon'),'star',L),emotion=em(s.get('emotion')),react=em(s.get('react'),'worried'),speaker='b' if s.get('speaker')=='b' else 'a',tag=fitw(s.get('tag',''),20).upper(),key=key_of(s,L))
+        elif t=='compare' and not (on_line(clean(s['left']),L) and on_line(clean(s['right']),L)):d.update(type='story',icon='none',emotion='thinking',key=derive_key(L),tag='')   # myth/fact card content must come from the line, otherwise a plain scene
+        elif t=='compare':d.update(left=fitw(s['left'],30),right=fitw(s['right'],30),licon=(lambda x:'cross' if x in('check','cross') else x)(ic(s.get('licon'),'cross')),ricon=(lambda x:'check' if x in('check','cross') else x)(ic(s.get('ricon'),'check')),emotion=em(s.get('emotion'),'thinking'))
+        elif t=='stat' and not (re.sub(r'[^0-9a-z]','',clean(s['value']).lower()) in re.sub(r'[^0-9a-z]','',L.lower())):d.update(type='story',icon='none',emotion='thinking',key=derive_key(L),tag='')   # the number must be in the line
         elif t=='stat':d.update(**statfix(clean(s['value']),clean(s.get('unit','')),clean(s['label'])),icon=ic(s.get('icon'),'star',L),emotion=em(s.get('emotion'),'surprised'))
-        elif t=='timeline':d.update(labels=[clean(x).upper()[:16] for x in labels],idx=ti,icon=ic(s.get('icon'),'star',L),tag=clean(s.get('tag','')).upper()[:20]);ti+=1
-        elif t=='cta':d.update(tag=clean(s['tag']).upper()[:22],word=(lambda w:w if len(w)<=24 else (w[:24].rsplit(' ',1)[0] if ' ' in w[:24] else w[:24]))(clean(s['word'])))
+        elif t=='timeline':d.update(key=key_of(s,L),labels=[fitw(x,16).upper() for x in labels],idx=ti,icon=ic(s.get('icon'),'star',L),tag=fitw(s.get('tag',''),20).upper());ti+=1
+        elif t=='cta':d.update(tag=fitw(s['tag'],22).upper(),word=(lambda w:w if len(w)<=24 else (w[:24].rsplit(' ',1)[0] if ' ' in w[:24] else w[:24]))(clean(s['word'])))
+        if d.get('icon') and d['icon']!='none' and t!='hook' and d['icon']==prev_icon:d['icon']='none';d['key']=d.get('key') or derive_key(L)   # no icon repeated back to back
+        if d.get('icon') and t!='hook':prev_icon=d['icon']
         sc.append(d)
     return lines,sc
 def topics_plan_rows():
