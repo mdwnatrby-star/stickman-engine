@@ -1,19 +1,17 @@
-# Scene cell: free drawing by a creative model (design, 9 Dec 2026)
+# Scene cell: no templates (Med, 9 Dec)
 
-Problem (Med, 9 Dec): the engine draws a few fixed card layouts (hook, story, myth/fact, stat, text card). Patching those layouts is still template work.
+Rule: no fixed card types in the video path. No hook, myth/fact, stat, title, text card or badge layouts. Every scene of every video is drawn by a creative model from that video's script line. The engine is an executor.
 
-## Design
-- One creative LLM call per script line. The model sees the whole script, the line, and a drawing reference. It returns a scene spec: background, optional ground, and an ordered list of elements.
-- Elements the engine can execute: rect, circle, ellipse, line, poly, SVG path, text, and the stick figure (named poses or raw arm angles, expressions, pose keyframes). Per element: position, scale, rotation, alpha, appear time, entrance (pop, fade, grow), glide, bob, sway, wiggle, spin, pulse.
-- Engine (engine/templates.js, TPL.free) only executes the spec. It has no layout of its own.
-- Technical safety only (scripts/scene_cell.py sanitize): valid JSON, known element kinds, numbers in range, path data characters, at most 45 elements, nothing wholly off screen. A failed technical check is sent back to the model once as an error message; code never replaces or edits the drawing.
-- No code veto on taste: no icon list, no card types, no tag rules. The old fixed types stay only as a fallback the cell may choose by emitting that type itself.
-- Package: scenes.js carries the specs, scenes.json records model, attempts and technical problems. Sealed with hashes like every other cell.
+## Pieces
+1. Look cell (one model call per video): from the topic and script it decides palette, background, mood, how the figure is staged, motion style. Output is a small JSON "look". There is no shared default look.
+2. Scene cell (one call per script line): returns a scene spec: shapes, SVG paths, text, a stick figure with pose or keyframes, positions, motion. It sees the look.
+3. Engine (engine/templates.js TPL.free): draws generic primitives only (rect, circle, ellipse, line, poly, path, text, figure) with position, scale, rotation, alpha, timing and motion.
+4. Technical checks only (scripts/scene_cell.py sanitize): valid JSON, known primitives, numbers finite, everything clamped inside the frame, text fits. One retry with the technical problem sent back. No judgement of creativity.
 
-## Files
-- engine/templates.js: TPL.free
-- scripts/scene_cell.py: brief, sanitize, draw_scene
-- scripts/scene_lab.py and .github/workflows/scene-lab.yml: every enabled provider draws the same lines, stills and a report are committed to labs/out/
+## Removed from the video path
+Fixed card templates (hook, compare, stat, title, keycard, icon badges) and the shared default palette. Old code is deleted, not kept as a fallback. If a line cannot be drawn after one retry, the video stays unpublished and the failure is recorded. No template fallback.
 
-## Status
-Engine and cell are built and tested with hand-written specs. Real model quality is measured in labs/out (see the report). Not yet wired into the daily run.
+## Status (honest)
+- Renderer tested with hand-written specs only. Real model quality is being measured in CI: lab run 48198816432 (scene-lab.yml), 3 Octopus stand-in lines across Gemini and NVIDIA models.
+- Not yet done: look cell, wiring make_videos.py to the scene cell, deleting the card templates.
+- Voice stays AI. Nothing is published until Main confirms.
