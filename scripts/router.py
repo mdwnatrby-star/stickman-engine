@@ -86,7 +86,8 @@ class Router:
                         except Exception:pass
                 m=re.search(r'retry in (\d+(?:\.\d+)?) ?s',raw or '')
                 if ra is None and m:ra=int(float(m.group(1)))+1
-                last='%s HTTP %s'%(p['name'],status)
+                last='%s HTTP %s %s'%(p['name'],status,re.sub(r'\s+',' ',(raw or '')[:220]))
+                if len(self.providers)==1 and status in(400,404,422):raise AllFailed('request rejected: '+last)   # a single-provider caller gets the real error at once instead of waiting out the budget
                 self._fail(p,'HTTP %s'%status,ra,auth=status in(400,401,403,404));continue
             try:
                 text=self._text(p,raw)
