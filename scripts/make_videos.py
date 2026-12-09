@@ -56,6 +56,7 @@ for n in range(a.count):
         if any(bad):raise SystemExit('package incomplete, factory stops and reports (it does not substitute or rewrite): '+'; '.join(json.load(open('%s/%s.json'%(AP,k))).get('why',[''])[0] for k,b in zip(('script','scenes'),bad) if b))
         if subprocess.call(['python3','scripts/approve.py','verify',d,AP]):raise SystemExit('package hashes do not match, factory stops and reports')
         stages(d,voice)   # executor: voice, render, encode, thumbnail. Exactly once, no regenerate-on-weak loop.
+        subprocess.call(['python3','scripts/floor_check.py',d])   # deterministic floor check (no LLM): duration, frames, black/frozen, audio, narrator in frame, nothing across the edge
         subprocess.call(['python3','scripts/check.py',d]);weak=[w for w in json.load(open(d+'/weak.json')) if not w.startswith('overflow')]
         json.dump({'render_measurements_flagged':weak},open(AP+'/render.json','w'),indent=1)   # recorded measurements; Main decides on hand-over
         ok=True;break
@@ -74,7 +75,10 @@ for n in range(a.count):
     _tg=', '.join(_pj.get('tags',[])) if _pj.get('ok') else 'not produced'
     _tc=('title matches script' if _pj.get('title_ok') else 'suggested title: '+(_pj.get('title_fix') or '(none)')) if _pj.get('ok') else 'not produced'
     open(d+'/publish.txt','a',encoding='utf8').write('\nPLAYLIST: %s\nTAGS: %s\nTITLE CHECK (publish cell): %s\nWEAK POINTS (recorded): scenes are model-drawn and can look uneven; AI-made script, voice and animation; claims are checked against the source by word overlap only.\n'%(_pl,_tg,_tc))
-    _sj=json.load(open(AP+'/script.json'));_rj=json.load(open(AP+'/render.json'))['render_measurements_flagged'];_blk=list(_sj.get('publish_blockers',[]))+(['render measurements flagged: '+'; '.join(_rj)] if _rj else [])+(['safety wording flags: '+', '.join(m.get('safety_flags',[]))] if m.get('safety_flags') else [])
+    _fl=json.load(open(d+'/floor.json')) if os.path.exists(d+'/floor.json') else {'ok':False,'failed':['floor check did not run']}
+    _pr=json.load(open(d+'/paint_report.json')) if os.path.exists(d+'/paint_report.json') else {}
+    open(d+'/publish.txt','a',encoding='utf8').write('\nQUALITY GATE: %s. Floor check (no LLM): %s\n'%(_pr.get('gate_mode','unknown'),'PASS' if _fl.get('ok') else 'FAIL, '+' | '.join(_fl.get('failed',[]))))
+    _sj=json.load(open(AP+'/script.json'));_rj=json.load(open(AP+'/render.json'))['render_measurements_flagged'];_blk=list(_sj.get('publish_blockers',[]))+([] if _fl.get('ok') else ['floor check failed: '+' | '.join(_fl.get('failed',[]))])+(['render measurements flagged: '+'; '.join(_rj)] if _rj else [])+(['safety wording flags: '+', '.join(m.get('safety_flags',[]))] if m.get('safety_flags') else [])
     open(d+'/publish.txt','a',encoding='utf8').write('\nHAND-OVER (recorded by the packaging step, no decision made here): publish_eligible=%s\n%s\nRecorded observations from the cells (not vetoes): %s\n'%('YES' if not _blk else 'NO, hold',' ; '.join(_blk),' | '.join(_sj.get('notes',[]))[:800]))
     open(ST+'/series.tsv','a',encoding='utf8').write('%s\t%s\t%s\n'%(day,s['id'],title))   # topic spread, read by audit.py
     topics.mark(title,ST+'/topics_done.txt');made.append((d+'/out.mp4',title,s['id']))
