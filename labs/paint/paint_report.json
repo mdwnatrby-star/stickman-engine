@@ -1,0 +1,38 @@
+{
+ "providers": [
+  "gemini:gemini-3.1-pro-preview",
+  "gemini:gemini-3.5-flash",
+  "gemini:gemini-3-flash-preview",
+  "nvidia:mistral-large-4",
+  "nvidia:nemotron-3-ultra"
+ ],
+ "scenes": [
+  {
+   "ok": true,
+   "model": "gemini:gemini-3.5-flash",
+   "attempts": 1,
+   "problems": [],
+   "idea": "A bioluminescent octopus with glowing neuron clusters floats in the dark ocean while a stick figure narrator looks up and points."
+  },
+  {
+   "ok": true,
+   "model": "gemini:gemini-3-flash-preview",
+   "attempts": 1,
+   "problems": [],
+   "idea": "A glowing pink bioluminescent octopus floats next to a ghostly blue schematic of a dog, with the number 500,000,000 pulsing above them."
+  },
+  {
+   "ok": true,
+   "model": "gemini:gemini-3-flash-preview",
+   "attempts": 1,
+   "problems": [],
+   "idea": "A glowing bioluminescent schematic of an octopus where the majority of the pink nerve nodes are clustered in the arms rather than the head."
+  }
+ ],
+ "look": {
+  "model": "gemini:gemini-3.5-flash",
+  "attempts": 1,
+  "problems": []
+ },
+ "seconds": 403
+}

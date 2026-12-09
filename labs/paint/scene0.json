@@ -1,0 +1,337 @@
+{
+ "idea": "A bioluminescent octopus with glowing neuron clusters floats in the dark ocean while a stick figure narrator looks up and points.",
+ "bg": {
+  "top": "#0A1128",
+  "bottom": "#001D3D"
+ },
+ "ground": "#051329",
+ "type": "free",
+ "els": [
+  {
+   "k": "circle",
+   "x": 420,
+   "y": 380,
+   "r": 140,
+   "fill": "#00B4D8",
+   "a": 0.12,
+   "pulse": {
+    "amp": 0.25,
+    "speed": 2
+   }
+  },
+  {
+   "k": "path",
+   "x": 420,
+   "y": 420,
+   "d": "M -40 40 Q -120 120 -180 220 Q -220 280 -160 300 Q -110 310 -100 240",
+   "fill": "none",
+   "stroke": "#023E8A",
+   "sw": 22,
+   "sway": {
+    "amp": 8,
+    "speed": 2
+   }
+  },
+  {
+   "k": "path",
+   "x": 420,
+   "y": 420,
+   "d": "M 40 40 Q 120 120 180 220 Q 220 280 160 300 Q 110 310 100 240",
+   "fill": "none",
+   "stroke": "#023E8A",
+   "sw": 22,
+   "sway": {
+    "amp": 10,
+    "speed": 1.8
+   }
+  },
+  {
+   "k": "path",
+   "x": 420,
+   "y": 420,
+   "d": "M -60 10 Q -180 30 -230 100 Q -250 160 -190 180 Q -140 190 -120 130",
+   "fill": "none",
+   "stroke": "#0077B6",
+   "sw": 20,
+   "sway": {
+    "amp": 12,
+    "speed": 2.2
+   }
+  },
+  {
+   "k": "path",
+   "x": 420,
+   "y": 420,
+   "d": "M 60 10 Q 180 30 230 100 Q 250 160 190 180 Q 140 190 120 130",
+   "fill": "none",
+   "stroke": "#0077B6",
+   "sw": 20,
+   "sway": {
+    "amp": 9,
+    "speed": 2.5
+   }
+  },
+  {
+   "k": "path",
+   "x": 420,
+   "y": 420,
+   "d": "M -30 70 Q -80 180 -110 320 Q -130 400 -70 380 Q -30 350 -50 250",
+   "fill": "none",
+   "stroke": "#00B4D8",
+   "sw": 24,
+   "sway": {
+    "amp": 15,
+    "speed": 2.1
+   }
+  },
+  {
+   "k": "path",
+   "x": 420,
+   "y": 420,
+   "d": "M 30 70 Q 80 180 110 320 Q 130 400 70 380 Q 30 350 50 250",
+   "fill": "none",
+   "stroke": "#00B4D8",
+   "sw": 24,
+   "sway": {
+    "amp": 14,
+    "speed": 1.9
+   }
+  },
+  {
+   "k": "ellipse",
+   "x": 420,
+   "y": 360,
+   "w": 220,
+   "h": 250,
+   "fill": "#00B4D8",
+   "stroke": "#E2F1F8",
+   "sw": 3,
+   "bob": {
+    "amp": 10,
+    "speed": 2
+   }
+  },
+  {
+   "k": "circle",
+   "x": 370,
+   "y": 400,
+   "r": 22,
+   "fill": "#E2F1F8",
+   "bob": {
+    "amp": 10,
+    "speed": 2
+   }
+  },
+  {
+   "k": "circle",
+   "x": 370,
+   "y": 400,
+   "r": 10,
+   "fill": "#0A1128",
+   "bob": {
+    "amp": 10,
+    "speed": 2
+   }
+  },
+  {
+   "k": "circle",
+   "x": 373,
+   "y": 397,
+   "r": 4,
+   "fill": "#FFFFFF",
+   "bob": {
+    "amp": 10,
+    "speed": 2
+   }
+  },
+  {
+   "k": "circle",
+   "x": 470,
+   "y": 400,
+   "r": 22,
+   "fill": "#E2F1F8",
+   "bob": {
+    "amp": 10,
+    "speed": 2
+   }
+  },
+  {
+   "k": "circle",
+   "x": 470,
+   "y": 400,
+   "r": 10,
+   "fill": "#0A1128",
+   "bob": {
+    "amp": 10,
+    "speed": 2
+   }
+  },
+  {
+   "k": "circle",
+   "x": 473,
+   "y": 397,
+   "r": 4,
+   "fill": "#FFFFFF",
+   "bob": {
+    "amp": 10,
+    "speed": 2
+   }
+  },
+  {
+   "k": "circle",
+   "x": 420,
+   "y": 310,
+   "r": 20,
+   "fill": "#FF487E",
+   "pulse": {
+    "amp": 0.25,
+    "speed": 4
+   },
+   "bob": {
+    "amp": 10,
+    "speed": 2
+   }
+  },
+  {
+   "k": "circle",
+   "x": 385,
+   "y": 325,
+   "r": 12,
+   "fill": "#FF487E",
+   "pulse": {
+    "amp": 0.3,
+    "speed": 3.5
+   },
+   "bob": {
+    "amp": 10,
+    "speed": 2
+   }
+  },
+  {
+   "k": "circle",
+   "x": 455,
+   "y": 325,
+   "r": 12,
+   "fill": "#FF487E",
+   "pulse": {
+    "amp": 0.3,
+    "speed": 3.5
+   },
+   "bob": {
+    "amp": 10,
+    "speed": 2
+   }
+  },
+  {
+   "k": "circle",
+   "x": 330,
+   "y": 570,
+   "r": 9,
+   "fill": "#FF487E",
+   "pulse": {
+    "amp": 0.3,
+    "speed": 5
+   }
+  },
+  {
+   "k": "circle",
+   "x": 510,
+   "y": 570,
+   "r": 9,
+   "fill": "#FF487E",
+   "pulse": {
+    "amp": 0.3,
+    "speed": 4.5
+   }
+  },
+  {
+   "k": "circle",
+   "x": 380,
+   "y": 680,
+   "r": 10,
+   "fill": "#FF487E",
+   "pulse": {
+    "amp": 0.3,
+    "speed": 4
+   }
+  },
+  {
+   "k": "circle",
+   "x": 460,
+   "y": 680,
+   "r": 10,
+   "fill": "#FF487E",
+   "pulse": {
+    "amp": 0.3,
+    "speed": 5.2
+   }
+  },
+  {
+   "k": "text",
+   "x": 590,
+   "y": 250,
+   "text": "?",
+   "size": 96,
+   "fill": "#FF487E",
+   "pulse": {
+    "amp": 0.15,
+    "speed": 3
+   },
+   "wiggle": {
+    "amp": 8,
+    "speed": 2
+   }
+  },
+  {
+   "k": "circle",
+   "x": 250,
+   "y": 650,
+   "r": 7,
+   "fill": "#E2F1F8",
+   "a": 0.4,
+   "move": {
+    "to": [
+     250,
+     530
+    ],
+    "f0": 0,
+    "f1": 1
+   }
+  },
+  {
+   "k": "circle",
+   "x": 600,
+   "y": 400,
+   "r": 10,
+   "fill": "#E2F1F8",
+   "a": 0.3,
+   "move": {
+    "to": [
+     600,
+     280
+    ],
+    "f0": 0,
+    "f1": 1
+   }
+  },
+  {
+   "k": "figure",
+   "x": 150,
+   "y": 870,
+   "s": 0.65,
+   "pose": "thinking",
+   "expr": "surprised",
+   "talk": true,
+   "keys": [
+    [
+     0,
+     "thinking"
+    ],
+    [
+     1.2,
+     "presentR"
+    ]
+   ]
+  }
+ ]
+}

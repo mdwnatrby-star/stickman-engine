@@ -1,0 +1,13 @@
+{
+ "mood": "A mysterious, bioluminescent deep-sea exploration probing the alien intelligence of the ocean depths.",
+ "staging": "The figure stands on the lower-left looking up through a dive mask, gesturing toward glowing octopus schematics floating in the dark water.",
+ "motion": "Fluid underwater floating with smooth drifts and pulsing bioluminescent glows.",
+ "bg_top": "#0A1128",
+ "bg_bottom": "#001D3D",
+ "ink": "#E2F1F8",
+ "accent": "#FF487E",
+ "shirt": "#FFB703",
+ "cap": "#000814",
+ "ground": "#051329",
+ "camera": 0
+}
