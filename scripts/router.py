@@ -95,7 +95,7 @@ class Router:
         if retry_after is not None:d=float(retry_after)
         elif auth:d=self.cd.get('auth_s',900)
         else:d=min(self.cd.get('max_s',300),self.cd.get('base_s',5)*2**n)+self.rnd.random()*2
-        self.dead[p['name']]=self.clock()+d;self.log('%s failed (%s), cooldown %.0fs'%(p['name'],why,d))
+        self.dead[p['name']]=self.clock()+d;self.log('%s failed (%s), cooldown %.0fs, prompt ~%d tok'%(p['name'],why,d,getattr(self,'last_tok',0)))
     def chat(self,messages,json_mode=True,validate=None):
         """messages: [{'role':'system'|'user'|'assistant','content':...}], the full conversation. Returns (text, provider_name).
         validate(text) may raise to reject an answer (counts as that provider failing); the next provider gets the same history."""
@@ -107,7 +107,7 @@ class Router:
                 if w<=0:break   # hard cap: never wait past the budget
                 if self.max_wait is not None and w>self.max_wait:raise AllFailed('every provider is cooling down for %ds, longer than the %ds wait cap, so this attempt gives up instead of sleeping through the budget: %s'%(w,self.max_wait,last))
                 self.log('all providers cooling down, waiting %ds'%w);self.sleep(max(w,1));continue
-            p=live[0];t0=self.clock()
+            p=live[0];t0=self.clock();self.last_tok=sum(len(str(m.get('content',''))) for m in messages)//4   # rough token count of what we send, so a slow call can be told apart from a big one
             try:url,body,hdr=self._request(p,messages,json_mode)
             except Exception as e:self._fail(p,'request build %s'%e,auth=True);continue
             try:status,raw,rh=self.tr(url,body,hdr,self.timeout)
@@ -132,6 +132,6 @@ class Router:
             except Exception as e:
                 last='%s bad answer: %s'%(p['name'],str(e)[:80]);self._fail(p,last);continue
             self.fails.pop(p['name'],None);self.calls.append(p['name'])
-            self.log('%s answered in %.1fs (model %s, %d messages resent in full)'%(p['name'],self.clock()-t0,p['model'],len(messages)))
+            self.log('%s answered in %.1fs (model %s, %d messages resent in full, prompt ~%d tok)'%(p['name'],self.clock()-t0,p['model'],len(messages),self.last_tok))
             return text,p['name']
         raise AllFailed('LLM unavailable after budget: '+last)
