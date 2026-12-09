@@ -7,10 +7,39 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import router,scene_cell,look_cell
 
 import base64,subprocess,tempfile,shutil
-CRIT="""You drew scene %d of a vertical explainer video for this line: "%s"
-Here is your drawing exactly as the viewer sees it (the image; captions are laid over the bottom). Your drawing spec was:
+CRIT="""You drew scene %d of a vertical explainer video (canvas 720 wide x 1280 tall) for this line: "%s"
+Here is your drawing exactly as the viewer sees it (the image; the caption bar is laid over the bottom 280 px). Your drawing spec was:
 %s
-Look at it as a viewer would. If anything reads poorly (the subject is not recognisable at a glance, text sits on top of drawing, low contrast, the figure is lost, big empty areas), redraw it ONCE, better, keeping the same visual identity. If it already works, return it unchanged. Return ONLY the full JSON spec, same format as before: {"idea":...,"bg":...,"ground":...,"els":[...]}"""
+Programmatic facts about the spec (geometry only): %s
+Judge it as a viewer would. Defects to look for: any part of the subject cut off by the frame edge; a subject that is not recognisable at a glance; stray marks, orphan shapes or dashes; text sitting on top of drawing; low contrast; the figure lost or on the edge; big empty areas.
+Return ONLY JSON: {"defects":["short plain description of each defect, empty list if none"],"spec":{full spec in the same format as before: {"idea":...,"bg":...,"ground":...,"els":[...]}; redrawn to fix EVERY defect when there are defects, identical to the original when there are none}}"""
+
+def _bb(e):
+    k=e.get('k');s=float(e.get('s',1) or 1);x=float(e.get('x',360));y=float(e.get('y',640))
+    if k in('rect','ellipse'):w=float(e.get('w',100))*s;h=float(e.get('h',100 if k=='rect' else 60))*s;return x-w/2,y-h/2,x+w/2,y+h/2
+    if k=='circle':r=float(e.get('r',50))*s;return x-r,y-r,x+r,y+r
+    if k in('line','poly'):P=e['pts'];xs=[float(q[0]) for q in P];ys=[float(q[1]) for q in P];return min(xs),min(ys),max(xs),max(ys)
+    if k=='path':
+        d=str(e.get('d',''))
+        if re.search(r'[HhVv]',d):return None
+        n=[float(v) for v in re.findall(r'-?\d+\.?\d*',d)];xs=n[0::2];ys=n[1::2]
+        return (x+s*min(xs),y+s*min(ys),x+s*max(xs),y+s*max(ys)) if xs and ys else None
+    if k=='figure':return x-70*s,y-415*s,x+70*s,y
+    if k=='text':w=len(str(e.get('text','')))*float(e.get('size',48))*.55;return x-w/2,y-float(e.get('size',48)),x+w/2,y+10
+def bounds_problems(spec,tol=12):
+    """Cheap programmatic check: elements whose drawn extent crosses the 720x1280 frame edge. Faint (alpha<0.5) shapes and full-width backdrops are ignored. Geometry only (rotation and motion are not modelled)."""
+    out=[]
+    for j,e in enumerate(spec.get('els',[])):
+        try:
+            if float(e.get('a',1))<.5:continue
+            b=_bb(e)
+            if not b:continue
+            x0,y0,x1,y1=b
+            if e.get('k') in('rect','ellipse','circle') and (x1-x0)>=600:continue
+            for lab,v in(('left',-x0),('right',x1-720),('top',-y0),('bottom',y1-1280)):
+                if v>tol:out.append('element %d (%s) extends about %d px past the %s edge'%(j,e.get('k'),v,lab))
+        except Exception:continue
+    return out
 _RL=threading.Lock()
 LAST_ERR=[]
 def render_still(spec,line,style):
@@ -24,7 +53,7 @@ def _render_still(spec,line,style):
     f=tmp+'/build/frames/s3.9.png';b=base64.b64encode(open(f,'rb').read()).decode() if os.path.exists(f) else None
     shutil.rmtree(tmp,ignore_errors=True);return b
 def run(d,topic,lines,out_cfg=None,fake=None):
-    cfg=router.load_config();PROV=[p for p in cfg['providers'] if p.get('enabled',True) and os.environ.get(p['key_env'])]
+    cfg=router.load_config();PROV=[p for p in cfg['providers'] if p.get('enabled',True) and not p.get('critique_only') and os.environ.get(p['key_env'])]
     if fake:PROV=[{'name':'fake:stub'}]
     BUD=int(os.environ.get('PAINT_BUDGET','170'));ROUNDS=int(os.environ.get('PAINT_ROUNDS','3'))
     def R(p):
@@ -47,36 +76,42 @@ def run(d,topic,lines,out_cfg=None,fake=None):
     ctx='\nVISUAL IDENTITY of this video (decided by the art director; keep to it): mood: %s. Background %s to %s, ink %s, accent %s. Figure staging: %s. Motion style: %s.\n'%(look['mood'],look['bg_top'],look['bg_bottom'],look['ink'],look.get('accent',''),look['staging'],look['motion'])
     style={'shirt':look.get('shirt','#2F6FE4'),'cap':look.get('cap','#E5484D'),'accent':look.get('accent','#2FA66A'),'ink':look['ink'],'bg':look['bg_top'],'cam':look['camera'],'pal':0}
     scenes=[None]*len(lines);reps=[None]*len(lines)
-    GEM=[p for p in PROV if p.get('kind')=='gemini']
+    CP=[p for p in cfg['providers'] if p.get('enabled',True) and p.get('vision') and os.environ.get(p['key_env'])]+[p for p in PROV if p.get('kind')=='gemini'];CBUD=int(os.environ.get('PAINT_CRIT_BUDGET','90'))   # vision critique: NVIDIA vision model first, then Gemini
     def one(i):
         try:
             (spec,r),who=with_providers(lambda rr:(lambda sr:(sr if sr[0] else (_ for _ in ()).throw(RuntimeError(str(sr[1])[:120]))))(scene_cell.draw_scene(rr,lines,i,ctx=ctx)),i)
             spec.setdefault('bg',{'top':look['bg_top'],'bottom':look['bg_bottom']});spec['bg']=spec['bg'] or {'top':look['bg_top'],'bottom':look['bg_bottom']}
             if look.get('ground') and not spec.get('ground'):spec['ground']=look['ground']
-            crit='skipped'
-            if not fake and os.environ.get('PAINT_CRITIQUE','1')=='1' and GEM:
-                try:
-                    b=render_still(spec,lines[i],style)
-                    if b:
-                        def cr(rr):
-                            t,_w=rr.chat([{'role':'user','content':CRIT%(i,lines[i],json.dumps({k:spec[k] for k in('idea','bg','ground','els') if k in spec})[:6000]),'image':b}],json_mode=True,validate=lambda t:json.loads(re.search(r'\{.*\}',t,re.S).group(0)))
-                            return json.loads(re.search(r'\{.*\}',t,re.S).group(0))
-                        j2=None;err=[]
-                        for p in GEM[i%len(GEM):]+GEM[:i%len(GEM)]:
-                            try:j2=cr(R(p));break
-                            except Exception as e:err.append(repr(e)[:60])
-                        if j2:
-                            sp2,pr2=scene_cell.sanitize(j2)
-                            if sp2 and not any('off screen' in x or 'invalid' in x or 'out of range' in x for x in pr2):
-                                sp2['bg']=sp2.get('bg') or spec['bg'];sp2['ground']=sp2.get('ground') or spec.get('ground');spec=sp2;crit='redrawn'
-                            else:crit='kept (redraw failed technical checks)'
-                        else:crit='kept (no provider answered the critique: %s)'%'; '.join(err)[:120]
-                    else:crit='kept (could not render a still: %s)'%(LAST_ERR[0] if LAST_ERR else '')
-                except Exception as e:crit='kept (critique error %s)'%repr(e)[:80]
-            scenes[i]=spec;reps[i]={'critique':crit,'ok':True,'model':who,'attempts':r.get('attempts'),'problems':r.get('problems',[]),'idea':spec.get('idea')}
+            crit='skipped';gate=None
+            if not fake and os.environ.get('PAINT_CRITIQUE','1')=='1':
+                gate=[];crit='passed'
+                for n in range(3):   # evaluation 0, redraw, evaluation 1, redraw, evaluation 2 (max 2 redraws)
+                    bp=bounds_problems(spec)
+                    try:b=render_still(spec,lines[i],style)
+                    except Exception as e:b=None;LAST_ERR[:]=[repr(e)[:150]]
+                    if not b:gate.append('could not render a still: %s'%(LAST_ERR[0] if LAST_ERR else ''));crit='GATE FAILED';break
+                    ask=CRIT%(i,lines[i],json.dumps({k:spec[k] for k in('idea','bg','ground','els') if k in spec})[:6000],'; '.join(bp) or 'no element crosses the frame edge')
+                    j2=None;err=[]
+                    for p in CP[i%len(CP):]+CP[:i%len(CP)]:
+                        try:
+                            rr=R(p) if not p.get('vision') else router.Router(cfg={'cooldown':cfg.get('cooldown',{}),'providers':[p]},budget=CBUD)
+                            t,_w=rr.chat([{'role':'user','content':ask,'image':b}],json_mode=True,validate=lambda t:json.loads(re.search(r'\{.*\}',t,re.S).group(0)))
+                            j2=json.loads(re.search(r'\{.*\}',t,re.S).group(0));break
+                        except Exception as e:err.append('%s %s'%(p['name'],repr(e)[:50]))
+                    if not isinstance(j2,dict):gate.append('critique did not run: %s'%'; '.join(err)[:200]);crit='GATE FAILED';break
+                    dfx=[str(x)[:120] for x in (j2.get('defects') or [])]
+                    if not dfx and not bp:break
+                    if n==2:gate.append('defects remain after 2 redraws: %s'%'; '.join(dfx+bp)[:250]);crit='GATE FAILED';break
+                    sp2,pr2=scene_cell.sanitize(j2.get('spec'))
+                    if sp2 and not any('off screen' in x or 'invalid' in x or 'out of range' in x for x in pr2):
+                        sp2['bg']=sp2.get('bg') or spec['bg'];sp2['ground']=sp2.get('ground') or spec.get('ground');spec=sp2;crit='redrawn %d'%(n+1)
+                    else:gate.append('redraw %d failed technical checks'%(n+1))
+            scenes[i]=spec;reps[i]={'critique':crit,'gate':gate,'ok':True,'model':who,'attempts':r.get('attempts'),'problems':r.get('problems',[]),'idea':spec.get('idea')}
         except Exception as e:reps[i]={'ok':False,'error':str(e)[:300]}
     with cf.ThreadPoolExecutor(max_workers=max(2,len(PROV))) as ex:list(ex.map(one,range(len(lines))))
     rep['scenes']=reps;rep['seconds']=round(time.time()-t0)
+    bad=[(i,r['gate']) for i,r in enumerate(reps) if r and r.get('ok') and r.get('critique')=='GATE FAILED']
+    if bad and not any(s is None for s in scenes):rep['failed']='quality gate failed: '+'; '.join('scene %d: %s'%(i,'; '.join(g)) for i,g in bad)[:600];rep['gate_failed']=True;return None,rep
     if any(s is None for s in scenes):rep['failed']='scenes not drawn: %s'%[i for i,s in enumerate(scenes) if s is None];return None,rep
     return {'title':topic,'style':style,'scenes':scenes,'look':look},rep
 if __name__=='__main__':
@@ -91,7 +126,7 @@ if __name__=='__main__':
                 return json.dumps({'idea':'stub','bg':'#EAF0FB','els':[{'k':'ellipse','x':360,'y':500,'w':300,'h':200,'fill':'#E4572E'},{'k':'figure','x':150,'y':960,'s':.7,'pose':'point_up','expr':'happy','talk':True}]}),'fake'
         fake=F()
     spec,rep=run(d,topic,lines,fake=fake);json.dump(rep,open(d+'/paint_report.json','w'),indent=1)
-    if not spec:print('PAINT FAILED:',rep.get('failed'),flush=True);sys.exit(5)
+    if not spec:print('PAINT FAILED:',rep.get('failed'),flush=True);sys.exit(6 if rep.get('gate_failed') else 5)
     json.dump(spec['look'],open(d+'/look.json','w'),indent=1)
     open(d+'/scenes.js','w').write('const SPEC='+json.dumps({k:spec[k] for k in('title','style','scenes')})+';\n'+open('engine/templates.js').read())
     print('PAINT OK %d scenes in %ss; look: %s'%(len(lines),rep.get('seconds'),spec['look']['mood']),flush=True)
