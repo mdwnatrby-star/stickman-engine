@@ -10,43 +10,35 @@
   {
    "critique": "GATE FAILED",
    "gate": [
-    "critique did not run: nvidia:nemotron-3.5-super-vl AllFailed(\"LLM unavailable after budget: nvidia:ne; gemini:gemini-3.1-pro-preview AllFailed('LLM unavailable after budget: gemini:ge; gemini:gemini-3.5-flash AllFailed('LL"
+    "critique did not run: nvidia:nemotron-3.5-super-vl AllFailed(\"LLM unavailable after budget: nvidia:nemotron-3.5-super-vl bad answer: Expecting ',' delimiter: line 1 column 1601 (char 1600)\"); gemini:gemini-3.1-pro-preview AllFailed('LLM unavailable after budget: gemini:gemini-3.1-pro-preview HTTP 429 { \"error\":; gemini:gemini-3.5-flash AllFailed('LLM unavailable after budget: gemini:gemini-3.5-flash HTTP 429 { \"error\": { \"co; gemini:gemini-3-flash-preview AllFailed('LLM unavailable after budget: gemini:gemini-3-flash-preview HTTP 429 { "
+   ],
+   "ok": true,
+   "model": "nvidia:nemotron-3-ultra",
+   "attempts": 2,
+   "problems": [],
+   "idea": "A massive semi-transparent octopus looms in the deep with bioluminescent neurons pulsing along its eight arms, while a weightless stick figure floats left, pointing upward toward the distributed mind."
+  },
+  {
+   "critique": "GATE FAILED",
+   "gate": [
+    "critique did not run: gemini:gemini-3.1-pro-preview AllFailed('LLM unavailable after budget: gemini:gemini-3.1-pro-preview HTTP 429 { \"error\":; gemini:gemini-3.5-flash AllFailed('LLM unavailable after budget: gemini:gemini-3.5-flash HTTP 429 { \"error\": { \"co; gemini:gemini-3-flash-preview AllFailed('LLM unavailable after budget: gemini:gemini-3-flash-preview HTTP 429 { \"error\":; nvidia:nemotron-3.5-super-vl AllFailed('LLM unavailable after budget: nvidia:nemotron-3.5-super-vl bad answer: empty answer')"
    ],
    "ok": true,
    "model": "nvidia:nemotron-3-ultra",
    "attempts": 1,
    "problems": [],
-   "idea": "A large bioluminescent octopus floats in the deep, its eight arms pulsing with magenta neuron trails while a tiny stick figure hovers beside it, pointing upward in wonder at the glowing neural network"
+   "idea": "A massive translucent cyan octopus looms in the deep sea, its eight arms unfurling with pulsing neuron-glow, while a larger dog silhouette sits beside it for scale; a weightless stick figure floats ne"
   },
   {
-   "critique": "GATE FAILED",
-   "gate": [
-    "critique did not run: gemini:gemini-3.1-pro-preview AllFailed('LLM unavailable after budget: gemini:ge; gemini:gemini-3.5-flash AllFailed('LLM unavailable after budget: gemini:ge; gemini:gemini-3-flash-preview AllFailed('L"
-   ],
-   "ok": true,
-   "model": "gemini:gemini-3.5-flash",
-   "attempts": 1,
-   "problems": [],
-   "idea": "A bioluminescent octopus glowing with a 500-million neuron network is compared equally to a dog."
-  },
-  {
-   "critique": "GATE FAILED",
-   "gate": [
-    "critique did not run: gemini:gemini-3.5-flash AllFailed('LLM unavailable after budget: gemini:ge; gemini:gemini-3-flash-preview AllFailed('LLM unavailable after budget: gemini:ge; nvidia:nemotron-3.5-super-vl AllFailed('LL"
-   ],
-   "ok": true,
-   "model": "nvidia:nemotron-3-ultra",
-   "attempts": 1,
-   "problems": [],
-   "idea": "A giant bioluminescent octopus fills the upper screen, its eight arms pulsing with magenta neural pathways while its head glows faintly; a tiny stick figure floats right, pointing at the arms as a '2/"
+   "ok": false,
+   "error": "gemini:gemini-3.5-flash: AllFailed('LLM unavailable after budget: gemini:gemini-3.5-flash HTTP 429 { \"error\": { \"co; gemini:gemini-3-flash-preview: AllFailed('LLM unavailable after budget: gemini:gemini-3-flash-preview HTTP 429 { \"error\":; nvidia:mistral-large-4: AllFailed('LLM unavailable after bud"
   }
  ],
  "look": {
-  "model": "gemini:gemini-3-flash-preview",
+  "model": "nvidia:nemotron-3-ultra",
   "attempts": 1,
   "problems": []
  },
- "seconds": 1647,
- "failed": "quality gate failed: scene 0: critique did not run: nvidia:nemotron-3.5-super-vl AllFailed(\"LLM unavailable after budget: nvidia:ne; gemini:gemini-3.1-pro-preview AllFailed('LLM unavailable after budget: gemini:ge; gemini:gemini-3.5-flash AllFailed('LL; scene 1: critique did not run: gemini:gemini-3.1-pro-preview AllFailed('LLM unavailable after budget: gemini:ge; gemini:gemini-3.5-flash AllFailed('LLM unavailable after budget: gemini:ge; gemini:gemini-3-flash-preview AllFailed('L; scene 2: critique did not run: gemini:gemini-3.5-flash AllFailed('LLM unavailable after budget: gemini:ge; gemini:gemini-3-flash-previ",
- "gate_failed": true
+ "seconds": 2858,
+ "failed": "scenes not drawn: [2]"
 }
