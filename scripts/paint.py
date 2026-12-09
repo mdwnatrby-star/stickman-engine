@@ -48,19 +48,23 @@ def _defects(t):
     j=json.loads(re.search(r'\{.*\}',t,re.S).group(0));d=j.get('defects')
     if not isinstance(d,list):raise ValueError('defects is not a list')
     return [str(x)[:120] for x in d][:6]
-def critic(i,line,spec,bp,b,CP,cfg,BUD):
+def critic(i,line,spec,bp,b,CP,cfg,BUD,TOTAL=150):
     """Provider-agnostic vision critique: chain over CP (Gemini, NVIDIA vision, any other vision provider with a key). Returns (defects or None, provider name or None, errors).
     Strict JSON, defect list only; a parse failure or empty answer retries with a smaller prompt (3 prompts per provider)."""
     err=[];facts='; '.join(bp) or 'no element crosses the frame edge'
+    TEND=time.time()+TOTAL   # the whole chain is capped, not just each call: one slow provider must not eat the scene budget
     prompts=[CRIT%(i,line,json.dumps({k:spec[k] for k in('idea','bg','ground','els') if k in spec})[:6000],facts),CRIT2%(i,line,facts),CRIT3]
     for p in CP:
+        if time.time()>TEND:err.append('critique chain time cap reached (%ds), %s not tried'%(TOTAL,p['name']));break
         if DEAD.get(p['name'],0)>time.time():err.append('%s skipped (recently failing)'%p['name']);continue
         gem=p.get('kind')=='gemini'
         for k,ask in enumerate(prompts[:1] if gem else prompts):
             try:
                 _e={k:v for k,v in os.environ.items() if k!='TOPIC_BUDGET'}   # the router's deadline must be this call's, not the script writer's 900 s
-                _b=12 if gem else min(BUD,45)
-                rr=router.Router(cfg={'cooldown':cfg.get('cooldown',{}),'providers':[p]},env=_e,budget=_b,timeout=max(20,min(_b,60)))
+                _left=int(TEND-time.time())
+                if _left<8:err.append('%s not tried: critique chain time cap reached (%ds)'%(p['name'],TOTAL));break
+                _b=max(8,min(12 if gem else min(BUD,45),_left))
+                rr=router.Router(cfg={'cooldown':cfg.get('cooldown',{}),'providers':[p]},env=_e,budget=_b,timeout=max(8,min(_b,60)))
                 t,_w=rr.chat([{'role':'user','content':ask,'image':b}],json_mode=True,validate=_defects)
                 return _defects(t),p['name'],err
             except Exception as e:
@@ -112,7 +116,7 @@ def run(d,topic,lines,out_cfg=None,fake=None):
             (spec,r),who=with_providers(lambda rr:(lambda sr:(sr if sr[0] else (_ for _ in ()).throw(RuntimeError(str(sr[1])[:120]))))(scene_cell.draw_scene(rr,lines,i,ctx=ctx)),i)
             spec.setdefault('bg',{'top':look['bg_top'],'bottom':look['bg_bottom']});spec['bg']=spec['bg'] or {'top':look['bg_top'],'bottom':look['bg_bottom']}
             if look.get('ground') and not spec.get('ground'):spec['ground']=look['ground']
-            crit='skipped';gate=None;critic_by=None
+            crit='skipped';gate=None;critic_by=None;crit_s=0.0
             if not fake and os.environ.get('PAINT_CRITIQUE','1')=='1':
                 gate=[];crit='passed';T0=time.time();SB=int(os.environ.get('PAINT_SCENE_BUDGET','600'));floor_only=False   # SB: seconds of critique and redraw per scene; past it the gate fails with that reason
                 for n in range(3):   # evaluation 0, redraw, evaluation 1, redraw, evaluation 2 (max 2 redraws)
@@ -121,7 +125,7 @@ def run(d,topic,lines,out_cfg=None,fake=None):
                     try:b=render_still(spec,lines[i],style)
                     except Exception as e:b=None;LAST_ERR[:]=[repr(e)[:150]]
                     if not b:gate.append('could not render a still: %s'%(LAST_ERR[0] if LAST_ERR else ''));crit='GATE FAILED';break
-                    dfx,who_c,err=critic(i,lines[i],spec,bp,b,CP,cfg,CBUD)
+                    _c0=time.time();dfx,who_c,err=critic(i,lines[i],spec,bp,b,CP,cfg,CBUD,int(os.environ.get('PAINT_CRIT_TOTAL','150')));crit_s+=time.time()-_c0
                     if dfx is None:   # no vision critique answered: floor-only for this scene, the geometry check still drives redraws
                         floor_only=True;dfx=[];gate.append('no vision critique answered (floor-only): %s'%'; '.join(err)[-300:])
                     else:critic_by=who_c
@@ -133,7 +137,7 @@ def run(d,topic,lines,out_cfg=None,fake=None):
                         sp2['bg']=sp2.get('bg') or spec['bg'];sp2['ground']=sp2.get('ground') or spec.get('ground');spec=sp2;crit='redrawn %d'%(n+1)
                     except Exception as e:gate.append('redraw %d failed: %s'%(n+1,str(e)[:120]));crit='GATE FAILED';break
                 if crit!='GATE FAILED' and floor_only:crit='floor-only'
-            scenes[i]=spec;reps[i]={'critique':crit,'critic':critic_by,'gate':gate,'ok':True,'model':who,'attempts':r.get('attempts'),'problems':r.get('problems',[]),'idea':spec.get('idea')}
+            scenes[i]=spec;reps[i]={'critique':crit,'critic':critic_by,'critique_s':round(crit_s,1),'gate':gate,'ok':True,'model':who,'attempts':r.get('attempts'),'problems':r.get('problems',[]),'idea':spec.get('idea')}
         except Exception as e:reps[i]={'ok':False,'error':str(e)[:300]}
     with cf.ThreadPoolExecutor(max_workers=max(2,len(PROV))) as ex:list(ex.map(one,range(len(lines))))
     rep['scenes']=reps;rep['seconds']=round(time.time()-t0)
