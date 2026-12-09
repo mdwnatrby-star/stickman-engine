@@ -77,19 +77,9 @@ jobs:
           OUTAGE_WAIT: '300'
           PYTHONUNBUFFERED: '1'
         run: bash bin/make-videos --channel channel.json --count "${{ github.event.inputs.count || '1' }}" 2>&1 | sed -E 's/(key|token)=[^ &]+/\1=***/g' | tee run.log || true; grep -nE "EMERGENCY|REJECT|Traceback|SCRIPT OK|OK |FAIL|Error" run.log | tail -30; tail -25 run.log | sed -E 's/(key|token)=[^ &]+/\1=***/g'
-      - name: publish to release
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: count rendered videos (no release, nothing is made public)
         run: |
-          N=0
-          for V in $(ls videos/*/*/out.mp4 2>/dev/null); do
-            D=$(dirname "$V"); S=$(basename "$D"); TAG="v$(date -u +%Y%m%d-%H%M)-$S"
-            SRCU=$(jq -r '.source_url // ""' "$D/meta.json"); DRAFT=""
-            if jq -e '.gates.emergency' "$D/meta.json" >/dev/null 2>&1; then R="EXTRACTIVE script (sentences adapted from the Wikipedia article): NEEDS RIGHTS CHECK before publishing"; DRAFT="--draft"; else R="independently written script"; fi
-            CREDIT="Source: $SRCU (Wikipedia, text under CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/; authors are listed in the article history). Changes: shortened, rewritten for narration, animated, synthetic voice. This video is shared under CC BY-SA 4.0."
-            gh release create "$TAG" $DRAFT "$V" "$D"/publish.txt "$D"/thumb*.png --title "$TAG" --notes "gated video, unpublished. $R. $CREDIT See publish.txt" && N=$((N+1))
-          done
-          echo "releases created: $N"
+          N=$(ls videos/*/*/out.mp4 2>/dev/null | wc -l); echo "rendered videos: $N"
           [ "$N" -gt 0 ] || { echo "NO VIDEO PRODUCED, failing the run"; exit 1; }
       - name: review info (log only)
         if: always()
@@ -118,4 +108,15 @@ jobs:
             videos/**/lines.json
             videos/**/claims.txt
             videos/**/rejected.txt
+          if-no-files-found: ignore
+      - name: pre-review package (workflow artifact only, 7 days; technical pass is not approval to distribute)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: review-package
+          retention-days: 7
+          path: |
+            videos/*/*/out.mp4
+            videos/*/*/publish.txt
+            videos/*/*/thumb*.png
           if-no-files-found: ignore
