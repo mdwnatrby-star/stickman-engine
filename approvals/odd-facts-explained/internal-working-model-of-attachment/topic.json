@@ -1,0 +1,43 @@
+{
+ "stage": "topic",
+ "title": "Internal working model of attachment",
+ "article": "Internal working model of attachment",
+ "source_url": "https://en.wikipedia.org/wiki/Internal_working_model_of_attachment",
+ "hook": "How do early experiences with caregivers shape how we expect others to treat us as adults?",
+ "article_sha256": "7d1aceee81f9ca50d01f76ddaf401df3880f112d16ea86db7a9ccc175d909644",
+ "det": {
+  "article_chars": 14703,
+  "body_chars": 14604,
+  "body_sentences": 93,
+  "hook_words": [
+   "adults",
+   "caregivers",
+   "early",
+   "expect",
+   "experiences",
+   "others",
+   "shape",
+   "treat"
+  ],
+  "hook_sentences": 49,
+  "history_share": 0.01,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3.5-flash",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "Internal working model of attachment is a psychological concept that describes the development of mental representations of the self’s worthiness and expectations of others’ responses.",
+   "This model is a result of interactions with primary caregivers which become internalized, and is therefore an automatic process.",
+   "Conversely, frequent experiences of unreliability and neglect by the attachment figure foster the emergence of negative internal working models of self and others.",
+   "It guides the individual’s expectations about relationships throughout life, subsequently influencing social behavior, perception of others and development of self-esteem.",
+   "Childhood attachment directly influences our adult relationships.",
+   "In adulthood, they hold a positive model of self and others, therefore, feeling comfortable with intimacy and autonomy."
+  ],
+  "reason": "The article explains how internalized experiences with caregivers create mental models that dictate relationship expectations into adulthood."
+ },
+ "pass": true
+}

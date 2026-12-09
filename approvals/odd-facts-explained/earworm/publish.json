@@ -1,0 +1,19 @@
+{
+ "ok": true,
+ "playlist": "Brains and Habits",
+ "tags": [
+  "earworms",
+  "music",
+  "psychology",
+  "brain",
+  "memory",
+  "science",
+  "songs",
+  "loops",
+  "lady gaga",
+  "research"
+ ],
+ "title_ok": true,
+ "title_fix": "",
+ "model": "gemini:gemini-3-flash-preview"
+}
