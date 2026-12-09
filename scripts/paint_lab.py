@@ -5,7 +5,11 @@ import paint
 lines=json.load(open('labs/octopus_lines.json'));out='labs/paint';os.makedirs(out,exist_ok=True)
 spec,rep=paint.run(out,'How smart is an octopus?',lines)
 json.dump(rep,open(out+'/paint_report.json','w'),indent=1)
-if not spec:print('PAINT FAILED',rep.get('failed'));sys.exit(0)
+if not spec:   # never leave a stale sheet behind: a failed gate must not look like the previous run's frames
+    for f in ('sheet.png',)+tuple('still%d.png'%i for i in range(12))+tuple('scene%d.json'%i for i in range(12)):
+        try:os.remove(out+'/'+f)
+        except OSError:pass
+    print('PAINT FAILED',rep.get('failed'),'gate_mode',rep.get('gate_mode'));sys.exit(0)
 json.dump(spec['look'],open(out+'/look.json','w'),indent=1)
 for i,s in enumerate(spec['scenes']):json.dump(s,open('%s/scene%d.json'%(out,i),'w'),indent=1)
 n=len(lines);starts=[0.4+6*i for i in range(n)];durs=[5.5]*n
@@ -24,4 +28,4 @@ if ims:
     for i in ims:sh.paste(i,(x,0));x+=i.width
     sh.save(out+'/sheet.png')
 shutil.rmtree(out+'/build',ignore_errors=True)
-print(json.dumps({'seconds':rep.get('seconds'),'scenes':[(r or {}).get('ok') for r in rep['scenes']],'models':[(r or {}).get('model') for r in rep['scenes']]}))
+print(json.dumps({'gate_mode':rep.get('gate_mode'),'seconds':rep.get('seconds'),'scenes':[(r or {}).get('ok') for r in rep['scenes']],'models':[(r or {}).get('model') for r in rep['scenes']]}))
