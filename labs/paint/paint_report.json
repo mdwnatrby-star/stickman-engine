@@ -8,30 +8,28 @@
  ],
  "scenes": [
   {
-   "critique": "kept (could not render a still: man-engine/stickman-engine/node_modules/puppeteer-core/lib/puppeteer/api/Page.js:559:16)     at async file:///home/runner/work/stickman-engine/stickman-engine/scripts/render.mjs:9:1  Node.js v20.20.2 )",
+   "critique": "kept (could not render a still:  || file:///home/runner/work/stickman-engine/stickman-engine/node_modules/puppeteer-core/lib/puppeteer/cdp/Frame.js:194                         ? new Error(`${response.errorText} at ${url}`)                           ^  Error: net::ERR_FILE_NOT_FOUND at file:///home/runner/work/stickman-engine/stickman-engine//home/runner/work/stickman-engine/stickman-)",
+   "ok": true,
+   "model": "nvidia:nemotron-3-ultra",
+   "attempts": 1,
+   "problems": [],
+   "idea": "A giant bioluminescent octopus neural map floats in the deep sea, its eight arms glowing with magenta nerve pathways and pulsing ganglia, while a small stick figure at the bottom points up in wonder."
+  },
+  {
+   "critique": "kept (could not render a still:  || file:///home/runner/work/stickman-engine/stickman-engine/node_modules/puppeteer-core/lib/puppeteer/cdp/Frame.js:194                         ? new Error(`${response.errorText} at ${url}`)                           ^  Error: net::ERR_FILE_NOT_FOUND at file:///home/runner/work/stickman-engine/stickman-engine//home/runner/work/stickman-engine/stickman-)",
+   "ok": true,
+   "model": "nvidia:nemotron-3-ultra",
+   "attempts": 1,
+   "problems": [],
+   "idea": "A giant bioluminescent neural map of an octopus floats in the deep, its 8 arms pulsing with 500M glowing synapses; a tiny dog neural map hovers beside it for scale, while a stick figure points up in a"
+  },
+  {
+   "critique": "kept (could not render a still:  || file:///home/runner/work/stickman-engine/stickman-engine/node_modules/puppeteer-core/lib/puppeteer/cdp/Frame.js:194                         ? new Error(`${response.errorText} at ${url}`)                           ^  Error: net::ERR_FILE_NOT_FOUND at file:///home/runner/work/stickman-engine/stickman-engine//home/runner/work/stickman-engine/stickman-)",
    "ok": true,
    "model": "gemini:gemini-3-flash-preview",
    "attempts": 1,
    "problems": [],
-   "idea": "A glowing bioluminescent octopus with pulsing neural nodes floats in the deep-sea abyss, with the narrator floating nearby questioning its intelligence."
-  },
-  {
-   "critique": "kept (could not render a still: man-engine/stickman-engine/node_modules/puppeteer-core/lib/puppeteer/api/Page.js:559:16)     at async file:///home/runner/work/stickman-engine/stickman-engine/scripts/render.mjs:9:1  Node.js v20.20.2 )",
-   "ok": true,
-   "model": "nvidia:nemotron-3-ultra",
-   "attempts": 1,
-   "problems": [
-    "more than 45 elements, extra ones dropped"
-   ],
-   "idea": "A glowing bioluminescent octopus dominates the left side with pulsing neon neurons along its undulating arms, while a smaller ghostly dog mirrors it on the right; a floating narrator points at the oct"
-  },
-  {
-   "critique": "kept (could not render a still: man-engine/stickman-engine/node_modules/puppeteer-core/lib/puppeteer/api/Page.js:559:16)     at async file:///home/runner/work/stickman-engine/stickman-engine/scripts/render.mjs:9:1  Node.js v20.20.2 )",
-   "ok": true,
-   "model": "nvidia:nemotron-3-ultra",
-   "attempts": 1,
-   "problems": [],
-   "idea": "A glowing bioluminescent octopus floats in the deep sea, its eight arms pulsing with dense cyan neural clusters (2/3) while its head shows a sparse cluster (1/3); the narrator stick figure points to t"
+   "idea": "A giant glowing diagram of an octopus head and arms, where the arms are filled with intense magenta neural networks while the head has a much smaller cluster."
   }
  ],
  "look": {
@@ -39,5 +37,5 @@
   "attempts": 1,
   "problems": []
  },
- "seconds": 705
+ "seconds": 816
 }

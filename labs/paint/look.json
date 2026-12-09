@@ -1,13 +1,13 @@
 {
- "mood": "A glowing bioluminescent deep-sea abyss where organic intelligence meets neon neuro-mapping.",
- "staging": "The narrator floats weightlessly in the center of the frame, surrounded by glowing orbital diagrams of neural pathways that pulse like jellyfish.",
- "motion": "Constant gentle sway with liquid, easing transitions that mimic the undulation of water.",
+ "mood": "A mysterious, bioluminescent deep-sea laboratory vibe where neural pathways glow against the dark abyss.",
+ "staging": "The figure stands at the center-bottom, dwarfed by a giant glowing neural map of an octopus floating above it.",
+ "motion": "Constant gentle sway as if submerged in a slow-moving ocean current.",
  "bg_top": "#000B18",
- "bg_bottom": "#002B40",
- "ink": "#FFFFFF",
- "accent": "#00F2FF",
- "shirt": "#FF5E00",
- "cap": "#FF007F",
- "ground": null,
+ "bg_bottom": "#002B36",
+ "ink": "#E0F7FA",
+ "accent": "#FF00FF",
+ "shirt": "#005F73",
+ "cap": "#0A9396",
+ "ground": "#001219",
  "camera": 0
 }
