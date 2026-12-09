@@ -34,21 +34,18 @@ def script(d,A):
     r={'stage':'script','pass':not why,'why':why,'notes':notes,'publish_eligible':not elig,'publish_blockers':elig,'checks':chk,'lines_sha256':sha(d+'/lines.json'),'claims_sha256':sha(d+'/claims.json')}
     json.dump(r,open(A+'/script.json','w'),indent=1);return r
 def scenes(d,A):
-    import re
+    """Free-drawing package check: technical validity only (scene cell output sanitized, one scene per approved line). No type rules, no taste rules."""
+    sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import scene_cell
     s=open(d+'/scenes.js').read();spec=json.loads(s[len('const SPEC='):s.index(';\n')])
-    L=json.load(open(d+'/lines.json'));sc=spec['scenes'];why=[];ICONS=set(re.search(r'ICONS=\[(.*?)\]',open('scripts/gen.py').read(),re.S).group(1).replace("'",'').replace(' ','').replace('\n','').split(','))|{'none','star'}
-    EM=set('worried sad happy angry surprised thinking relieved smug neutral'.split());T={'hook','story','stat','step','steps','compare','duo','cta','title','timeline'}   # every type engine/templates.js can draw
+    L=json.load(open(d+'/lines.json'));sc=spec['scenes'];why=[]
     if len(sc)!=len(L):why.append('%d scenes for %d approved lines'%(len(sc),len(L)))
-    if sc and sc[0].get('type')!='hook':why.append('first scene is not a hook')
-    if sc and sc[-1].get('type')!='cta':why.append('last scene is not the pointer scene')
     for i,x in enumerate(sc):
-        if x.get('type') not in T:why.append('scene %d unknown type %s'%(i,x.get('type')))
-        if x.get('icon') and x['icon'] not in ICONS:why.append('scene %d icon %s not drawable'%(i,x['icon']))
-        if x.get('emotion') and x['emotion'] not in EM:why.append('scene %d emotion %s invalid'%(i,x['emotion']))
-        if x.get('tag') and len(x['tag'])>24:why.append('scene %d tag too long'%i)
-        if x.get('type')=='stat' and not x.get('value'):why.append('scene %d stat without value'%i)
-        if x.get('type')=='hook' and not 1<=len(x.get('words',[]))<=3:why.append('hook needs 1-3 big words')
-    types=''.join({'hook':'H','story':'S','stat':'T','step':'P','compare':'C','duo':'D','cta':'X','title':'W','timeline':'L'}.get(x.get('type'),'?') for x in sc)
+        if x.get('type')!='free':why.append('scene %d is not a free drawing (type %s)'%(i,x.get('type')))
+        else:
+            _,pr=scene_cell.sanitize(x)
+            if _ is None:why.append('scene %d invalid: %s'%(i,'; '.join(pr)[:100]))
+    if not os.path.exists(d+'/look.json'):why.append('look.json missing (no look cell output)')
+    types='F'*len(sc)
     r={'stage':'scenes','pass':not why,'why':why[:8],'checks':{'scenes':len(sc),'types':types},'scenes_sha256':sha(d+'/scenes.js'),'lines_sha256':sha(d+'/lines.json')}
     json.dump(r,open(A+'/scenes.json','w'),indent=1);return r
 def verify(d,A):
