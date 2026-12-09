@@ -65,7 +65,7 @@ def critic(i,line,spec,bp,b,CP,cfg,BUD,TOTAL=90):
                 _left=int(TEND-time.time())
                 if _left<8:err.append('%s not tried: critique chain time cap reached (%ds)'%(p['name'],TOTAL));break
                 _b=max(8,min(12 if gem else min(BUD,45),_left))
-                rr=router.Router(cfg={'cooldown':cfg.get('cooldown',{}),'providers':[p]},env=_e,budget=_b,timeout=max(8,min(_b,60)))
+                rr=router.Router(cfg={'cooldown':cfg.get('cooldown',{}),'providers':[p]},env=_e,budget=_b,timeout=max(8,min(_b,60)),max_wait=int(os.environ.get('PAINT_WAIT_CAP','20')))
                 t,_w=rr.chat([{'role':'user','content':ask,'image':b}],json_mode=True,validate=_defects)
                 return _defects(t),p['name'],err
             except Exception as e:
@@ -93,7 +93,7 @@ def run(d,topic,lines,out_cfg=None,fake=None):
     BUD=int(os.environ.get('PAINT_BUDGET','170'));ROUNDS=int(os.environ.get('PAINT_ROUNDS','3'))
     def R(p):
         if fake:return fake
-        return router.Router(cfg={'cooldown':cfg.get('cooldown',{}),'providers':[p]},budget=BUD)
+        return router.Router(cfg={'cooldown':cfg.get('cooldown',{}),'providers':[p]},budget=BUD,max_wait=int(os.environ.get('PAINT_WAIT_CAP','20')))
     DRAW_BUDGET=float(os.environ.get('PAINT_DRAW_TOTAL','600'));ORD={'ok':{},'cool':{}}
     def _order(now,start):   # learned order: the provider that answered most recently first, providers still in cooldown last; start only breaks ties
         idx={p['name']:k for k,p in enumerate(PROV)}
@@ -122,6 +122,7 @@ def run(d,topic,lines,out_cfg=None,fake=None):
                 finally:
                     if _g:_GEM.release()
         raise RuntimeError('draw capacity: all %d attempt(s) failed: %s'%(len(err),' | '.join(err)))
+    LOOK_BUDGET=float(os.environ.get('PAINT_LOOK_BUDGET','180'))   # one call for the whole video's look: if no provider answers it in this long, the run is in an outage, not drawing a hard topic
     t0=time.time();STAGE_BUDGET=float(os.environ.get('PAINT_STAGE_BUDGET','900'));STAGE_END=t0+STAGE_BUDGET   # the whole draw stage is capped, so a starved run ends with a named reject instead of the job's step timeout
     rep={'providers':[p['name'] for p in PROV],'scenes':[],'stage_budget_s':STAGE_BUDGET,'probe':{}}
     for p in PROBE:   # a probe-only provider earns its place in the chain only if one cheap call answers; otherwise it is not tried at all
@@ -132,9 +133,12 @@ def run(d,topic,lines,out_cfg=None,fake=None):
     rep['providers']=[p['name'] for p in PROV]
     look=None
     try:
-        (look,lr),who=with_providers(lambda r:look_cell.draw_look(r,topic,lines),0,STAGE_END,'draw stage budget %.0fs'%STAGE_BUDGET);rep['look']={'model':who,**lr}
+        (look,lr),who=with_providers(lambda r:look_cell.draw_look(r,topic,lines),0,min(STAGE_END,time.time()+LOOK_BUDGET),'look cell budget %.0fs'%LOOK_BUDGET);rep['look']={'model':who,**lr}
     except Exception as e:rep['look']={'error':str(e)[:800]}
-    if not look:rep['failed']='look cell could not draw';return None,rep
+    if not look:
+        if not ORD['ok']:rep['failed']='model outage: no provider answered at all during the draw stage (look cell gave up after %.0fs)'%LOOK_BUDGET;rep['outage']=True
+        else:rep['failed']='look cell could not draw'
+        return None,rep
     ctx='\nVISUAL IDENTITY of this video (decided by the art director; keep to it): mood: %s. Background %s to %s, ink %s, accent %s. Figure staging: %s. Motion style: %s.\n'%(look['mood'],look['bg_top'],look['bg_bottom'],look['ink'],look.get('accent',''),look['staging'],look['motion'])
     style={'shirt':look.get('shirt','#2F6FE4'),'cap':look.get('cap','#E5484D'),'accent':look.get('accent','#2FA66A'),'ink':look['ink'],'bg':look['bg_top'],'cam':look['camera'],'pal':0}
     scenes=[None]*len(lines);reps=[None]*len(lines)
@@ -178,7 +182,9 @@ def run(d,topic,lines,out_cfg=None,fake=None):
     if bad and not any(s is None for s in scenes):rep['failed']='quality gate failed: '+'; '.join('scene %d: %s'%(i,'; '.join(g)) for i,g in bad)[:600];rep['gate_failed']=True;return None,rep
     if any(s is None for s in scenes):
         _sb=any(r and 'draw stage budget' in str(r.get('error','')) for r in reps)
-        rep['failed']='draw capacity: scenes not drawn: %s%s; per-provider errors are in those scene entries'%([i for i,s in enumerate(scenes) if s is None],(' (draw stage budget %.0fs used up)'%STAGE_BUDGET) if _sb else ' (every provider refused or timed out)');return None,rep
+        rep['failed']='draw capacity: scenes not drawn: %s%s; per-provider errors are in those scene entries'%([i for i,s in enumerate(scenes) if s is None],(' (draw stage budget %.0fs used up)'%STAGE_BUDGET) if _sb else ' (every provider refused or timed out)')
+        if not ORD['ok']:rep['failed']='model outage: no provider answered at all during the draw stage (%s)'%rep['failed'];rep['outage']=True
+        return None,rep
     return {'title':topic,'style':style,'scenes':scenes,'look':look},rep
 if __name__=='__main__':
     d=sys.argv[1];lines=json.load(open(d+'/lines.json'));m=json.load(open(d+'/meta.json')) if os.path.exists(d+'/meta.json') else {}
@@ -191,8 +197,8 @@ if __name__=='__main__':
                 if 'Decide the visual identity' in m[0]['content']:return json.dumps({'mood':'stub','bg_top':'#102040','bg_bottom':'#203060','ink':'#FFFFFF','accent':'#FFCC00','shirt':'#2F6FE4','cap':'#E5484D','ground':None,'camera':1,'staging':'s','motion':'m'}),'fake'
                 return json.dumps({'idea':'stub','bg':'#EAF0FB','els':[{'k':'ellipse','x':360,'y':500,'w':300,'h':200,'fill':'#E4572E'},{'k':'figure','x':150,'y':960,'s':.7,'pose':'point_up','expr':'happy','talk':True}]}),'fake'
         fake=F()
-    spec,rep=run(d,topic,lines,fake=fake);json.dump(rep,open(d+'/paint_report.json','w'),indent=1)
-    if not spec:print('PAINT FAILED:',rep.get('failed'),flush=True);sys.exit(6 if rep.get('gate_failed') else 5)
+    spec,rep=run(d,topic,lines,fake=fake);rep['reasoning_answers']=sorted(set(router.REASONING_HITS));json.dump(rep,open(d+'/paint_report.json','w'),indent=1)
+    if not spec:print('PAINT FAILED:',rep.get('failed'),flush=True);sys.exit(6 if rep.get('gate_failed') else (7 if rep.get('outage') else 5))
     json.dump(spec['look'],open(d+'/look.json','w'),indent=1)
     open(d+'/scenes.js','w').write('const SPEC='+json.dumps({k:spec[k] for k in('title','style','scenes')})+';\n'+open('engine/templates.js').read())
     print('PAINT OK %d scenes in %ss; look: %s'%(len(lines),rep.get('seconds'),spec['look']['mood']),flush=True)
