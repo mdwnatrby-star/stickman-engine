@@ -44,6 +44,7 @@ def bounds_problems(spec,tol=12):
 CRIT2="""Scene %d of a vertical explainer video (720x1280) for the line: "%s". The image is the rendered frame (a caption bar covers the bottom). List its defects: subject cut off by the frame edge, subject not recognisable, stray marks or orphan dashes, text over the drawing, low contrast, figure lost. Facts: %s. Reply ONLY {"defects":["..."]} (at most 6, [] if none)."""
 CRIT3="""Does this image have visible defects (cut off at the frame edge, unrecognisable subject, stray marks, text over drawing)? Reply ONLY {"defects":["..."]}, [] if none."""
 DEAD={}   # provider name -> time until which it is skipped (it just answered 429 or nothing)
+_GEM=threading.Semaphore(max(1,int(os.environ.get('PAINT_GEMINI_CONC','1'))))   # only N Gemini calls in flight at once: the free tier's per-minute limit bites on bursts
 def _defects(t):
     j=json.loads(re.search(r'\{.*\}',t,re.S).group(0));d=j.get('defects')
     if not isinstance(d,list):raise ValueError('defects is not a list')
@@ -86,8 +87,9 @@ def _render_still(spec,line,style):
     f=tmp+'/build/frames/s3.9.png';b=base64.b64encode(open(f,'rb').read()).decode() if os.path.exists(f) else None
     shutil.rmtree(tmp,ignore_errors=True);return b
 def run(d,topic,lines,out_cfg=None,fake=None):
-    cfg=router.load_config();PROV=[p for p in cfg['providers'] if p.get('enabled',True) and not p.get('critique_only') and os.environ.get(p['key_env'])]
+    cfg=router.load_config();PROV=[p for p in cfg['providers'] if p.get('enabled',True) and not p.get('critique_only') and not p.get('probe_only') and os.environ.get(p['key_env'])]
     if fake:PROV=[{'name':'fake:stub'}]
+    PROBE=[] if fake else [p for p in cfg['providers'] if p.get('enabled',True) and p.get('probe_only') and os.environ.get(p['key_env'])]
     BUD=int(os.environ.get('PAINT_BUDGET','170'));ROUNDS=int(os.environ.get('PAINT_ROUNDS','3'))
     def R(p):
         if fake:return fake
@@ -103,23 +105,34 @@ def run(d,topic,lines,out_cfg=None,fake=None):
         m=repr(e);n=p['name']
         d=90 if 'HTTP 429' in m else (30 if 'imeout' in m else (60 if 'HTTP 4' in m or 'HTTP 5' in m else 20))
         ORD['cool'][n]=time.time()+d
-    def with_providers(fn,start,deadline=None):
+    def with_providers(fn,start,deadline=None,capmsg=None):
         err=[]
         for r in range(ROUNDS):
             order=_order(time.time(),start)
             for p in order:
-                if deadline and time.time()>deadline:raise RuntimeError('draw capacity: per-scene draw budget %.0fs used up after %d attempt(s): %s'%(DRAW_BUDGET,len(err),' | '.join(err)))
+                if deadline and time.time()>deadline:raise RuntimeError('draw capacity: %s used up after %d attempt(s): %s'%(capmsg or ('per-scene draw budget %.0fs'%DRAW_BUDGET),len(err),' | '.join(err)))
                 now=time.time();c=ORD['cool'].get(p['name'],0)
                 if c>now and any(ORD['cool'].get(q['name'],0)<=now for q in order):
                     err.append('%s: not tried, still in cooldown for another %.0fs'%(p['name'],c-now));continue
+                _g=p.get('kind')=='gemini'
+                if _g:_GEM.acquire()
                 try:
                     out=fn(R(p));ORD['ok'][p['name']]=time.time();ORD['cool'].pop(p['name'],None);return out,p['name']
                 except Exception as e:_note(p,e);err.append('%s: %s'%(p['name'],repr(e)[:200]))
+                finally:
+                    if _g:_GEM.release()
         raise RuntimeError('draw capacity: all %d attempt(s) failed: %s'%(len(err),' | '.join(err)))
-    t0=time.time();rep={'providers':[p['name'] for p in PROV],'scenes':[]}
+    t0=time.time();STAGE_BUDGET=float(os.environ.get('PAINT_STAGE_BUDGET','900'));STAGE_END=t0+STAGE_BUDGET   # the whole draw stage is capped, so a starved run ends with a named reject instead of the job's step timeout
+    rep={'providers':[p['name'] for p in PROV],'scenes':[],'stage_budget_s':STAGE_BUDGET,'probe':{}}
+    for p in PROBE:   # a probe-only provider earns its place in the chain only if one cheap call answers; otherwise it is not tried at all
+        try:
+            _t=time.time();router.Router(cfg={'cooldown':cfg.get('cooldown',{}),'providers':[p]},budget=45,timeout=40).chat([{'role':'user','content':'Reply with {"ok":true} and nothing else.'}],json_mode=True)
+            PROV=[p]+PROV;rep['probe'][p['name']]='answered in %.1fs, put in the draw chain'%(time.time()-_t)
+        except Exception as e:rep['probe'][p['name']]='not in the draw chain: %s'%(repr(e)[:160])
+    rep['providers']=[p['name'] for p in PROV]
     look=None
     try:
-        (look,lr),who=with_providers(lambda r:look_cell.draw_look(r,topic,lines),0);rep['look']={'model':who,**lr}
+        (look,lr),who=with_providers(lambda r:look_cell.draw_look(r,topic,lines),0,STAGE_END,'draw stage budget %.0fs'%STAGE_BUDGET);rep['look']={'model':who,**lr}
     except Exception as e:rep['look']={'error':str(e)[:800]}
     if not look:rep['failed']='look cell could not draw';return None,rep
     ctx='\nVISUAL IDENTITY of this video (decided by the art director; keep to it): mood: %s. Background %s to %s, ink %s, accent %s. Figure staging: %s. Motion style: %s.\n'%(look['mood'],look['bg_top'],look['bg_bottom'],look['ink'],look.get('accent',''),look['staging'],look['motion'])
@@ -128,9 +141,11 @@ def run(d,topic,lines,out_cfg=None,fake=None):
     _VP=[p for p in cfg['providers'] if p.get('enabled',True) and p.get('vision') and os.environ.get(p['key_env'])];CBUD=int(os.environ.get('PAINT_CRIT_BUDGET','90'))
     CP=[p for p in PROV if p.get('kind')=='gemini']+_VP   # critique chain: Gemini, then every vision provider we hold a key for (NVIDIA vision; any other added to providers.json with vision:true)
     def one(i):
-        DL=time.time()+DRAW_BUDGET
+        if time.time()>STAGE_END:reps[i]={'ok':False,'error':'draw capacity: draw stage budget %.0fs used up before scene %d was drawn'%(STAGE_BUDGET,i)};return
+        DL=min(time.time()+DRAW_BUDGET,STAGE_END)
+        CAP=('per-scene draw budget %.0fs'%DRAW_BUDGET) if time.time()+DRAW_BUDGET<=STAGE_END else ('draw stage budget %.0fs'%STAGE_BUDGET)
         try:
-            (spec,r),who=with_providers(lambda rr:(lambda sr:(sr if sr[0] else (_ for _ in ()).throw(RuntimeError(str(sr[1])[:120]))))(scene_cell.draw_scene(rr,lines,i,ctx=ctx)),i,DL)
+            (spec,r),who=with_providers(lambda rr:(lambda sr:(sr if sr[0] else (_ for _ in ()).throw(RuntimeError(str(sr[1])[:120]))))(scene_cell.draw_scene(rr,lines,i,ctx=ctx)),i,DL,CAP)
             spec.setdefault('bg',{'top':look['bg_top'],'bottom':look['bg_bottom']});spec['bg']=spec['bg'] or {'top':look['bg_top'],'bottom':look['bg_bottom']}
             if look.get('ground') and not spec.get('ground'):spec['ground']=look['ground']
             crit='skipped';gate=None;critic_by=None;crit_s=0.0;crit_err=[]
@@ -150,7 +165,7 @@ def run(d,topic,lines,out_cfg=None,fake=None):
                     if n==2:gate.append('defects remain after 2 redraws: %s'%'; '.join(dfx+bp)[:250]);crit='GATE FAILED';break
                     fix=ctx+'\nYOUR PREVIOUS DRAWING of this scene (JSON): %s\nA review of its rendered still found these defects: %s. Redraw the scene so every one is fixed, keep the same visual identity, keep the subject recognisable, and keep every element inside the 720x1280 frame.\n'%(json.dumps({k:spec[k] for k in('idea','bg','ground','els') if k in spec})[:5000],'; '.join(dfx+bp))
                     try:
-                        (sp2,_r2),_w2=with_providers(lambda rr:(lambda sr:(sr if sr[0] else (_ for _ in ()).throw(RuntimeError(str(sr[1])[:120]))))(scene_cell.draw_scene(rr,lines,i,ctx=fix)),i,DL)
+                        (sp2,_r2),_w2=with_providers(lambda rr:(lambda sr:(sr if sr[0] else (_ for _ in ()).throw(RuntimeError(str(sr[1])[:120]))))(scene_cell.draw_scene(rr,lines,i,ctx=fix)),i,DL,CAP)
                         sp2['bg']=sp2.get('bg') or spec['bg'];sp2['ground']=sp2.get('ground') or spec.get('ground');spec=sp2;crit='redrawn %d'%(n+1)
                     except Exception as e:gate.append('redraw %d failed: %s'%(n+1,str(e)[:120]));crit='GATE FAILED';break
                 if crit!='GATE FAILED' and floor_only:crit='floor-only'
@@ -161,7 +176,9 @@ def run(d,topic,lines,out_cfg=None,fake=None):
     rep['gate_mode']='floor-only (no vision critique answered for at least one scene)' if any(r and r.get('critique')=='floor-only' for r in reps) else ('vision critique by '+', '.join(sorted({r['critic'] for r in reps if r and r.get('critic')})) if any(r and r.get('critic') for r in reps) else 'not run')
     bad=[(i,r['gate']) for i,r in enumerate(reps) if r and r.get('ok') and r.get('critique')=='GATE FAILED']
     if bad and not any(s is None for s in scenes):rep['failed']='quality gate failed: '+'; '.join('scene %d: %s'%(i,'; '.join(g)) for i,g in bad)[:600];rep['gate_failed']=True;return None,rep
-    if any(s is None for s in scenes):rep['failed']='draw capacity: scenes not drawn: %s; every provider refused or timed out, per-provider errors are in those scene entries'%[i for i,s in enumerate(scenes) if s is None];return None,rep
+    if any(s is None for s in scenes):
+        _sb=any(r and 'draw stage budget' in str(r.get('error','')) for r in reps)
+        rep['failed']='draw capacity: scenes not drawn: %s%s; per-provider errors are in those scene entries'%([i for i,s in enumerate(scenes) if s is None],(' (draw stage budget %.0fs used up)'%STAGE_BUDGET) if _sb else ' (every provider refused or timed out)');return None,rep
     return {'title':topic,'style':style,'scenes':scenes,'look':look},rep
 if __name__=='__main__':
     d=sys.argv[1];lines=json.load(open(d+'/lines.json'));m=json.load(open(d+'/meta.json')) if os.path.exists(d+'/meta.json') else {}
