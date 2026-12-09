@@ -31,7 +31,7 @@ top=max(collections.Counter(ser).values())/len(ser) if ser else 0
 vid=[];dis=[]
 import glob,subprocess
 for pf in glob.glob(os.path.join(os.path.dirname(st.rstrip('/')) or '.','..','videos','*','*','publish.txt')):
-    t=open(pf,encoding='utf8').read();dis.append('synthetic' in t.lower() and 'Source:' in t)
+    t=open(pf,encoding='utf8').read();dis.append('made with ai (script, voice and animation)' in t.lower() and 'Source:' in t)
     mp=os.path.join(os.path.dirname(pf),'out.mp4')
     if os.path.exists(mp):
         try:vid.append(float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',mp])))
@@ -44,7 +44,7 @@ res=[('distinct scene-order skeletons',len(set(seqs)),len(set(seqs))>=0.9*len(R)
 ('highest closer repeat %.2f'%max(cl or [0]),max(cl or [0]),max(cl or [0])<0.5),
 ('largest share of one topic series %.2f (limit 0.40, no niche bias)'%top,top,top<=0.40),
 ('videos shorter than %ds (shortest profile in config/lengths.json): %d of %d'%(lens.ALL_MIN,sum(1 for v in vid if v<lens.ALL_MIN),len(vid)),0,all(v>=lens.ALL_MIN for v in vid)),
-('publish.txt with synthetic-voice disclosure and source credit: %d of %d'%(sum(dis),len(dis)),0,all(dis)),
+('publish.txt with the AI disclosure (script, voice and animation) and source credit: %d of %d'%(sum(dis),len(dis)),0,all(dis)),
 ('palettes used %s'%dict(pals),len(pals),len(pals)>=2 or len(R)<6)]
 print('BODY OF WORK, last %d videos in %s'%(len(R),st))
 for t,v,ok in res:print(('PASS ' if ok else 'FAIL ')+t)
