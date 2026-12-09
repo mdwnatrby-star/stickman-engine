@@ -110,7 +110,7 @@ jobs:
             videos/**/claims.txt
             videos/**/rejected.txt
           if-no-files-found: ignore
-      - name: pre-review package (workflow artifact only, 7 days; technical pass is not approval to distribute)
+      - name: pre-review package (workflow artifact only, 1 day; technical pass is not approval to distribute)
         if: always()
         uses: actions/upload-artifact@v4
         with:
