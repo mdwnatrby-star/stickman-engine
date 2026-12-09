@@ -88,14 +88,14 @@ const TPL={
 Object.assign(TPL,{
  compare(s,i){return (u,t,d)=>{const e=EMO[s.emotion]||EMO.thinking;
   const q1=popS(u,.3,.4),q2=popS(u,Math.min(1.1,d*.3),.4);
-  [[q1,20,'#F8D7D7','MYTH',s.left,s.licon,'cross',RED],[q2,370,'#D7F0DD','FACT',s.right,s.ricon,'check',GREEN]].forEach(([q,x,bgc,lab,txtS,ic,mark,col])=>{if(q<=0)return;X.save();X.translate(x+165,420);X.scale(q,q);X.fillStyle=bgc;rr(-165,-250,330,520,28);X.fill();txt(lab,0,-205,44,col);icon(ic,0,-60,1.0,u);
-   wrapT(txtS,13).slice(0,3).forEach((l,k)=>{const sz=fit(l,300,42);txt(l,0,70+k*52,sz,INK)});icon(mark,110,-200,.45,u);X.restore()});
-  hero(360,samFloor,.85,act(u,[[0,'idle'],[1,e[0]],[d,e[0]]]),t,{expr:e[1],gest:.5});}},
+  [[q1,20,'#F8D7D7','MYTH',s.left,s.licon,'cross',RED],[q2,370,'#D7F0DD','FACT',s.right,s.ricon,'check',GREEN]].forEach(([q,x,bgc,lab,txtS,ic,mark,col])=>{if(q<=0)return;X.save();X.translate(x+165,340);X.scale(q,q);X.fillStyle=bgc;rr(-165,-225,330,450,28);X.fill();txt(lab,0,-182,44,col);icon(ic,0,-50,.9,u);
+   wrapT(txtS,13).slice(0,3).forEach((l,k)=>{const sz=fit(l,300,42);txt(l,0,52+k*50,sz,INK)});icon(mark,110,-182,.45,u);X.restore()});
+  hero(360,samFloor,.74,act(u,[[0,'idle'],[1,e[0]],[d,e[0]]]),t,{expr:e[1],gest:.5});}},
  stat(s,i){return (u,t,d)=>{X.fillStyle='#17304f';X.fillRect(0,0,W,H);X.fillStyle='rgba(255,255,255,.06)';for(let k=0;k<8;k++)X.fillRect(0,100+k*110,W,3);
   const q=popS(u,.2,.4);const num=/^[\d.]+$/.test(s.value);const v=num?(parseFloat(s.value)*(.6+.4*eio(cl((u-.4)/1.6)))).toFixed(s.value.includes('.')?1:0):s.value;
-  if(q>0){ico(s,360,190+Math.sin(u*2)*6,.9*q,u,YEL);X.save();X.translate(360,420);X.scale(q,q);{const vs=(/^[\d.,]+$/.test(v)&&!v.includes(',')&&Math.abs(parseFloat(v))>=1000&&!(/^\d{4}$/.test(v)&&+v<=2100&&!s.unit)?Number(v).toLocaleString('en-US'):v)+(s.unit||'');txt(vs,0,0,fit(vs,640,200),YEL)};X.restore();
-   wrapT(s.label,22).slice(0,2).forEach((l,k)=>txt(l,360,545+k*60,fit(l,660,52),'#fff'))}
-  const e=EMO[s.emotion]||EMO.surprised;hero(360,samFloor+30,.62,act(u,[[0,'idle'],[1.5,e[0]],[d,e[0]]]),t,{expr:e[1],gest:.4});}},
+  if(q>0){ico(s,360,140+Math.sin(u*2)*6,.8*q,u,YEL);X.save();X.translate(360,330);X.scale(q,q);{const vs=(/^[\d.,]+$/.test(v)&&!v.includes(',')&&Math.abs(parseFloat(v))>=1000&&!(/^\d{4}$/.test(v)&&+v<=2100&&!s.unit)?Number(v).toLocaleString('en-US'):v)+(s.unit||'');txt(vs,0,0,fit(vs,640,200),YEL)};X.restore();
+   wrapT(s.label,22).slice(0,2).forEach((l,k)=>txt(l,360,445+k*58,fit(l,660,50),'#fff'))}
+  const e=EMO[s.emotion]||EMO.surprised;hero(360,samFloor,1.0,act(u,[[0,'idle'],[1.5,e[0]],[d,e[0]]]),t,{expr:e[1],gest:.4});}},
  timeline(s,i){return (u,t,d)=>{const n=s.labels.length;ftag(s.tag,360,130,u,.2,INK,'#fff',44);
   const xs=s.labels.map((_,k)=>n==1?360:100+k*(520/(n-1)));X.strokeStyle=INK;X.lineWidth=10;X.beginPath();X.moveTo(xs[0],400);X.lineTo(xs[n-1],400);X.stroke();
   xs.forEach((x,k)=>{const on=k<=s.idx;const q=k==s.idx?popS(u,.3,.4):1;X.save();X.translate(x,400);X.scale(on?q:1,on?q:1);X.fillStyle=on?STY.accent:'#fff';X.strokeStyle=INK;X.lineWidth=8;X.beginPath();X.arc(0,0,30,0,7);X.fill();X.stroke();txt(String(k+1),0,2,36,on?'#fff':INK);X.restore();
