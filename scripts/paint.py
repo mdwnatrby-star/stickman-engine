@@ -93,7 +93,7 @@ def run(d,topic,lines,out_cfg=None,fake=None):
     BUD=int(os.environ.get('PAINT_BUDGET','170'));ROUNDS=int(os.environ.get('PAINT_ROUNDS','3'))
     def R(p):
         if fake:return fake
-        return router.Router(cfg={'cooldown':cfg.get('cooldown',{}),'providers':[p]},budget=BUD,max_wait=int(os.environ.get('PAINT_WAIT_CAP','20')))
+        return router.Router(cfg={'cooldown':cfg.get('cooldown',{}),'providers':[p]},budget=BUD,max_wait=int(os.environ.get('PAINT_WAIT_CAP','20')),timeout=int(os.environ.get('PAINT_HTTP_TIMEOUT','120')))
     DRAW_BUDGET=float(os.environ.get('PAINT_DRAW_TOTAL','600'));ORD={'ok':{},'cool':{}}
     def _order(now,start):   # learned order: the provider that answered most recently first, providers still in cooldown last; start only breaks ties
         idx={p['name']:k for k,p in enumerate(PROV)}
