@@ -41,7 +41,7 @@ class Router:
     def _request(self,p,messages,json_mode):
         key=self.env[p['key_env']]
         if p['kind']=='gemini':
-            contents=[{'role':'model' if m['role']=='assistant' else 'user','parts':[{'text':m['content']}]} for m in messages if m['role']!='system']
+            contents=[{'role':'model' if m['role']=='assistant' else 'user','parts':[{'text':m['content']}]+([{'inline_data':{'mime_type':'image/png','data':m['image']}}] if m.get('image') else [])} for m in messages if m['role']!='system']   # optional base64 png on a message: only the gemini kind sends it
             body={'contents':contents}
             sysm=[m['content'] for m in messages if m['role']=='system']
             if sysm:body['systemInstruction']={'parts':[{'text':'\n'.join(sysm)}]}
