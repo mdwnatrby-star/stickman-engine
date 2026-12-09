@@ -8,34 +8,45 @@
  ],
  "scenes": [
   {
-   "critique": "kept (no provider answered the critique: AllFailed('LLM unavailable after budget: gemini:gemini-3.1-p; AllFailed('LLM unavailable after budget: gemini:gemini-3.5)",
+   "critique": "GATE FAILED",
+   "gate": [
+    "critique did not run: nvidia:nemotron-3.5-super-vl AllFailed(\"LLM unavailable after budget: nvidia:ne; gemini:gemini-3.1-pro-preview AllFailed('LLM unavailable after budget: gemini:ge; gemini:gemini-3.5-flash AllFailed('LL"
+   ],
+   "ok": true,
+   "model": "nvidia:nemotron-3-ultra",
+   "attempts": 1,
+   "problems": [],
+   "idea": "A large bioluminescent octopus floats in the deep, its eight arms pulsing with magenta neuron trails while a tiny stick figure hovers beside it, pointing upward in wonder at the glowing neural network"
+  },
+  {
+   "critique": "GATE FAILED",
+   "gate": [
+    "critique did not run: gemini:gemini-3.1-pro-preview AllFailed('LLM unavailable after budget: gemini:ge; gemini:gemini-3.5-flash AllFailed('LLM unavailable after budget: gemini:ge; gemini:gemini-3-flash-preview AllFailed('L"
+   ],
    "ok": true,
    "model": "gemini:gemini-3.5-flash",
    "attempts": 1,
    "problems": [],
-   "idea": "A glowing octopus floats in a deep ocean surrounded by bioluminescent neural nodes while the narrator wonders where its neurons are."
+   "idea": "A bioluminescent octopus glowing with a 500-million neuron network is compared equally to a dog."
   },
   {
-   "critique": "kept (no provider answered the critique: AllFailed('LLM unavailable after budget: gemini:gemini-3.5-f; AllFailed('LLM unavailable after budget: gemini:gemini-3-f)",
+   "critique": "GATE FAILED",
+   "gate": [
+    "critique did not run: gemini:gemini-3.5-flash AllFailed('LLM unavailable after budget: gemini:ge; gemini:gemini-3-flash-preview AllFailed('LLM unavailable after budget: gemini:ge; nvidia:nemotron-3.5-super-vl AllFailed('LL"
+   ],
    "ok": true,
    "model": "nvidia:nemotron-3-ultra",
    "attempts": 1,
    "problems": [],
-   "idea": "A large glowing octopus with bioluminescent neural pathways on its tentacles floats beside a smaller dog silhouette, with '500M' label between them, while a diver figure gestures from the corner."
-  },
-  {
-   "critique": "redrawn",
-   "ok": true,
-   "model": "nvidia:nemotron-3-ultra",
-   "attempts": 1,
-   "problems": [],
-   "idea": "A large glowing octopus floats in the deep sea with bioluminescent neural pathways pulsing along its eight arms, while its head remains dim; a small diver in the lower right gestures toward the bright"
+   "idea": "A giant bioluminescent octopus fills the upper screen, its eight arms pulsing with magenta neural pathways while its head glows faintly; a tiny stick figure floats right, pointing at the arms as a '2/"
   }
  ],
  "look": {
-  "model": "gemini:gemini-3.5-flash",
+  "model": "gemini:gemini-3-flash-preview",
   "attempts": 1,
   "problems": []
  },
- "seconds": 1005
+ "seconds": 1647,
+ "failed": "quality gate failed: scene 0: critique did not run: nvidia:nemotron-3.5-super-vl AllFailed(\"LLM unavailable after budget: nvidia:ne; gemini:gemini-3.1-pro-preview AllFailed('LLM unavailable after budget: gemini:ge; gemini:gemini-3.5-flash AllFailed('LL; scene 1: critique did not run: gemini:gemini-3.1-pro-preview AllFailed('LLM unavailable after budget: gemini:ge; gemini:gemini-3.5-flash AllFailed('LLM unavailable after budget: gemini:ge; gemini:gemini-3-flash-preview AllFailed('L; scene 2: critique did not run: gemini:gemini-3.5-flash AllFailed('LLM unavailable after budget: gemini:ge; gemini:gemini-3-flash-previ",
+ "gate_failed": true
 }
