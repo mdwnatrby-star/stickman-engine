@@ -114,7 +114,7 @@ Every spoken line must state at least one concrete fact taken from the source (a
 %s"""
 CACHE=os.environ.get('LLM_CACHE','.cache/llm')   # inside the repo dir (gitignored), survives /tmp cleaning and reruns
 import router as _router
-try:ROUTER=_router.Router(budget=1200)
+try:ROUTER=_router.Router(budget=1200,timeout=int(os.environ.get('WRITER_HTTP_TIMEOUT','300')))   # the writer's prompt is the article plus the rules; a reasoning model on it can pass 120s (12:00 UTC run died on that)
 except _router.AllFailed as _e:ROUTER=None;print('router: no provider key set; only the extractive floor can run',flush=True)
 #   # config/providers.json: ordered providers, failover with full history, per-provider cooldown (scripts/router.py)
 def ask(prompt):
