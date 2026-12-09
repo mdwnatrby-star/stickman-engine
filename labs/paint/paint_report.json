@@ -8,26 +8,26 @@
  ],
  "scenes": [
   {
-   "critique": "GATE FAILED",
-   "gate": [
-    "critique did not run: nvidia:nemotron-3.5-super-vl AllFailed(\"LLM unavailable after budget: nvidia:nemotron-3.5-super-vl bad answer: Expecting ',' delimiter: line 1 column 1601 (char 1600)\"); gemini:gemini-3.1-pro-preview AllFailed('LLM unavailable after budget: gemini:gemini-3.1-pro-preview HTTP 429 { \"error\":; gemini:gemini-3.5-flash AllFailed('LLM unavailable after budget: gemini:gemini-3.5-flash HTTP 429 { \"error\": { \"co; gemini:gemini-3-flash-preview AllFailed('LLM unavailable after budget: gemini:gemini-3-flash-preview HTTP 429 { "
-   ],
-   "ok": true,
-   "model": "nvidia:nemotron-3-ultra",
-   "attempts": 2,
-   "problems": [],
-   "idea": "A massive semi-transparent octopus looms in the deep with bioluminescent neurons pulsing along its eight arms, while a weightless stick figure floats left, pointing upward toward the distributed mind."
-  },
-  {
-   "critique": "GATE FAILED",
-   "gate": [
-    "critique did not run: gemini:gemini-3.1-pro-preview AllFailed('LLM unavailable after budget: gemini:gemini-3.1-pro-preview HTTP 429 { \"error\":; gemini:gemini-3.5-flash AllFailed('LLM unavailable after budget: gemini:gemini-3.5-flash HTTP 429 { \"error\": { \"co; gemini:gemini-3-flash-preview AllFailed('LLM unavailable after budget: gemini:gemini-3-flash-preview HTTP 429 { \"error\":; nvidia:nemotron-3.5-super-vl AllFailed('LLM unavailable after budget: nvidia:nemotron-3.5-super-vl bad answer: empty answer')"
-   ],
+   "critique": "redrawn 1",
+   "critic": "nvidia:nemotron-3.5-super-vl",
+   "critique_s": 34.7,
+   "gate": [],
    "ok": true,
    "model": "nvidia:nemotron-3-ultra",
    "attempts": 1,
    "problems": [],
-   "idea": "A massive translucent cyan octopus looms in the deep sea, its eight arms unfurling with pulsing neuron-glow, while a larger dog silhouette sits beside it for scale; a weightless stick figure floats ne"
+   "idea": "A massive bioluminescent octopus mantle glows in the deep, eight arms unfurling with pulsing neuron nodes, a weightless stick figure floats below tethered by a cyan line, pointing up at the distribute"
+  },
+  {
+   "critique": "redrawn 1",
+   "critic": "nvidia:nemotron-3.5-super-vl",
+   "critique_s": 256.3,
+   "gate": [],
+   "ok": true,
+   "model": "nvidia:nemotron-3-ultra",
+   "attempts": 1,
+   "problems": [],
+   "idea": "A glowing octopus mantle dominates the upper deep, eight arms drifting down with pulsing neuron clusters; a small dog silhouette mirrors its scale on the left; a tethered stick figure floats in the lo"
   },
   {
    "ok": false,
@@ -39,6 +39,7 @@
   "attempts": 1,
   "problems": []
  },
- "seconds": 2858,
+ "seconds": 1693,
+ "gate_mode": "vision critique by nvidia:nemotron-3.5-super-vl",
  "failed": "scenes not drawn: [2]"
 }
