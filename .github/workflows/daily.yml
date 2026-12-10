@@ -51,6 +51,8 @@ jobs:
           curl -L -o kd/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
       - name: router tests (simulated failures)
         run: python3 scripts/test_router.py
+      - name: router wait tests (budget and cooldown caps, fake clock)
+        run: python3 scripts/test_router_wait.py
       - name: stage-1 vetting tests (fake model)
         run: python3 scripts/test_vet.py
       - name: plan refill (stage 0 proposer, stage 1 vetting)
