@@ -3,7 +3,7 @@
 The blog-fed videos quote the post's day-7 message word for word, so the post is the source of
 truth. Two things must therefore fail loudly rather than drift:
 
-  pin    record the post URL, the sha256 of its text and the exact sentence to quote
+  pin    record the post URL, the sha256 of its text and the exact sentences to quote
   check  re-fetch the post at build time; fail if the text hash moved (the post was edited)
          or if the quoted sentence is no longer in it. A video quoting a sentence the article
          no longer contains is a dead end for the viewer.
@@ -44,10 +44,11 @@ def die(msg):
 
 def cmd_pin(a):
     raw=load(a.url,a.post_file); body=text_of(raw)
-    want=norm(a.day7)
-    if want and want not in norm(body):
-        die('the sentence to quote is not in the post as fetched (%d chars), so nothing can be pinned to it: %s'%(len(norm(body)),want[:160]))
-    out={'url':a.url,'sha256':digest(body),'chars':len(norm(body)),'day7':want}
+    wants=[norm(x) for x in (a.day7 or []) if norm(x)]
+    for want in wants:
+        if want not in norm(body):
+            die('a sentence to quote is not in the post as fetched (%d chars), so nothing can be pinned to it: %s'%(len(norm(body)),want[:160]))
+    out={'url':a.url,'sha256':digest(body),'chars':len(norm(body)),'day7':wants}
     json.dump(out,open(a.out,'w',encoding='utf8'),indent=1,ensure_ascii=False)
     print('pinned %s sha256=%s chars=%d -> %s'%(a.url,out['sha256'][:16],out['chars'],a.out),flush=True)
 
@@ -56,15 +57,25 @@ def cmd_check(a):
     body=text_of(load(pin.get('url'),a.post_file)); got=digest(body)
     if got!=pin['sha256']:
         die('the post changed since the art was pinned, so the video would quote text the article no longer has.\n  pinned: %s\n  now:    %s\n  url:    %s\nRe-pin and rebuild.'%(pin['sha256'],got,pin.get('url')))
-    if pin.get('day7') and pin['day7'] not in norm(body):
-        die('the pinned sentence is no longer verbatim in the post, even though the text hash matches (whitespace-normalised): %s'%pin['day7'][:160])
-    print('post pin ok: sha256=%s, the quoted sentence is still verbatim'%got[:16],flush=True)
+    quoted=pin.get('day7') or ([pin['day7']] if isinstance(pin.get('day7'),str) else [])
+    for q in quoted:
+        if q not in norm(body):
+            die('a pinned sentence is no longer verbatim in the post, even though the text hash matches (whitespace-normalised): %s'%q[:160])
+    print('post pin ok: sha256=%s, %d quoted sentence(s) still verbatim'%(got[:16],len(quoted)),flush=True)
 
 def cmd_link(a):
     if not os.path.exists(a.publish):die('no %s to check'%a.publish)
     txt=open(a.publish,encoding='utf8').read()
     if a.url not in txt:
         die('the description does not carry the post link %s, so the video lands nowhere'%a.url)
+    frag=a.url.split('#',1)[1] if '#' in a.url else ''
+    if frag:
+        # Blogspot gives these headings no id, so a # link lands at the top of a long post and the
+        # viewer never sees the step the video handed them to. The anchor has to exist in the page.
+        page=text_of(load(a.url.split('#',1)[0],a.post_file))
+        raw=load(a.url.split('#',1)[0],a.post_file)
+        if not re.search(r'id=["\']%s["\']'%re.escape(frag),raw) and not re.search(r'name=["\']%s["\']'%re.escape(frag),raw):
+            die('the post link names the anchor #%s but the page has no element with that id, so the link would drop the viewer at the top of the post'%frag)
     if a.probe_file:
         code=int(open(a.probe_file).read().strip() or 0)
     else:
@@ -77,7 +88,7 @@ def cmd_link(a):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();sub=p.add_subparsers(dest='cmd',required=True)
-    a1=sub.add_parser('pin');a1.add_argument('--url',required=True);a1.add_argument('--day7',default='');a1.add_argument('--out',default='post.json');a1.add_argument('--post-file');a1.set_defaults(fn=cmd_pin)
+    a1=sub.add_parser('pin');a1.add_argument('--url',required=True);a1.add_argument('--day7',action='append',default=[]);a1.add_argument('--out',default='post.json');a1.add_argument('--post-file');a1.set_defaults(fn=cmd_pin)
     a2=sub.add_parser('check');a2.add_argument('--pin',default='post.json');a2.add_argument('--post-file');a2.set_defaults(fn=cmd_check)
-    a3=sub.add_parser('link');a3.add_argument('--publish',default='publish.txt');a3.add_argument('--url',required=True);a3.add_argument('--probe-file');a3.set_defaults(fn=cmd_link)
+    a3=sub.add_parser('link');a3.add_argument('--publish',default='publish.txt');a3.add_argument('--url',required=True);a3.add_argument('--probe-file');a3.add_argument('--post-file');a3.set_defaults(fn=cmd_link)
     args=p.parse_args();args.fn(args)
