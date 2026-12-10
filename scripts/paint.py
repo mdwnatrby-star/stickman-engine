@@ -122,12 +122,12 @@ def run(d,topic,lines,out_cfg=None,fake=None):
                 finally:
                     if _g:_GEM.release()
         raise RuntimeError('draw capacity: all %d attempt(s) failed: %s'%(len(err),' | '.join(err)))
-    LOOK_BUDGET=float(os.environ.get('PAINT_LOOK_BUDGET','180'))   # one call for the whole video's look: if no provider answers it in this long, the run is in an outage, not drawing a hard topic
+    LOOK_BUDGET=float(os.environ.get('PAINT_LOOK_BUDGET','600'))   # one call for the whole video's look: if no provider answers it in this long, the run is in an outage, not drawing a hard topic
     t0=time.time();STAGE_BUDGET=float(os.environ.get('PAINT_STAGE_BUDGET','900'));STAGE_END=t0+STAGE_BUDGET   # the whole draw stage is capped, so a starved run ends with a named reject instead of the job's step timeout
     rep={'providers':[p['name'] for p in PROV],'scenes':[],'stage_budget_s':STAGE_BUDGET,'probe':{}}
     for p in PROBE:   # a probe-only provider earns its place in the chain only if one cheap call answers; otherwise it is not tried at all
         try:
-            _t=time.time();router.Router(cfg={'cooldown':cfg.get('cooldown',{}),'providers':[p]},budget=45,timeout=40).chat([{'role':'user','content':'Reply with {"ok":true} and nothing else.'}],json_mode=True)
+            _t=time.time();router.Router(cfg={'cooldown':cfg.get('cooldown',{}),'providers':[p]},budget=max(1.0,min(45.0,STAGE_END-time.time())),timeout=40).chat([{'role':'user','content':'Reply with {"ok":true} and nothing else.'}],json_mode=True)
             PROV=[p]+PROV;rep['probe'][p['name']]='answered in %.1fs, put in the draw chain'%(time.time()-_t)
         except Exception as e:rep['probe'][p['name']]='not in the draw chain: %s'%(repr(e)[:160])
     rep['providers']=[p['name'] for p in PROV]

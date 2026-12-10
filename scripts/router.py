@@ -43,11 +43,16 @@ def load_config(path=None):
     return json.load(open(path or os.path.join(HERE,'..','config','providers.json')))
 class AllFailed(RuntimeError):pass
 class Router:
-    def __init__(self,cfg=None,env=None,transport=None,sleep=time.sleep,clock=time.time,log=None,budget=1200,timeout=None,seed=None,max_wait=None):
+    def __init__(self,cfg=None,env=None,transport=None,sleep=time.sleep,clock=time.time,log=None,budget=None,timeout=None,seed=None,max_wait=None,deadline=None):
         cfg=cfg or load_config();self.env=os.environ if env is None else env
         self.cd=cfg.get('cooldown',{});self.tr=transport or _default_transport;self.sleep=sleep;self.clock=clock
         self.log=log or (lambda m:print('%s router: %s'%(_ts(),m),flush=True));self.timeout=timeout or int(self.env.get('HTTP_TIMEOUT',120))
-        self.deadline=clock()+float(self.env.get('TOPIC_BUDGET',budget));self.dead={};self.fails={};self.calls=[];self.rnd=random.Random(seed)
+        # An explicit budget or deadline from the caller always wins: a per-call budget that the
+        # TOPIC_BUDGET env could silently stretch to 900s is how a 45s probe ate a whole draw stage.
+        if deadline is not None:self.deadline=float(deadline)
+        elif budget is not None:self.deadline=clock()+float(budget)
+        else:self.deadline=clock()+float(self.env.get('TOPIC_BUDGET',1200))
+        self.dead={};self.fails={};self.calls=[];self.rnd=random.Random(seed)
         self.max_wait=max_wait if max_wait is not None else (int(self.env['ROUTER_MAX_WAIT']) if self.env.get('ROUTER_MAX_WAIT') else None)
         ov={'gemini':self.env.get('GEMINI_TEXT_MODELS'),'nvidia':self.env.get('NVIDIA_TEXT_MODELS')}
         self.providers=[]
@@ -95,6 +100,8 @@ class Router:
         if retry_after is not None:d=float(retry_after)
         elif auth:d=self.cd.get('auth_s',900)
         else:d=min(self.cd.get('max_s',300),self.cd.get('base_s',5)*2**n)+self.rnd.random()*2
+        left=max(0.0,self.deadline-self.clock())   # a cooldown can never outlast the time this call has left
+        d=min(d,left)
         self.dead[p['name']]=self.clock()+d;self.log('%s failed (%s), cooldown %.0fs, prompt ~%d tok'%(p['name'],why,d,getattr(self,'last_tok',0)))
     def chat(self,messages,json_mode=True,validate=None):
         """messages: [{'role':'system'|'user'|'assistant','content':...}], the full conversation. Returns (text, provider_name).

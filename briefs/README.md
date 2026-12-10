@@ -1,4 +1,4 @@
-# Creative cells (design of 8 Dec 2026, Med's philosophy)
+# Creative cells (design of 8 Dec 2026)
 
 The factory has no decisions. Three LLM cells create and own their output. Each delivers a sealed package under approvals/<channel>/<slug>/ (files plus sha256, plus the cell's own recorded fact and rights notes). The factory (scripts/make_videos.py) checks the package is complete and unchanged, then voices, renders, encodes, packages. If something is missing it stops and reports.
 
