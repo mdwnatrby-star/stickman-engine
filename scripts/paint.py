@@ -86,6 +86,24 @@ def _render_still(spec,line,style):
     r=subprocess.run(['node','scripts/render.mjs',tmp,'stills','3.9'],env={**os.environ,'RENDER_SCALE':'1'},capture_output=True,text=True,timeout=180);LAST_ERR[:]=[((r.stdout or '')[:150]+' || '+(r.stderr or '')[:350]).replace('\n',' ')]
     f=tmp+'/build/frames/s3.9.png';b=base64.b64encode(open(f,'rb').read()).decode() if os.path.exists(f) else None
     shutil.rmtree(tmp,ignore_errors=True);return b
+def attempt_timeout(left, http_timeout):
+    """Seconds one attempt may take: never more than a third of what the scene has left."""
+    return int(max(20, min(float(http_timeout), max(0.0, float(left)) / 3.0)))
+
+
+def classify_failures(bad):
+    """Name the failure: budget, quality, or both. Returns (headline, kind, [(scene, class)])."""
+    def _is_budget(g):
+        return ('draw capacity' in g) or ('budget' in g and 'used up' in g)
+    classes = [(i, 'budget' if all(_is_budget(x) for x in g) else ('quality' if not any(_is_budget(x) for x in g) else 'mixed'))
+               for i, g in bad]
+    kinds = {c for _, c in classes}
+    head = ('draw budget exhausted' if kinds == {'budget'}
+            else 'quality gate failed' if kinds == {'quality'}
+            else 'quality gate failed, with scenes that also ran out of draw budget')
+    return head, ('budget' if kinds == {'budget'} else 'quality' if kinds == {'quality'} else 'mixed'), classes
+
+
 def run(d,topic,lines,out_cfg=None,fake=None):
     cfg=router.load_config();PROV=[p for p in cfg['providers'] if p.get('enabled',True) and not p.get('critique_only') and not p.get('probe_only') and os.environ.get(p['key_env'])]
     if fake:PROV=[{'name':'fake:stub'}]
@@ -93,8 +111,9 @@ def run(d,topic,lines,out_cfg=None,fake=None):
     BUD=int(os.environ.get('PAINT_BUDGET','170'));ROUNDS=int(os.environ.get('PAINT_ROUNDS','3'))
     def R(p):
         if fake:return fake
-        return router.Router(cfg={'cooldown':cfg.get('cooldown',{}),'providers':[p]},budget=BUD,max_wait=int(os.environ.get('PAINT_WAIT_CAP','20')),timeout=int(os.environ.get('PAINT_HTTP_TIMEOUT','120')))
+        return router.Router(cfg={'cooldown':cfg.get('cooldown',{}),'providers':[p]},budget=BUD,max_wait=int(os.environ.get('PAINT_WAIT_CAP','20')),timeout=_ATTEMPT_TIMEOUT[0] or int(os.environ.get('PAINT_HTTP_TIMEOUT','120')))
     DRAW_BUDGET=float(os.environ.get('PAINT_DRAW_TOTAL','600'));ORD={'ok':{},'cool':{}}
+    HTTP_TIMEOUT=int(os.environ.get('PAINT_HTTP_TIMEOUT','120'));_ATTEMPT_TIMEOUT=[0]   # one slow provider may not eat a third of what the scene has left
     def _order(now,start):   # learned order: the provider that answered most recently first, providers still in cooldown last; start only breaks ties
         idx={p['name']:k for k,p in enumerate(PROV)}
         def key(p):
@@ -114,6 +133,7 @@ def run(d,topic,lines,out_cfg=None,fake=None):
                 now=time.time();c=ORD['cool'].get(p['name'],0)
                 if c>now and any(ORD['cool'].get(q['name'],0)<=now for q in order):
                     err.append('%s: not tried, still in cooldown for another %.0fs'%(p['name'],c-now));continue
+                _ATTEMPT_TIMEOUT[0]=attempt_timeout(deadline-time.time(),HTTP_TIMEOUT) if deadline else HTTP_TIMEOUT
                 _g=p.get('kind')=='gemini'
                 if _g:_GEM.acquire()
                 try:
@@ -127,9 +147,17 @@ def run(d,topic,lines,out_cfg=None,fake=None):
     rep={'providers':[p['name'] for p in PROV],'scenes':[],'stage_budget_s':STAGE_BUDGET,'probe':{}}
     for p in PROBE:   # a probe-only provider earns its place in the chain only if one cheap call answers; otherwise it is not tried at all
         try:
-            _t=time.time();router.Router(cfg={'cooldown':cfg.get('cooldown',{}),'providers':[p]},budget=max(1.0,min(45.0,STAGE_END-time.time())),timeout=40).chat([{'role':'user','content':'Reply with {"ok":true} and nothing else.'}],json_mode=True)
-            PROV=[p]+PROV;rep['probe'][p['name']]='answered in %.1fs, put in the draw chain'%(time.time()-_t)
-        except Exception as e:rep['probe'][p['name']]='not in the draw chain: %s'%(repr(e)[:160])
+            _t=time.time();_pr=router.Router(cfg={'cooldown':cfg.get('cooldown',{}),'providers':[p]},budget=max(1.0,min(45.0,STAGE_END-time.time())),timeout=40)
+            _pr.chat([{'role':'user','content':'Reply with {"ok":true} and nothing else.'}],json_mode=True)
+            _ping=time.time()-_t
+            _t2=time.time();_dr=router.Router(cfg={'cooldown':cfg.get('cooldown',{}),'providers':[p]},budget=max(1.0,min(60.0,STAGE_END-time.time())),timeout=45)
+            _out,_who=_dr.chat([{'role':'user','content':'Draw one flat scene. Return ONLY JSON: {"bg":"#0b0b12","ops":[{"op":"rect","box":[100,200,400,600],"color":"#f4f4f8"}]}'}],json_mode=True)
+            import json as _j;_probe_spec=_j.loads(_out)
+            if not isinstance(_probe_spec,dict) or not _probe_spec.get('ops'):
+                raise RuntimeError('answered the ping but its throwaway draw carried no ops: %s'%str(_out)[:120])
+            PROV=[p]+PROV;rep['probe'][p['name']]='ping %.1fs, throwaway draw %.1fs with %d ops, put in the draw chain'%(_ping,time.time()-_t2,len(_probe_spec['ops']))
+        except Exception as e:rep['probe'][p['name']]='not in the draw chain: %s: %s'%(type(e).__name__,str(e)[:160])
+    for _n,_why in rep['probe'].items():print('probe-only %s: %s'%(_n,_why),flush=True)   # a probe failure with a reason beats a model silently missing
     rep['providers']=[p['name'] for p in PROV]
     look=None
     try:
@@ -179,7 +207,13 @@ def run(d,topic,lines,out_cfg=None,fake=None):
     rep['scenes']=reps;rep['seconds']=round(time.time()-t0)
     rep['gate_mode']='floor-only (no vision critique answered for at least one scene)' if any(r and r.get('critique')=='floor-only' for r in reps) else ('vision critique by '+', '.join(sorted({r['critic'] for r in reps if r and r.get('critic')})) if any(r and r.get('critic') for r in reps) else 'not run')
     bad=[(i,r['gate']) for i,r in enumerate(reps) if r and r.get('ok') and r.get('critique')=='GATE FAILED']
-    if bad and not any(s is None for s in scenes):rep['failed']='quality gate failed: '+'; '.join('scene %d: %s'%(i,'; '.join(g)) for i,g in bad)[:600];rep['gate_failed']=True;return None,rep
+    if bad and not any(s is None for s in scenes):
+        # A scene can fail because its drawings were rejected, or because the providers ran out the
+        # clock. Those are different failures with different fixes, so say which one it was.
+        head,kind,classes=classify_failures(bad)
+        rep['failed']=head+': '+'; '.join('scene %d (%s): %s'%(i,c,'; '.join(g)) for (i,g),(_i,c) in zip(bad,classes))[:600]
+        rep['failure_class']=kind
+        rep['gate_failed']=True;return None,rep
     if any(s is None for s in scenes):
         _sb=any(r and 'draw stage budget' in str(r.get('error','')) for r in reps)
         rep['failed']='draw capacity: scenes not drawn: %s%s; per-provider errors are in those scene entries'%([i for i,s in enumerate(scenes) if s is None],(' (draw stage budget %.0fs used up)'%STAGE_BUDGET) if _sb else ' (every provider refused or timed out)')

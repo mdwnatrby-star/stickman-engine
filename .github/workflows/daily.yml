@@ -53,6 +53,8 @@ jobs:
         run: python3 scripts/test_router.py
       - name: router wait tests (budget and cooldown caps, fake clock)
         run: python3 scripts/test_router_wait.py
+      - name: draw failure tests (budget vs quality, attempt timeout)
+        run: python3 scripts/test_paint_failure.py
       - name: stage-1 vetting tests (fake model)
         run: python3 scripts/test_vet.py
       - name: plan refill (stage 0 proposer, stage 1 vetting)
