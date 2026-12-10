@@ -59,4 +59,17 @@ class PostPin(unittest.TestCase):
         r=run(['link','--publish',pub,'--url','https://example.test/post','--probe-file',probe])
         self.assertEqual(r.returncode,0,r.stdout+r.stderr)
 
+    def test_anchor_missing_fails(self):
+        pub=os.path.join(self.d,'publish.txt');open(pub,'w').write('DESCRIPTION:\nRead more: https://example.test/post#day7\n')
+        probe=os.path.join(self.d,'code');open(probe,'w').write('200')
+        r=run(['link','--publish',pub,'--url','https://example.test/post#day7','--probe-file',probe,'--post-file',self.post])
+        self.assertNotEqual(r.returncode,0);self.assertIn('no element with that id',r.stdout)
+
+    def test_anchor_present_passes(self):
+        pub=os.path.join(self.d,'publish.txt');open(pub,'w').write('DESCRIPTION:\nRead more: https://example.test/post#day7\n')
+        probe=os.path.join(self.d,'code');open(probe,'w').write('200')
+        open(self.post,'w').write(POST.replace('<h1>Late invoices</h1>','<h1 id="day7">Late invoices</h1>'))
+        r=run(['link','--publish',pub,'--url','https://example.test/post#day7','--probe-file',probe,'--post-file',self.post])
+        self.assertEqual(r.returncode,0,r.stdout+r.stderr)
+
 if __name__=='__main__':unittest.main(verbosity=2)
