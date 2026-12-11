@@ -1,0 +1,39 @@
+{
+ "stage": "topic",
+ "title": "Migratory locust",
+ "article": "Migratory locust",
+ "source_url": "https://en.wikipedia.org/wiki/Migratory_locust",
+ "hook": "How does population density trigger locust phase changes?",
+ "article_sha256": "f824f15a792c7f549f6eb132094c52f9c4a3440a5f629e13507acb6837435c3a",
+ "det": {
+  "article_chars": 7243,
+  "body_chars": 6398,
+  "body_sentences": 44,
+  "hook_words": [
+   "changes",
+   "density",
+   "phase",
+   "population",
+   "trigger"
+  ],
+  "hook_sentences": 6,
+  "history_share": 0.12,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "nvidia:nemotron-3-ultra",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "It transitions between two main phenotypes in response to population density; the solitary phase and the gregarious phase.",
+   "As the density of the population increases the locust transforms progressively from the solitary phase towards the gregarious phase with intermediate phases:",
+   "The phase transition may be mediated by DNA methylation in the brain.",
+   "Expression of the DNA methyltrasferase gene Dnmt3 is high in the brain of the gregarious form, decreases in gregarious locusts when they are isolated, and increases in solitary locusts when they are crowded.",
+   "Transcriptionally, Dnmt3 is linked with phase-core transcriptional factor, hormone receptor HR3."
+  ],
+  "reason": "The article explains the density-dependent phase shift and identifies DNA methylation via Dnmt3 as a molecular mechanism."
+ },
+ "pass": true
+}
