@@ -1,0 +1,42 @@
+{
+ "stage": "topic",
+ "title": "Unethical amnesia",
+ "article": "Unethical amnesia",
+ "source_url": "https://en.wikipedia.org/wiki/Unethical_amnesia",
+ "hook": "Why do we forget our own dishonest behavior more easily than other memories?",
+ "article_sha256": "5ded840d8408947acfc567ddbbcc23232b462f293e2c88e26d3fe1c2ffa7f01f",
+ "det": {
+  "article_chars": 7262,
+  "body_chars": 7115,
+  "body_sentences": 44,
+  "hook_words": [
+   "behavior",
+   "dishonest",
+   "easily",
+   "forget",
+   "memories",
+   "our",
+   "own"
+  ],
+  "hook_sentences": 24,
+  "history_share": 0.02,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3.5-flash",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "Unethical amnesia is the tendency to forget, or recall less vividly, one's own dishonest actions compared to other types of memories.",
+   "Most individuals are thought to hold a positive moral self-concept, viewing themselves as generally honest and ethical.",
+   "When someone commits an unethical act, this self-image is threatened.",
+   "Research suggests that immoral actions create a psychological tension: while such events are often emotionally salient and therefore typically vivid, they also evoke discomfort such as guilt and shame, threatening one’s self-concept.",
+   "As a result, it has been suggested that individuals may engage in self-protective processes that reduce the clarity or accessibility of such memories, thereby helping to preserve a coherent moral self-concept.",
+   "This form of motivated forgetting is believed to help preserve an individual's positive self-image after engaging in unethical behavior."
+  ],
+  "reason": "The article explains that unethical amnesia occurs as a self-protective mechanism to reduce discomfort from cognitive dissonance and preserve a positive moral self-image."
+ },
+ "pass": true
+}
