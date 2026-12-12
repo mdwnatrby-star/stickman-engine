@@ -1,0 +1,42 @@
+{
+ "stage": "topic",
+ "title": "Shaker broom vise",
+ "article": "Shaker broom vise",
+ "source_url": "https://en.wikipedia.org/wiki/Shaker_broom_vise",
+ "hook": "How does a wooden vise turn a round bundle of bristles flat?",
+ "article_sha256": "b24a675a51803c8bbb53b978691245d063fbd5771e8b7c1876638cf13a07f563",
+ "det": {
+  "article_chars": 5045,
+  "body_chars": 4912,
+  "body_sentences": 47,
+  "hook_words": [
+   "bristles",
+   "bundle",
+   "flat",
+   "round",
+   "turn",
+   "wooden"
+  ],
+  "hook_sentences": 19,
+  "history_share": 0.03,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "The vise consists of two upright planks, one rigidly fixed to the base and the other hinged via a pair of short distance pieces.",
+   "The handle of the broom can pass between the distance pieces, the length of the handle imposing a minimum size on the fixed upright.",
+   "Illustrations on Haydenville (2015) show that there are two sets of jaws affixed to the planks.",
+   "The lower set are level with the top of the planks and are circular when closed to firmly grip the head of the broom.",
+   "Metal plates rising from the planks carry the upper set which are flat and force the broom corn flat.",
+   "The jaws are closed by a toggle mechanism operating on horizontal links from the fixed jaw and vertical hanger links from the floor.",
+   "The toggle is provided with a long wooden handle which the operator can pull down to secure the broom in the vise."
+  ],
+  "reason": "The article provides a detailed mechanical explanation of the vise's components, including its dual-jaw system and toggle mechanism, to explain how it grips and flattens broom corn."
+ },
+ "pass": true
+}
