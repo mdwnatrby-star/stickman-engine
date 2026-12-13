@@ -1,0 +1,43 @@
+{
+ "stage": "topic",
+ "title": "Human ethology",
+ "article": "Human ethology",
+ "source_url": "https://en.wikipedia.org/wiki/Human_ethology",
+ "hook": "Why do humans share universal behaviors like instincts and social hierarchies?",
+ "article_sha256": "f7c289daf512bdecb6a7a86d3a0bc052de764a485afc30851c57b68ca35c5c3e",
+ "det": {
+  "article_chars": 16678,
+  "body_chars": 12590,
+  "body_sentences": 84,
+  "hook_words": [
+   "behaviors",
+   "hierarchies",
+   "humans",
+   "instincts",
+   "like",
+   "share",
+   "social",
+   "universal"
+  ],
+  "hook_sentences": 65,
+  "history_share": 0.25,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "Humans are \"biological organisms that have evolved within a particular environmental niche\".",
+   "Intelligence, language, social attachment, aggression, and altruism are part of human nature because they \"serve or once served a purpose in the struggle of the species to survive\".",
+   "Certain fixed action patterns developed out of motivation for survival.",
+   "Invariant behavior patterns have a morphological basis, mainly in neuronal structures common to all members of a species and, depending on the kind of behavior, may also be common to a genus or family or a whole order, e.g., primates, or even to a whole class, e.g., mammals.",
+   "In such structures we can retrace and follow the evolutionary process by which the environment produced structures, especially nervous systems and brains, which generate adaptive behavior.",
+   "In organisms with a high level of organization, the processes in which the ethologist is especially interested are those genetically preprogrammed motor and perceptual processes that facilitate social interaction and communication, such as facial expression and vocalization."
+  ],
+  "reason": "The article explains that universal human behaviors are evolutionary adaptations for survival, rooted in common neuronal structures, and preprogrammed to facilitate social coordination."
+ },
+ "pass": true
+}

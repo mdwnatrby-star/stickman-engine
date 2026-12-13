@@ -1,0 +1,43 @@
+{
+ "stage": "topic",
+ "title": "Snapchat dysmorphia",
+ "article": "Snapchat dysmorphia",
+ "source_url": "https://en.wikipedia.org/wiki/Snapchat_dysmorphia",
+ "hook": "Why are social media filters driving people to get plastic surgery?",
+ "article_sha256": "911fc76cb8341f4d10c3894ac28737671f66cb459dbaea77affedfeede205f1b",
+ "det": {
+  "article_chars": 8119,
+  "body_chars": 8000,
+  "body_sentences": 42,
+  "hook_words": [
+   "driving",
+   "filters",
+   "get",
+   "media",
+   "people",
+   "plastic",
+   "social",
+   "surgery"
+  ],
+  "hook_sentences": 30,
+  "history_share": 0.01,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3.5-flash",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "The increasing availability and variety of filters used on social media apps, such as Snapchat or Instagram, allow users to edit and apply filters to their photos in an instant – unblemish the skin, narrow the nose, enlarge the eyes, and make numerous other edits to one's facial features.",
+   "These heavily edited images create unrealistic and unnatural expectations of one's appearance, showing users a \"perfected\" view of themselves.",
+   "The disconnect between one's real-life appearance and the highly altered versions of oneself manifest into body insecurity and dysmorphia.",
+   "The pressure to achieve an impossible facial appearance may be a causal factor in triggering BDD, which in turn frequently leads to seeking out cosmetic surgery.",
+   "In the past, patients would come to clinics with photos of celebrities or models they wanted to look like, but patients were now making use of their heavily edited selfies as references for their cosmetic procedures.",
+   "Based on 2022 survey results from the American Academy of Facial Plastic and Reconstructive Surgery (AAFPRS), 79% of plastic surgeons reported patients seeking improvement in their physical appearances with the desire to look better in selfies."
+  ],
+  "reason": "The article explains step by step how facial filters create unrealistic standards, driving body dysmorphia and leading people to request plastic surgeries based on their edited selfies."
+ },
+ "pass": true
+}
