@@ -1,0 +1,43 @@
+{
+ "stage": "topic",
+ "title": "Fort Worth missing trio",
+ "article": "Fort Worth missing trio",
+ "source_url": "https://en.wikipedia.org/wiki/Fort_Worth_missing_trio",
+ "hook": "Why did the massive investigation fail to find the girls?",
+ "article_sha256": "9e72465a26b1ad1602164410c518d9fed97f63e6a409903fdbf5163f40e762df",
+ "det": {
+  "article_chars": 10323,
+  "body_chars": 9907,
+  "body_sentences": 78,
+  "hook_words": [
+   "did",
+   "fail",
+   "find",
+   "girls",
+   "investigation",
+   "massive"
+  ],
+  "hook_sentences": 37,
+  "history_share": 0.04,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "The girls were presumed to be runaways by investigators.",
+   "In subsequent decades, handwriting experts across the nation, including from the Federal Bureau of Investigation (FBI), have yielded inconclusive results as to the legitimacy of the letter.",
+   "In 1979, Swaim died following a drug overdose; his death was ruled to be suicide.",
+   "Upon his death, he ordered that all of his files on the case be destroyed.",
+   "This witness could never be located by police, and the story was never verified.",
+   "Swaim had the bones compared to x-rays and dental records of the girls, but the bones belonged to a teenage boy about 15 to 17 years of age and two other females who were not any of the girls.",
+   "Thousands of leads have been followed, dozens of searches completed and hundreds of people interviewed.",
+   "All attempts to find the girls have been unsuccessful."
+  ],
+  "reason": "The investigation was hindered by early runaway assumptions, the destruction of a private investigator's files, unverified witness accounts, and the failure of forensic matches."
+ },
+ "pass": true
+}
