@@ -1,0 +1,41 @@
+{
+ "stage": "topic",
+ "title": "Structuralist theory of mythology",
+ "article": "Structuralist theory of mythology",
+ "source_url": "https://en.wikipedia.org/wiki/Structuralist_theory_of_mythology",
+ "hook": "How do hidden structures give myths their meaning?",
+ "article_sha256": "aa801f6973516a68bd1514630b4f4f1a8a2b6d9c4224d8abf75edd4a1f0d5c0a",
+ "det": {
+  "article_chars": 4173,
+  "body_chars": 4036,
+  "body_sentences": 29,
+  "hook_words": [
+   "give",
+   "hidden",
+   "meaning",
+   "myths",
+   "structures"
+  ],
+  "hook_sentences": 21,
+  "history_share": 0.03,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3.5-flash",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "The structuralist theory of mythology is a method of analyzing mythology, in which the mythology is treated as if it follows the same structure and rules as language.",
+   "Meaning is not isolated within the specific fundamental parts of the myth, but rather within the composition of these parts.",
+   "From these suggestions, he draws the conclusion that myth can be broken down into constituent units, and these units are different from the constituents of language.",
+   "Finally, unlike the constituents of language, the constituents of a myth, which he labels \"mythemes\", function as \"bundles of relations\".",
+   "Through analyzing the commonalities between the \"mythemes\" of the Oedipus story, understanding can be wrought from its categories.",
+   "Thus, a structural approach towards myths is to address all of these constituents.",
+   "Furthermore, a structural approach should account for all versions of a myth, as all versions are relevant to the function of the myth as a whole."
+  ],
+  "reason": "The article explains how structuralism breaks myths into constituent mythemes and derives meaning from the composition and relationships among these parts."
+ },
+ "pass": true
+}

@@ -1,0 +1,43 @@
+{
+ "stage": "topic",
+ "title": "Cooperative pulling paradigm",
+ "article": "Cooperative pulling paradigm",
+ "source_url": "https://en.wikipedia.org/wiki/Cooperative_pulling_paradigm",
+ "hook": "How do scientists test whether animals are truly working together?",
+ "article_sha256": "d768c2cb5ecfea13e904e53473cae32036f764036b8991995579e6f2f03d2eb5",
+ "det": {
+  "article_chars": 49570,
+  "body_chars": 48433,
+  "body_sentences": 370,
+  "hook_words": [
+   "animals",
+   "scientists",
+   "test",
+   "together",
+   "truly",
+   "whether",
+   "working"
+  ],
+  "hook_sentences": 104,
+  "history_share": 0.02,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "The cooperative pulling paradigm is an experimental design in which two or more animals pull rewards toward themselves via an apparatus that they cannot successfully operate alone.",
+   "The standard apparatus is one in which a single string or rope is threaded through loops on a movable platform.",
+   "If only one participant pulls the string, it comes loose and the platform can no longer be retrieved.",
+   "Only by pulling together in coordination can the participants be successful; success by chance is highly unlikely.",
+   "In a delay condition, the first animal has access to the apparatus before the other.",
+   "If the animal waits for its partner before pulling, this suggests an understanding of cooperation.",
+   "The subject recruits the partner (for example by opening a door) when the task requires cooperation."
+  ],
+  "reason": "The article explains the cooperative pulling paradigm and the specific experimental conditions, such as delay and recruitment, used to verify an animal's understanding of cooperation."
+ },
+ "pass": true
+}
