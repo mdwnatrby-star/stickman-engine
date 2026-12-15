@@ -1,0 +1,37 @@
+{
+ "stage": "topic",
+ "title": "Batavus genuinus",
+ "article": "Batavus genuinus",
+ "source_url": "https://en.wikipedia.org/wiki/Batavus_genuinus",
+ "hook": "Why did residents of a Dutch island have unusually sloped skulls?",
+ "article_sha256": "8cc8a8b6ef09e15ef37475bf2485943938d8e3568825fdcf0160657bb2d70253",
+ "det": {
+  "article_chars": 1354,
+  "body_chars": 1165,
+  "body_sentences": 5,
+  "hook_words": [
+   "did",
+   "dutch",
+   "island",
+   "residents",
+   "skulls",
+   "sloped",
+   "unusually"
+  ],
+  "hook_sentences": 5,
+  "history_share": 0.14,
+  "pass": false,
+  "why": [
+   "article body under 3500 chars after dropping history/reference sections",
+   "only 5 non-history sentences carry a hook keyword (need 6)"
+  ]
+ },
+ "llm": {
+  "ran": false,
+  "pass": false,
+  "why": [
+   "det check failed first"
+  ]
+ },
+ "pass": false
+}

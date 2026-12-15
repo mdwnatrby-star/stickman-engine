@@ -1,0 +1,37 @@
+{
+ "stage": "topic",
+ "title": "Fungie",
+ "article": "Fungie",
+ "source_url": "https://en.wikipedia.org/wiki/Fungie",
+ "hook": "Why is it impossible to secretly replace a wild dolphin living in an open harbor?",
+ "article_sha256": "45b3d9d5787f247a8c8c3914db6ca5f50be8332923629c605a83eeb914a85c17",
+ "det": {
+  "article_chars": 2152,
+  "body_chars": 1991,
+  "body_sentences": 14,
+  "hook_words": [
+   "dolphin",
+   "harbor",
+   "impossible",
+   "living",
+   "open",
+   "replace",
+   "secretly",
+   "wild"
+  ],
+  "hook_sentences": 9,
+  "history_share": 0.07,
+  "pass": false,
+  "why": [
+   "article body under 3500 chars after dropping history/reference sections"
+  ]
+ },
+ "llm": {
+  "ran": false,
+  "pass": false,
+  "why": [
+   "det check failed first"
+  ]
+ },
+ "pass": false
+}

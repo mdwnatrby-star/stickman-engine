@@ -1,0 +1,33 @@
+{
+ "stage": "topic",
+ "title": "Span (unit)",
+ "article": "Span (unit)",
+ "source_url": "https://en.wikipedia.org/wiki/Span_%28unit%29",
+ "hook": "How do you measure a traditional span using your hand?",
+ "article_sha256": "9fd461506e579a4263e01ac38ba6188b7fc82d3ba4ad36f52a8abc105a0fe8d4",
+ "det": {
+  "article_chars": 3865,
+  "body_chars": 2849,
+  "body_sentences": 22,
+  "hook_words": [
+   "hand",
+   "measure",
+   "traditional",
+   "using"
+  ],
+  "hook_sentences": 7,
+  "history_share": 0.26,
+  "pass": false,
+  "why": [
+   "article body under 3500 chars after dropping history/reference sections"
+  ]
+ },
+ "llm": {
+  "ran": false,
+  "pass": false,
+  "why": [
+   "det check failed first"
+  ]
+ },
+ "pass": false
+}
