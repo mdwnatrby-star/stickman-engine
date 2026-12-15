@@ -1,0 +1,41 @@
+{
+ "stage": "topic",
+ "title": "Flehmen response",
+ "article": "Flehmen response",
+ "source_url": "https://en.wikipedia.org/wiki/Flehmen_response",
+ "hook": "Why do animals curl their upper lip when sniffing scents?",
+ "article_sha256": "5035304053c3f320eecb6fafe504e26e01f39c570bdf2b24c5044ff3f12ff4f7",
+ "det": {
+  "article_chars": 7822,
+  "body_chars": 6933,
+  "body_sentences": 49,
+  "hook_words": [
+   "animals",
+   "curl",
+   "lip",
+   "scents",
+   "sniffing",
+   "upper"
+  ],
+  "hook_sentences": 19,
+  "history_share": 0.11,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "This response is characterized by the animal curling back its top lip exposing the front teeth and gums, then inhaling and holding the posture for several seconds.",
+   "The behavior facilitates the transfer of pheromones and other scents into the vomeronasal organ (VNO, or Jacobson's organ) located above the roof of the mouth via a duct which exits just behind the front teeth of the animal.",
+   "The flehmen response draws air into the vomeronasal organ (VNO), an auxiliary olfactory sense organ that is found in many animals.",
+   "This organ plays a role in the perception of certain scents and pheromones.",
+   "The primary function of the flehmen response is intra-species communication.",
+   "By transferring air containing pheromones and other scents to the VNO, animals can gather chemical 'messages'."
+  ],
+  "reason": "The article explains the physical mechanics of the flehmen response, how it transfers scents to a specialized sensory organ, and the purpose of gathering chemical messages for communication."
+ },
+ "pass": true
+}

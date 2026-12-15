@@ -1,0 +1,43 @@
+{
+ "stage": "topic",
+ "title": "Navier–Stokes equations",
+ "article": "Navier–Stokes equations",
+ "source_url": "https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations",
+ "hook": "How can one set of equations predict everything from blood flow to how airplanes fly?",
+ "article_sha256": "e6292054c2ddc347a23310f91bc0bc0bf866324d801f9749fe0b50bb34cc6fab",
+ "det": {
+  "article_chars": 46842,
+  "body_chars": 45479,
+  "body_sentences": 237,
+  "hook_words": [
+   "airplanes",
+   "blood",
+   "everything",
+   "flow",
+   "fly",
+   "one",
+   "predict",
+   "set"
+  ],
+  "hook_sentences": 97,
+  "history_share": 0.03,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3.5-flash",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "The Navier–Stokes equations mathematically express momentum balance for Newtonian fluids and make use of the conservation of mass.",
+   "They arise from applying Newton's second law to fluid motion, together with the assumption that the stress in the fluid is the sum of a diffusing viscous term (proportional to the gradient of velocity) and a pressure term—hence describing viscous flow.",
+   "The solution of the equations is a flow velocity.",
+   "It is a vector field—to every point in a fluid, at any moment in a time interval, it gives a vector whose direction and magnitude are those of the velocity of the fluid at that point in space and at that moment in time.",
+   "Once the velocity field is calculated, other quantities of interest, such as pressure or temperature, may be found using dynamical equations and relations.",
+   "In their full or simplified forms, they can assist in the design of aircraft and cars, the study of blood flow, the design of power stations, the analysis of pollution, and many other problems."
+  ],
+  "reason": "The article explains how applying physical principles like Newton's second law and mass conservation determines a fluid's velocity field and pressure, which in full or simplified forms can model diver"
+ },
+ "pass": true
+}

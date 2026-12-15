@@ -3,20 +3,21 @@
  "title": "Batavus genuinus",
  "article": "Batavus genuinus",
  "source_url": "https://en.wikipedia.org/wiki/Batavus_genuinus",
- "hook": "Why did residents of a Dutch island have unusually sloped skulls?",
+ "hook": "What actually caused people on a Dutch island to have strangely sloped skulls?",
  "article_sha256": "8cc8a8b6ef09e15ef37475bf2485943938d8e3568825fdcf0160657bb2d70253",
  "det": {
   "article_chars": 1354,
   "body_chars": 1165,
   "body_sentences": 5,
   "hook_words": [
-   "did",
+   "actually",
+   "caused",
    "dutch",
    "island",
-   "residents",
+   "people",
    "skulls",
    "sloped",
-   "unusually"
+   "strangely"
   ],
   "hook_sentences": 5,
   "history_share": 0.14,

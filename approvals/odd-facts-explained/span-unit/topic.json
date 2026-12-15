@@ -3,7 +3,7 @@
  "title": "Span (unit)",
  "article": "Span (unit)",
  "source_url": "https://en.wikipedia.org/wiki/Span_%28unit%29",
- "hook": "How do you measure a traditional span using your hand?",
+ "hook": "How do you measure a span using your own hand?",
  "article_sha256": "9fd461506e579a4263e01ac38ba6188b7fc82d3ba4ad36f52a8abc105a0fe8d4",
  "det": {
   "article_chars": 3865,
@@ -12,7 +12,7 @@
   "hook_words": [
    "hand",
    "measure",
-   "traditional",
+   "own",
    "using"
   ],
   "hook_sentences": 7,
