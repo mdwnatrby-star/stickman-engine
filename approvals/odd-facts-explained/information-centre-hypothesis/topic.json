@@ -1,0 +1,42 @@
+{
+ "stage": "topic",
+ "title": "Information centre hypothesis",
+ "article": "Information centre hypothesis",
+ "source_url": "https://en.wikipedia.org/wiki/Information_centre_hypothesis",
+ "hook": "Why do thousands of birds gather in huge roosts every night?",
+ "article_sha256": "7bf70215ec35bc5672a10583fc1e84319fc1cf3276ba32538d41521101e36abb",
+ "det": {
+  "article_chars": 17644,
+  "body_chars": 14968,
+  "body_sentences": 93,
+  "hook_words": [
+   "birds",
+   "every",
+   "gather",
+   "huge",
+   "night",
+   "roosts",
+   "thousands"
+  ],
+  "hook_sentences": 48,
+  "history_share": 0.15,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3.5-flash",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "The information centre hypothesis (ICH) is a theory that states bird species live in communal roosts primarily for the advantage of gaining information from others in the community regarding the location of unevenly distributed food resources.",
+   "They stated that birds join assemblages in order to gain information about food resources and increase foraging efficiency.",
+   "Using this strategy would allow unsuccessful birds to return to the population and gain information, often by observing behavioural differences in successful birds.",
+   "Following the exchange of knowledge, the unsuccessful individuals then follow those deemed successful back to the resource location.",
+   "The information centre hypothesis argues this behaviour is a defensive mechanism so that in the event of a sudden resource devaluation which destroys the food source, the bird would be able to obtain new resource information from other roosting individuals.",
+   "Support for the information centre hypothesis includes the idea that individuals living in groups have more resource information available, at a lower cost than finding it themselves."
+  ],
+  "reason": "The article explains that birds form communal roosts to share information about food locations, allowing unsuccessful foragers to identify and follow successful ones."
+ },
+ "pass": true
+}
