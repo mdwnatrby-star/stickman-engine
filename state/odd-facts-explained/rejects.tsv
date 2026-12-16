@@ -72,3 +72,5 @@
 2026-12-16	Lamellar armour	draw capacity: scenes not drawn: [7, 8, 9] (draw stage budget 900s used up); per-provider errors are in those scene entries; video stays unpublished (see paint_report.json)
 2026-12-16	Bayeux Tapestry	draw capacity: scenes not drawn: [6, 7, 8, 9] (draw stage budget 900s used up); per-provider errors are in those scene entries; video stays unpublished (see paint_report.json)
 2026-12-16	Riemann hypothesis	draw capacity: scenes not drawn: [2, 4, 5, 6, 7, 8] (draw stage budget 900s used up); per-provider errors are in those scene entries; video stays unpublished (see paint_report.json)
+2026-12-16	Information centre hypothesis	draw capacity: scenes not drawn: [9, 10] (draw stage budget 900s used up); per-provider errors are in those scene entries; video stays unpublished (see paint_report.json)
+2026-12-16	Web browser	draw capacity: scenes not drawn: [2, 8, 9, 10, 11, 12, 13, 14] (draw stage budget 900s used up); per-provider errors are in those scene entries; video stays unpublished (see paint_report.json)

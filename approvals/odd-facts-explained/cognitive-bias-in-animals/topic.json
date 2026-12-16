@@ -1,0 +1,42 @@
+{
+ "stage": "topic",
+ "title": "Cognitive bias in animals",
+ "article": "Cognitive bias in animals",
+ "source_url": "https://en.wikipedia.org/wiki/Cognitive_bias_in_animals",
+ "hook": "How do scientists measure whether an animal is feeling optimistic or pessimistic?",
+ "article_sha256": "ecf32160a4fadbb929d47cbeb5ae238a6aee29fe2099c5e4c57d79fc59af03ea",
+ "det": {
+  "article_chars": 6819,
+  "body_chars": 6754,
+  "body_sentences": 43,
+  "hook_words": [
+   "animal",
+   "feeling",
+   "measure",
+   "optimistic",
+   "pessimistic",
+   "scientists",
+   "whether"
+  ],
+  "hook_sentences": 17,
+  "history_share": 0.01,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "To explore cognitive bias, one might train an animal to expect that a positive event follows one stimulus and that a negative event follows another stimulus.",
+   "For example, on many trials, if the animal presses lever A after a 20 Hz tone it gets a highly desired food, but a press on lever B after a 10 Hz tone yields bland food.",
+   "The animal is then offered both levers after an intermediate test stimulus, e.g. a 15 Hz tone.",
+   "The hypothesis is that the animal's \"mood\" will bias the choice of levers after the test stimulus; if positive, it will tend to choose lever A, if negative it will tend to choose lever B.",
+   "In test trials, the bowl (empty) was placed at one of three ambiguous locations between P and N (near-positive (NP), middle (M), or near-negative (NN).",
+   "The researchers measured how quickly the dogs moved to the ambiguous locations, fast indicating anticipation of food (an 'optimistic' judgement) or more slowly (a 'pessimistic' judgement)."
+  ],
+  "reason": "The article explains the methodology of training animals with distinct stimuli and measuring their behavioral responses to ambiguous intermediate stimuli to determine mood bias."
+ },
+ "pass": true
+}

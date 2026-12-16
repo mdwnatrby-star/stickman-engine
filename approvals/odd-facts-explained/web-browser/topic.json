@@ -1,0 +1,40 @@
+{
+ "stage": "topic",
+ "title": "Web browser",
+ "article": "Web browser",
+ "source_url": "https://en.wikipedia.org/wiki/Web_browser",
+ "hook": "What actually happens when you type a website address into your browser?",
+ "article_sha256": "4a70928d18fef40c048cd8c881b8992be7d2afb647b447d7136044f292892242",
+ "det": {
+  "article_chars": 10435,
+  "body_chars": 7412,
+  "body_sentences": 57,
+  "hook_words": [
+   "actually",
+   "address",
+   "happens",
+   "type",
+   "website"
+  ],
+  "hook_sentences": 10,
+  "history_share": 0.29,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3.5-flash",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "When a user requests a web page from a particular website, the browser retrieves its files from a web server and then displays the page on the user's screen.",
+   "This process begins when the user inputs a Uniform Resource Locator (URL), such as https://en.wikipedia.org/, into the browser's address bar.",
+   "Virtually all URLs on the Web start with either http: or https: which means they are retrieved with the Hypertext Transfer Protocol (HTTP).",
+   "For secure mode (HTTPS), the connection between the browser and web server is encrypted, providing a secure and private data transfer.",
+   "Requisite materials, including text, style sheets, images, and other types of multimedia, are downloaded from the server.",
+   "Once the materials have been downloaded, the web browser's engine (also known as a layout engine or rendering engine) is responsible for converting those resources into an interactive visual representation of the page on the user's device."
+  ],
+  "reason": "The article explains the process step-by-step from entering a URL to downloading server assets and rendering the visual webpage."
+ },
+ "pass": true
+}
