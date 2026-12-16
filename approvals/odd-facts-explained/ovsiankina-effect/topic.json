@@ -1,0 +1,37 @@
+{
+ "stage": "topic",
+ "title": "Ovsiankina effect",
+ "article": "Ovsiankina effect",
+ "source_url": "https://en.wikipedia.org/wiki/Ovsiankina_effect",
+ "hook": "Why do we feel a strong urge to finish a task after being interrupted?",
+ "article_sha256": "5fa17047bb07594444b95702a1531e0668682f26c7b4e4a703dbc09ac904ed49",
+ "det": {
+  "article_chars": 2253,
+  "body_chars": 2113,
+  "body_sentences": 16,
+  "hook_words": [
+   "after",
+   "being",
+   "feel",
+   "finish",
+   "interrupted",
+   "strong",
+   "task",
+   "urge"
+  ],
+  "hook_sentences": 13,
+  "history_share": 0.06,
+  "pass": false,
+  "why": [
+   "article body under 3500 chars after dropping history/reference sections"
+  ]
+ },
+ "llm": {
+  "ran": false,
+  "pass": false,
+  "why": [
+   "det check failed first"
+  ]
+ },
+ "pass": false
+}

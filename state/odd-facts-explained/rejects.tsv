@@ -61,3 +61,8 @@
 2026-12-15	Batavus genuinus	STAGE 0/1 candidate dropped: article body under 3500 chars after dropping history/reference sections; only 5 non-history sentences carry a hook keyword (need 6); det check failed first
 2026-12-15	Dietary biology of the golden eagle	draw capacity: scenes not drawn: [5, 6, 8, 9, 10, 11] (draw stage budget 900s used up); per-provider errors are in those scene entries; video stays unpublished (see paint_report.json)
 2026-12-15	Flehmen response	draw capacity: scenes not drawn: [4, 6, 7, 8, 9] (draw stage budget 900s used up); per-provider errors are in those scene entries; video stays unpublished (see paint_report.json)
+2026-12-16	Bayeux Tapestry	STAGE 0/1 candidate dropped: only 3 non-history sentences carry a hook keyword (need 6); det check failed first
+2026-12-16	Triple-disc cuirass	STAGE 0/1 candidate dropped: article body under 3500 chars after dropping history/reference sections; det check failed first
+2026-12-16	Ovsiankina effect	STAGE 0/1 candidate dropped: article body under 3500 chars after dropping history/reference sections; det check failed first
+2026-12-16	Navier–Stokes equations	draw capacity: scenes not drawn: [5, 6, 7, 8] (draw stage budget 900s used up); per-provider errors are in those scene entries; video stays unpublished (see paint_report.json)
+2026-12-16	Intragenomic and intrauterine conflict in humans	draw budget exhausted: scene 2 (budget): redraw 2 failed: draw capacity: per-scene draw budget 600s used up after 1 attempt(s): nvidia:nemotron-3-ultra: AllFailed('every provider; video stays unpublished (see paint_report.json)

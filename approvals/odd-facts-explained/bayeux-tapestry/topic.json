@@ -1,0 +1,30 @@
+{
+ "stage": "topic",
+ "title": "Bayeux Tapestry",
+ "article": "Bayeux Tapestry",
+ "source_url": "https://en.wikipedia.org/wiki/Bayeux_Tapestry",
+ "hook": "Why is the Bayeux Tapestry not actually a tapestry?",
+ "article_sha256": "42ef3027df62220c96fcadd5fb96b9a021577174539ed46090929c11fdc4743d",
+ "det": {
+  "article_chars": 43851,
+  "body_chars": 38710,
+  "body_sentences": 239,
+  "hook_words": [
+   "actually"
+  ],
+  "hook_sentences": 3,
+  "history_share": 0.12,
+  "pass": false,
+  "why": [
+   "only 3 non-history sentences carry a hook keyword (need 6)"
+  ]
+ },
+ "llm": {
+  "ran": false,
+  "pass": false,
+  "why": [
+   "det check failed first"
+  ]
+ },
+ "pass": false
+}

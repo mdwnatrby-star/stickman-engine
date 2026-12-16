@@ -1,0 +1,45 @@
+{
+ "stage": "topic",
+ "title": "Lamellar armour",
+ "article": "Lamellar armour",
+ "source_url": "https://en.wikipedia.org/wiki/Lamellar_armour",
+ "hook": "How can individual plates form a solid protective suit without being sewn to a backing?",
+ "article_sha256": "c912421a45fe3c300100cff50f9ea4a8202213002449dcc3fc9fbb200686794c",
+ "det": {
+  "article_chars": 6507,
+  "body_chars": 6097,
+  "body_sentences": 42,
+  "hook_words": [
+   "backing",
+   "being",
+   "form",
+   "individual",
+   "plates",
+   "protective",
+   "sewn",
+   "solid",
+   "suit",
+   "without"
+  ],
+  "hook_sentences": 13,
+  "history_share": 0.06,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "Lamellar armour is a type of body armour made from small rectangular plates (scales or lamellae) of iron, steel, leather (rawhide), bone, or bronze laced into horizontal rows.",
+   "Lamellar armour consists of small platelets known as \"lamellae\" or \"lames\", which are punched and laced together, typically in horizontal rows.",
+   "By comparison, lamellar armour is made from individual armour scales which are laced together to form a strip of armour which appears to be solid but is not.",
+   "Unlike scale armour, which it resembles, lamellar armour is not attached to a cloth or leather backing (although it is typically worn over a padded undergarment).",
+   "It consisted of individual armour pieces (lamellae, lamella singular) that were either riveted or laced together to form a suit of armour.",
+   "Japanese lamellar armour was made from hundreds or even thousands of individual leather (rawhide) or iron scales, or lamellae known as kozane, that were lacquered and laced together into armour strips."
+  ],
+  "reason": "The article explains that the plates are punched and laced together into rows and strips to form a suit without a backing."
+ },
+ "pass": true
+}

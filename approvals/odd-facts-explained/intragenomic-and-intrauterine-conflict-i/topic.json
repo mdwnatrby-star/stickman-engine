@@ -1,0 +1,43 @@
+{
+ "stage": "topic",
+ "title": "Intragenomic and intrauterine conflict in humans",
+ "article": "Intragenomic and intrauterine conflict in humans",
+ "source_url": "https://en.wikipedia.org/wiki/Intragenomic_and_intrauterine_conflict_in_humans",
+ "hook": "Why do mothers and their unborn babies biologically conflict over resources during pregnancy?",
+ "article_sha256": "2ce42087880b2a64af3bdb93e63d8612b9ebe4b0eb2d53a879bd7fdc5b170e2e",
+ "det": {
+  "article_chars": 10723,
+  "body_chars": 10512,
+  "body_sentences": 63,
+  "hook_words": [
+   "babies",
+   "biologically",
+   "during",
+   "mothers",
+   "over",
+   "pregnancy",
+   "resources",
+   "unborn"
+  ],
+  "hook_sentences": 25,
+  "history_share": 0.02,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3.5-flash",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "While both parent and offspring are 100% related to themselves, they share only 50% of their genes with each other, which means both parent and child will at times be in conflict with each other.",
+   "Maternal-infant conflict begins during pregnancy, where the mother's body must maintain her own health while also providing for the developing fetus.",
+   "However, there may also be conflicts between the amount of nutrients the fetus prefers to receive and the amount the mother prefers to give.",
+   "A key discovery related to both intrauterine and intragenomic conflict is that the fetal genotype can influence maternal physiology.",
+   "Fetal manipulation of the maternal endometrium allows the fetus to gain access to maternal arterial blood.",
+   "Through this manipulation, the mother cannot restrict blood flow to the fetus without restricting blood flow to herself."
+  ],
+  "reason": "The article explains the evolutionary and physiological reasons behind the biological conflict over resources between a mother and fetus during pregnancy."
+ },
+ "pass": true
+}
