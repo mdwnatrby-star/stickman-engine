@@ -1,0 +1,41 @@
+{
+ "stage": "topic",
+ "title": "Riemann hypothesis",
+ "article": "Riemann hypothesis",
+ "source_url": "https://en.wikipedia.org/wiki/Riemann_hypothesis",
+ "hook": "How do the zeros of a complex function control prime numbers?",
+ "article_sha256": "8736b1cd5bb1745daa6a4081eab01ba060996a55da705e0b45c17c8f16866a5a",
+ "det": {
+  "article_chars": 71112,
+  "body_chars": 68319,
+  "body_sentences": 388,
+  "hook_words": [
+   "complex",
+   "control",
+   "function",
+   "numbers",
+   "prime",
+   "zeros"
+  ],
+  "hook_sentences": 250,
+  "history_share": 0.04,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "nvidia:nemotron-3-ultra",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "The Riemann zeta function ζ is a function whose argument may be any complex number other than 1, and whose values are also complex. It has zeros at the negative even integers, called trivial zeros, and all other zeros are nontrivial zeros.",
+   "This formula states that the zeros of the Riemann zeta function control the oscillations of primes around their 'expected' positions.",
+   "Riemann's explicit formula for the number of primes less than a given number states that, in terms of a sum over the zeros of the Riemann zeta function, the magnitude of the oscillations of primes around their expected position is controlled by the real parts of the zeros of the zeta function.",
+   "In particular, the error term in the prime number theorem is closely related to the position of the zeros. For example, if β is the upper bound of the real parts of the zeros; π(x) is the prime-counting function; and li(x) is the logarithmic integral function, then π(x)−li(x)=O(xβlogx).",
+   "The Riemann hypothesis is the assertion that β=1/2.",
+   "Helge von Koch proved that the Riemann hypothesis implies the 'best possible' bound for the error of the prime number theorem."
+  ],
+  "reason": "The article provides Riemann's explicit formula linking nontrivial zeros to the prime counting function, explains that the real parts of these zeros control the magnitude of prime oscillations, and qu"
+ },
+ "pass": true
+}

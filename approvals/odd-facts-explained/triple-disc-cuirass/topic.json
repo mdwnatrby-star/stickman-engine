@@ -3,29 +3,23 @@
  "title": "Triple-disc cuirass",
  "article": "Triple-disc cuirass",
  "source_url": "https://en.wikipedia.org/wiki/Triple-disc_cuirass",
- "hook": "How did the triangular arrangement of three bronze discs provide more protection than a single plate?",
+ "hook": "How does the triple-disc cuirass provide more protection than a single disc?",
  "article_sha256": "f794e61b47921e16f4cc2da446da89f2c7b595bb319cb0e6bf665183305c5566",
  "det": {
   "article_chars": 1607,
   "body_chars": 1562,
   "body_sentences": 13,
   "hook_words": [
-   "arrangement",
-   "bronze",
-   "did",
-   "discs",
-   "plate",
    "protection",
    "provide",
-   "single",
-   "three",
-   "triangular"
+   "single"
   ],
-  "hook_sentences": 8,
+  "hook_sentences": 1,
   "history_share": 0.03,
   "pass": false,
   "why": [
-   "article body under 3500 chars after dropping history/reference sections"
+   "article body under 3500 chars after dropping history/reference sections",
+   "only 1 non-history sentences carry a hook keyword (need 6)"
   ]
  },
  "llm": {

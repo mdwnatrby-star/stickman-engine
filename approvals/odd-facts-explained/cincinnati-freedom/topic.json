@@ -1,0 +1,35 @@
+{
+ "stage": "topic",
+ "title": "Cincinnati Freedom",
+ "article": "Cincinnati Freedom",
+ "source_url": "https://en.wikipedia.org/wiki/Cincinnati_Freedom",
+ "hook": "Why did the Cincinnati Zoo decline to take the escaped cow?",
+ "article_sha256": "9a1952ee9e16b0c8216eeb46f2f7870ce59e36eed24b92fc3e6136831b503e9a",
+ "det": {
+  "article_chars": 2114,
+  "body_chars": 1984,
+  "body_sentences": 13,
+  "hook_words": [
+   "cow",
+   "decline",
+   "did",
+   "escaped",
+   "take",
+   "zoo"
+  ],
+  "hook_sentences": 6,
+  "history_share": 0.06,
+  "pass": false,
+  "why": [
+   "article body under 3500 chars after dropping history/reference sections"
+  ]
+ },
+ "llm": {
+  "ran": false,
+  "pass": false,
+  "why": [
+   "det check failed first"
+  ]
+ },
+ "pass": false
+}

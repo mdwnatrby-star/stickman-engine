@@ -3,23 +3,20 @@
  "title": "Ovsiankina effect",
  "article": "Ovsiankina effect",
  "source_url": "https://en.wikipedia.org/wiki/Ovsiankina_effect",
- "hook": "Why do we feel a strong urge to finish a task after being interrupted?",
+ "hook": "Why do we feel compelled to finish interrupted tasks?",
  "article_sha256": "5fa17047bb07594444b95702a1531e0668682f26c7b4e4a703dbc09ac904ed49",
  "det": {
   "article_chars": 2253,
   "body_chars": 2113,
   "body_sentences": 16,
   "hook_words": [
-   "after",
-   "being",
+   "compelled",
    "feel",
    "finish",
    "interrupted",
-   "strong",
-   "task",
-   "urge"
+   "tasks"
   ],
-  "hook_sentences": 13,
+  "hook_sentences": 12,
   "history_share": 0.06,
   "pass": false,
   "why": [
