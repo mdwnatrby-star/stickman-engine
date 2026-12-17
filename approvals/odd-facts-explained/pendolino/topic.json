@@ -3,7 +3,7 @@
  "title": "Pendolino",
  "article": "Pendolino",
  "source_url": "https://en.wikipedia.org/wiki/Pendolino",
- "hook": "How do tilting trains go fast around sharp curves without making passengers feel sick?",
+ "hook": "Why do some high-speed trains tilt when going around curves?",
  "article_sha256": "94a72f4e8f4e6b660c81fb07c6626256e2eddaaa9d147047c8a8e061738c629f",
  "det": {
   "article_chars": 23842,
@@ -12,31 +12,31 @@
   "hook_words": [
    "around",
    "curves",
-   "fast",
-   "feel",
-   "making",
-   "passengers",
-   "sharp",
-   "sick",
-   "tilting",
-   "trains",
-   "without"
+   "going",
+   "high",
+   "speed",
+   "tilt",
+   "trains"
   ],
-  "hook_sentences": 86,
+  "hook_sentences": 98,
   "history_share": 0.02,
   "pass": true,
   "why": []
  },
  "llm": {
   "ran": true,
-  "model": "gemini:gemini-3.5-flash",
-  "pass": false,
-  "why": [
-   "model says the article cannot answer the hook: The article mentions that tilting prevents passenger discomfort, but it does not explain the physical mechanism or step-by-step process of how tilting counterac",
-   "only 0 verbatim quotes found in the article (need 5; 0 quotes were not verbatim)"
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "The idea of a tilting train became popular in the 1960s and 1970s, when various rail operators, impressed by the high-speed rail services being introduced in France and Japan, wondered how they could similarly speed up travel without building a dedicated parallel rail network (as those two countries were doing).",
+   "By tilting, the train could go around curves designed for slower trains at higher speeds without causing undue discomfort to passengers.",
+   "The first working prototype using a tilting carbody was ETR Y 0160, an electrically powered car launched by Fiat in 1969.",
+   "Characterized by a nine-car configuration, the 15 ETR 450 trainsets could run the Rome-Milan line in under four hours, at speeds up to 250 km/h (160 mph), with a comfort level same as the best TEE's cars at the speed of 180–200 km/h (110–120 mph).",
+   "Further, the pistons actuating the anti-tilting action were placed in the bogie instead of on the carbody sides: this permitted the reorganisation of the vestibules and passenger compartment areas, improving comfort.",
+   "ETR 460 keeps axle load to an extremely low level (14.5 ton/axle) to allow the train to negotiate curves up to 35% faster than conventional intercity trains (loco plus coaches)."
   ],
-  "spine": [],
-  "reason": "The article mentions that tilting prevents passenger discomfort, but it does not explain the physical mechanism or step-by-step process of how tilting counteracts lateral forces."
+  "reason": "The article explains that tilting technology allows trains to navigate curves on existing tracks up to 35% faster while maintaining passenger comfort."
  },
- "pass": false
+ "pass": true
 }
