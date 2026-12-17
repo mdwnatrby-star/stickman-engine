@@ -1,0 +1,40 @@
+{
+ "stage": "topic",
+ "title": "Backrooms (film)",
+ "article": "Backrooms (film)",
+ "source_url": "https://en.wikipedia.org/wiki/Backrooms_%28film%29",
+ "hook": "How do characters access the dimension of endless liminal spaces in the film?",
+ "article_sha256": "12f3d5d0967ba9b174a8f3b7f92b8ffb14df0b3e87afb2d447eaa165a5e6ee53",
+ "det": {
+  "article_chars": 17203,
+  "body_chars": 16768,
+  "body_sentences": 117,
+  "hook_words": [
+   "access",
+   "characters",
+   "dimension",
+   "endless",
+   "liminal",
+   "spaces"
+  ],
+  "hook_sentences": 11,
+  "history_share": 0.03,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3.5-flash",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "In the film, furniture store owner Clark (Chiwetel Ejiofor) and his therapist Mary (Renate Reinsve) discover a dimension of seemingly endless liminal spaces accessed through the store's basement.",
+   "While checking the breaker box, Clark notices a glowing slit in a wall.",
+   "Approaching it, he falls through and enters the Backrooms.",
+   "In need of proof, Clark brings Kat and Bobby into the Backrooms to film their discoveries.",
+   "Concerned about Clark, Mary visits the store and enters the Backrooms herself, where she finds a crude mural."
+  ],
+  "reason": "The article explains how characters access the dimension through a glowing wall slit in the basement of a furniture store."
+ },
+ "pass": true
+}

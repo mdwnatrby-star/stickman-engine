@@ -1,0 +1,41 @@
+{
+ "stage": "topic",
+ "title": "SS Edmund Fitzgerald",
+ "article": "SS Edmund Fitzgerald",
+ "source_url": "https://en.wikipedia.org/wiki/SS_Edmund_Fitzgerald",
+ "hook": "How did extreme weather on Lake Superior sink the largest freighter on the Great Lakes?",
+ "article_sha256": "2a23afc04716a088ebe1a637c56c955722edb11b319ac16415f38cb132eed684",
+ "det": {
+  "article_chars": 65886,
+  "body_chars": 62172,
+  "body_sentences": 412,
+  "hook_words": [
+   "did",
+   "extreme",
+   "freighter",
+   "great",
+   "lake",
+   "lakes",
+   "largest",
+   "sink",
+   "superior",
+   "weather"
+  ],
+  "hook_sentences": 142,
+  "history_share": 0.06,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3.5-flash",
+  "pass": false,
+  "why": [
+   "model says the article cannot answer the hook: The source article explicitly states that the exact cause of the sinking remains unknown.",
+   "only 0 verbatim quotes found in the article (need 5; 0 quotes were not verbatim)"
+  ],
+  "spine": [],
+  "reason": "The source article explicitly states that the exact cause of the sinking remains unknown."
+ },
+ "pass": false
+}

@@ -1,0 +1,45 @@
+{
+ "stage": "topic",
+ "title": "Dorset Ooser",
+ "article": "Dorset Ooser",
+ "source_url": "https://en.wikipedia.org/wiki/Dorset_Ooser",
+ "hook": "How was a frightening horned mask used to enforce public morality in 19th-century England?",
+ "article_sha256": "3cf657850ee8c0ebefe4fd92bbeae73737c6b9cbd9fcf64bb66fbd14efaf4ebc",
+ "det": {
+  "article_chars": 12724,
+  "body_chars": 10360,
+  "body_sentences": 64,
+  "hook_words": [
+   "century",
+   "enforce",
+   "england",
+   "frightening",
+   "horned",
+   "mask",
+   "morality",
+   "public",
+   "used",
+   "was"
+  ],
+  "hook_sentences": 49,
+  "history_share": 0.19,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "The Dorset Ooser () is a wooden head that featured in the 19th-century folk culture of Melbury Osmond, a village in the southwestern English county of Dorset.",
+   "The head was hollow, thus perhaps serving as a mask, and included a humanoid face with horns, a beard, and a hinged jaw which allowed the mouth to open and close.",
+   "Although sometimes used to scare people during practical jokes, its main recorded purpose was as part of a local variant of the charivari custom known as \"skimity riding\" or \"rough music\", in which it was used to humiliate those who were deemed to have behaved in an immoral manner.",
+   "In this custom, someone accused of \"husband-beating, scolding, sexual unfaithfulness or irregularity, and cuckoldry\" was made to ride on a donkey or horse, facing the direction of the animal's tail, while the assembled crowd made much noise by beating frying pans, kettles, bulls' horns, and bones.",
+   "In Melbury Osmond, the Ooser was brought out into the crowd at such an occasion.",
+   "The folklorists Frederick Thomas Elworthy and H. S. L. Dewar believed that the head was a representation of the Devil and thus was designed to intimidate people into behaving according to the local community's moral system."
+  ],
+  "reason": "The article explains that the Dorset Ooser was a horned mask used during 'skimity riding' rituals to humiliate and intimidate individuals who violated local moral standards."
+ },
+ "pass": true
+}

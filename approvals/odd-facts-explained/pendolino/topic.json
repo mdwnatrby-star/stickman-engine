@@ -1,0 +1,42 @@
+{
+ "stage": "topic",
+ "title": "Pendolino",
+ "article": "Pendolino",
+ "source_url": "https://en.wikipedia.org/wiki/Pendolino",
+ "hook": "How do tilting trains go fast around sharp curves without making passengers feel sick?",
+ "article_sha256": "94a72f4e8f4e6b660c81fb07c6626256e2eddaaa9d147047c8a8e061738c629f",
+ "det": {
+  "article_chars": 23842,
+  "body_chars": 23326,
+  "body_sentences": 160,
+  "hook_words": [
+   "around",
+   "curves",
+   "fast",
+   "feel",
+   "making",
+   "passengers",
+   "sharp",
+   "sick",
+   "tilting",
+   "trains",
+   "without"
+  ],
+  "hook_sentences": 86,
+  "history_share": 0.02,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3.5-flash",
+  "pass": false,
+  "why": [
+   "model says the article cannot answer the hook: The article mentions that tilting prevents passenger discomfort, but it does not explain the physical mechanism or step-by-step process of how tilting counterac",
+   "only 0 verbatim quotes found in the article (need 5; 0 quotes were not verbatim)"
+  ],
+  "spine": [],
+  "reason": "The article mentions that tilting prevents passenger discomfort, but it does not explain the physical mechanism or step-by-step process of how tilting counteracts lateral forces."
+ },
+ "pass": false
+}

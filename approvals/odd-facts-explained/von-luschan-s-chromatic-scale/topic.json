@@ -1,0 +1,40 @@
+{
+ "stage": "topic",
+ "title": "Von Luschan's chromatic scale",
+ "article": "Von Luschan's chromatic scale",
+ "source_url": "https://en.wikipedia.org/wiki/Von_Luschan%27s_chromatic_scale",
+ "hook": "How did scientists standardize and measure human skin color before digital technology?",
+ "article_sha256": "a73ef3a07551d452f30997d07a88934cfc07a41588e038639565e9768e7c4d13",
+ "det": {
+  "article_chars": 1687,
+  "body_chars": 1212,
+  "body_sentences": 10,
+  "hook_words": [
+   "before",
+   "color",
+   "did",
+   "digital",
+   "human",
+   "measure",
+   "scientists",
+   "skin",
+   "standardize",
+   "technology"
+  ],
+  "hook_sentences": 3,
+  "history_share": 0.28,
+  "pass": false,
+  "why": [
+   "article body under 3500 chars after dropping history/reference sections",
+   "only 3 non-history sentences carry a hook keyword (need 6)"
+  ]
+ },
+ "llm": {
+  "ran": false,
+  "pass": false,
+  "why": [
+   "det check failed first"
+  ]
+ },
+ "pass": false
+}
