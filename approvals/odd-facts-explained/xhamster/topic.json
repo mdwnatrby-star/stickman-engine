@@ -1,0 +1,42 @@
+{
+ "stage": "topic",
+ "title": "XHamster",
+ "article": "XHamster",
+ "source_url": "https://en.wikipedia.org/wiki/XHamster",
+ "hook": "How high does xHamster rank among the most visited websites globally?",
+ "article_sha256": "01f3822138f3b832d34b5bb21db8fa9200873258172138dc168f8e9c9347e595",
+ "det": {
+  "article_chars": 25959,
+  "body_chars": 22998,
+  "body_sentences": 131,
+  "hook_words": [
+   "among",
+   "globally",
+   "high",
+   "rank",
+   "visited",
+   "websites"
+  ],
+  "hook_sentences": 22,
+  "history_share": 0.11,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "xHamster is a pornographic video sharing and streaming website based in Limassol, Cyprus.",
+   "As of October 2025, it is the 29th most-visited website in the world, and the second-most-visited adult website, after Pornhub.",
+   "Alex Hawkins said that one of the reasons for HTTPS was because xHamster receives millions of visitors from countries where pornography is illegal.",
+   "Nevertheless, organizations in support of free speech have been speaking out against the efforts to include porn sites such as xHamster which noted 125 million clicks from Thailand and 95 million clicks from users in Turkey, where the site is banned.",
+   "In March 2020, Vice reported that xHamster witnessed an 'overwhelming surge' in new subscriptions from users in the aforementioned cities and regions that 'outpaced xHamster's ability to approve new accounts'.",
+   "Following international quarantines, travel bans, and statewide stay-at-home orders in early and mid-2020, many sex toy retailers, livecam platforms, and streaming sites reported record traffic and sales.",
+   "More than four years after retiring from porn, Mia Khalifa remains one of the most-searched female actresses on xHamster, with over 780 million views, according to a 2019 Washington Post article."
+  ],
+  "reason": "The article explicitly lists xHamster's global ranking as 29th most-visited and provides diverse data points on regional and historical traffic surges."
+ },
+ "pass": true
+}

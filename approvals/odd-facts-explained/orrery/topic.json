@@ -1,0 +1,45 @@
+{
+ "stage": "topic",
+ "title": "Orrery",
+ "article": "Orrery",
+ "source_url": "https://en.wikipedia.org/wiki/Orrery",
+ "hook": "How can a mechanical device accurately predict the relative positions of planets in our solar system?",
+ "article_sha256": "b79593d1eae5952f40a0329b907b3915e710d79eb35542287a29e690bf8c13fa",
+ "det": {
+  "article_chars": 12894,
+  "body_chars": 11815,
+  "body_sentences": 91,
+  "hook_words": [
+   "accurately",
+   "device",
+   "mechanical",
+   "our",
+   "planets",
+   "positions",
+   "predict",
+   "relative",
+   "solar",
+   "system"
+  ],
+  "hook_sentences": 48,
+  "history_share": 0.08,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "An orrery ( , OAR-rə-ree) is a mechanical model of the Solar System that illustrates or predicts the relative positions and motions of the planets and moons, usually according to the heliocentric model.",
+   "Orreries are typically driven by a clockwork mechanism with a globe representing the Sun at the centre, and with a planet at the end of each of a series of arms.",
+   "This simplified the apparent epicyclic motions of the planets, making it feasible to represent the planets' paths as simple circles.",
+   "This could be modeled by the use of gears.",
+   "A normal mechanical clock could be used to produce an extremely simple orrery to demonstrate the principle, with the Sun in the centre, Earth on the minute hand and Jupiter on the hour hand; Earth would make 12 revolutions around the Sun for every 1 revolution of Jupiter.",
+   "Typically the Earth will circle the Sun in one minute, while the other planets will complete an orbit in time periods proportional to their actual motion."
+  ],
+  "reason": "The article explains that orreries use clockwork gear trains to drive planetary arms in circular orbits with time periods proportional to their actual celestial motions."
+ },
+ "pass": true
+}
