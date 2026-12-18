@@ -1,0 +1,45 @@
+{
+ "stage": "topic",
+ "title": "Integrated circuit",
+ "article": "Integrated circuit",
+ "source_url": "https://en.wikipedia.org/wiki/Integrated_circuit",
+ "hook": "How do we fit billions of electronic components onto a tiny silicon chip?",
+ "article_sha256": "581ebabb5d03b953354572f52d89f433c7ad9aab005d9ebcf4b41b7e0e8072c3",
+ "det": {
+  "article_chars": 41376,
+  "body_chars": 38377,
+  "body_sentences": 259,
+  "hook_words": [
+   "billions",
+   "chip",
+   "components",
+   "electronic",
+   "fit",
+   "onto",
+   "silicon",
+   "tiny"
+  ],
+  "hook_sentences": 132,
+  "history_share": 0.07,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-4-hydrogen",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "Modern semiconductor chips have billions of components, and are far too complex to be designed by hand.",
+   "Electronic design automation (EDA), also referred to as electronic computer-aided design (ECAD), is a category of software tools for designing electronic systems, including integrated circuits.",
+   "The size and cost are low because the chips, with all their integral components, are printed as a unit by photolithography rather than being constructed one transistor at a time.",
+   "As of 2018, the vast majority of all transistors are MOSFETs fabricated in a single layer on one side of a chip of silicon in a flat two-dimensional planar process.",
+   "Unlike bipolar transistors, which required additional steps for p–n junction isolation, MOSFETs could be easily isolated from one another without such measures.",
+   "Over the years, transistor sizes have decreased from tens of microns in the early 1970s to 10 nanometers in 2017 with a corresponding million-fold increase in transistors per unit area.",
+   "As of 2016, typical chip areas range from a few square millimeters to around 600 mm2, with up to 25 million transistors per square millimeter.",
+   "As it becomes more difficult to manufacture ever smaller transistors, companies are using multi-chip modules/chiplets, three-dimensional integrated circuits, package on package, High Bandwidth Memory and through-silicon vias with die stacking to increase performance and reduce size, without having to reduce the size of the transistors."
+  ],
+  "reason": "The article explains step by step how EDA software designs the circuits, photolithography prints easily isolated planar MOSFETs as a unit, miniaturization packs millions of nanometer-scale transistors"
+ },
+ "pass": true
+}

@@ -1,0 +1,40 @@
+{
+ "stage": "topic",
+ "title": "Burrow",
+ "article": "Burrow",
+ "source_url": "https://en.wikipedia.org/wiki/Burrow",
+ "hook": "How do simple holes in the ground protect animals from both predators and extreme weather?",
+ "article_sha256": "cf492a9c5dd7c47a3a6339432d1887eb8441db9728d27fa4427e64d04019eedb",
+ "det": {
+  "article_chars": 6184,
+  "body_chars": 5935,
+  "body_sentences": 52,
+  "hook_words": [
+   "animals",
+   "both",
+   "extreme",
+   "ground",
+   "holes",
+   "predators",
+   "protect",
+   "simple",
+   "weather"
+  ],
+  "hook_sentences": 26,
+  "history_share": 0.04,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-4-hydrogen",
+  "pass": false,
+  "why": [
+   "model says the article cannot answer the hook: While the article explains how burrows insulate against extreme weather and fire, it only states that burrows protect against predators without explaining how t",
+   "only 0 verbatim quotes found in the article (need 5; 0 quotes were not verbatim)"
+  ],
+  "spine": [],
+  "reason": "While the article explains how burrows insulate against extreme weather and fire, it only states that burrows protect against predators without explaining how they do so."
+ },
+ "pass": false
+}

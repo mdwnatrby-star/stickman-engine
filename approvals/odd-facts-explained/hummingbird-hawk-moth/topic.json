@@ -1,0 +1,41 @@
+{
+ "stage": "topic",
+ "title": "Hummingbird hawk-moth",
+ "article": "Hummingbird hawk-moth",
+ "source_url": "https://en.wikipedia.org/wiki/Hummingbird_hawk-moth",
+ "hook": "Why does a moth hover and drink nectar just like a hummingbird?",
+ "article_sha256": "61e10572e83b25ecb060629e1cda9dd79967896c1cb15b094f9e70a334f73a4a",
+ "det": {
+  "article_chars": 7759,
+  "body_chars": 6122,
+  "body_sentences": 53,
+  "hook_words": [
+   "drink",
+   "hover",
+   "just",
+   "like",
+   "nectar"
+  ],
+  "hook_sentences": 9,
+  "history_share": 0.21,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "The species is named for its similarity to hummingbirds, as they feed on the nectar of tube-shaped flowers using their long proboscis while hovering in the air; this resemblance is an example of convergent evolution.",
+   "M. stellatarum engages in free hovering flight, which allows more maneuverability and control than fixed-wing flight, despite high energetic cost.",
+   "Like hummingbirds, it feeds on flowers which have tube-shaped corollae.",
+   "Its long proboscis (25–28 mm (1.0–1.1 in)) and its hovering behavior, accompanied by an audible humming noise, make it look remarkably like a hummingbird while feeding on flowers.",
+   "Adults are particularly fond of nectar-rich flowers with a long and narrow calyx, since they can then take advantage of their long proboscis and avoid competition from other insects.",
+   "Flowers with longer tubes typically present the feeding animal a higher nectar reward.",
+   "The evolution of proboscis length is thought to have been influenced by the length of flowers' feeding tubes."
+  ],
+  "reason": "The article explains that the moth's similarity to the hummingbird is due to convergent evolution, driven by the functional benefits of hovering maneuverability and specialized nectar access."
+ },
+ "pass": true
+}
