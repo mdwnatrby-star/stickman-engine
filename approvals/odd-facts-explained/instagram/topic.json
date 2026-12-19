@@ -1,0 +1,37 @@
+{
+ "stage": "topic",
+ "title": "Instagram",
+ "article": "Instagram",
+ "source_url": "https://en.wikipedia.org/wiki/Instagram",
+ "hook": "Why did Instagram originally force all photos into a square?",
+ "article_sha256": "3956556f5d735ca6850bda5b201813937e96e720484047e33e07b700dbd14d3c",
+ "det": {
+  "article_chars": 84695,
+  "body_chars": 80830,
+  "body_sentences": 528,
+  "hook_words": [
+   "all",
+   "did",
+   "force",
+   "originally",
+   "photos",
+   "square"
+  ],
+  "hook_sentences": 160,
+  "history_share": 0.05,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": false,
+  "why": [
+   "model says the article cannot answer the hook: The article provides only a single sentence explaining the square format, which is insufficient to meet the required 5 to 8 sentence step-by-step explanation.",
+   "only 0 verbatim quotes found in the article (need 5; 0 quotes were not verbatim)"
+  ],
+  "spine": [],
+  "reason": "The article provides only a single sentence explaining the square format, which is insufficient to meet the required 5 to 8 sentence step-by-step explanation."
+ },
+ "pass": false
+}
