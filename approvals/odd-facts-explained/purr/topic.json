@@ -1,0 +1,42 @@
+{
+ "stage": "topic",
+ "title": "Purr",
+ "article": "Purr",
+ "source_url": "https://en.wikipedia.org/wiki/Purr",
+ "hook": "How do cats produce that continuous vibrating sound even while breathing?",
+ "article_sha256": "3e0684a6ddd79525e2eb824c2558266604bf3e9d93fd4daa14e2e8545395ac8c",
+ "det": {
+  "article_chars": 7978,
+  "body_chars": 7214,
+  "body_sentences": 49,
+  "hook_words": [
+   "breathing",
+   "cats",
+   "continuous",
+   "even",
+   "produce",
+   "sound",
+   "vibrating",
+   "while"
+  ],
+  "hook_sentences": 36,
+  "history_share": 0.1,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "Although the mechanism has not yet been fully explained, recent studies have inferred it could be the result of oscillatory mechanisms in the central nervous system.",
+   "There is a unique \"neural oscillator\" in the cat's brain of uncertain significance.",
+   "One hypothesis, backed by electromyographic studies, is that cats produce the purring noise by using the vocal folds or the muscles of the larynx to alternately dilate and constrict the glottis rapidly, causing air vibrations during inhalation and exhalation.",
+   "Combined with the steady inhalation and exhalation of air as the cat breathes, a purring noise is produced with strong harmonics.",
+   "The sound occurs with noticeable vibrations on the surface of the body, varies in a rhythmic pattern during breathing and, for cats, occurs continuously during inhalation and exhalation, while other animals (such as foxes) only purr during exhalation."
+  ],
+  "reason": "The article explains how a neural oscillator triggers laryngeal muscles to vibrate the glottis during both phases of breath."
+ },
+ "pass": true
+}
