@@ -1,0 +1,44 @@
+{
+ "stage": "topic",
+ "title": "Dominance hierarchy",
+ "article": "Dominance hierarchy",
+ "source_url": "https://en.wikipedia.org/wiki/Dominance_hierarchy",
+ "hook": "Why do animals form social ranks instead of fighting every time they meet?",
+ "article_sha256": "d504968680f219dfe89c90ebbede5108a107ee7157e38dd4b1af852020a0b72b",
+ "det": {
+  "article_chars": 42859,
+  "body_chars": 41867,
+  "body_sentences": 283,
+  "hook_words": [
+   "animals",
+   "every",
+   "fighting",
+   "form",
+   "instead",
+   "meet",
+   "ranks",
+   "social",
+   "time"
+  ],
+  "hook_sentences": 174,
+  "history_share": 0.02,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "In social living groups, members are likely to compete for access to limited resources and mating opportunities.",
+   "Rather than fighting each time they meet, individuals of the same sex establish a relative rank, with higher-ranking individuals often gaining more access to resources and mates.",
+   "Fighting with dominant males is a risky behavior that may result in defeat, injury or even death.",
+   "Less injury will occur if subordinate individuals avoid fighting with higher-ranking individuals who would win a large percentage of the time—knowledge of the pecking order keeps both parties from incurring the costs of a prolonged fight.",
+   "The energetic costs of defending territory, mates, and other resources can be very consuming and cause high-ranking individuals, who spend more time in these activities, to lose body mass over long periods of dominance.",
+   "In hens, it has been observed that both dominants and subordinates benefit from a stable hierarchical environment, because fewer challenges means more resources can be dedicated to laying eggs."
+  ],
+  "reason": "The article explains that social ranks reduce the physical risks and energetic costs associated with constant fighting for both dominant and subordinate animals."
+ },
+ "pass": true
+}

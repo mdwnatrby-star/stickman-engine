@@ -1,0 +1,40 @@
+{
+ "stage": "topic",
+ "title": "Lip",
+ "article": "Lip",
+ "source_url": "https://en.wikipedia.org/wiki/Lip",
+ "hook": "Why are your lips naturally redder than the rest of your skin?",
+ "article_sha256": "fb599560ca5e77d05bfae9feea6906f73e6883b823f5ce4cb2aa7211d6dc3ae3",
+ "det": {
+  "article_chars": 12998,
+  "body_chars": 11878,
+  "body_sentences": 93,
+  "hook_words": [
+   "lips",
+   "naturally",
+   "redder",
+   "rest",
+   "skin"
+  ],
+  "hook_sentences": 81,
+  "history_share": 0.09,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "The skin of the lip, with three to five cellular layers, is very thin compared to typical face skin, which has up to 16 layers.",
+   "With light skin color, the lip skin contains fewer melanocytes (cells which produce melanin pigment, which give skin its color).",
+   "Because of this, the blood vessels appear through the skin of the lips, which leads to their notable red coloring.",
+   "The juncture where the lips meet the surrounding skin of the mouth area is the vermilion border, and the typically reddish area within the borders is called the vermilion zone.",
+   "The skin of the lip forms the border between the exterior skin of the face, and the interior mucous membrane of the inside of the mouth.",
+   "One of the most frequent changes of the lips is a blue coloring due to cyanosis; the blood contains less oxygen and thus has a dark red to blue color, which shows through the thin skin."
+  ],
+  "reason": "The article explains that the lips' red color is caused by thin skin and low melanin levels allowing blood vessels to show through."
+ },
+ "pass": true
+}
