@@ -1,0 +1,44 @@
+{
+ "stage": "topic",
+ "title": "Morgan's Canon",
+ "article": "Morgan's Canon",
+ "source_url": "https://en.wikipedia.org/wiki/Morgan%27s_Canon",
+ "hook": "How do scientists tell if an animal is actually thinking or just using trial and error?",
+ "article_sha256": "d5b055c783e184eb1859362fe7186cb1ff45b5268d2e5bc519e0e7cdb0cad369",
+ "det": {
+  "article_chars": 8609,
+  "body_chars": 8262,
+  "body_sentences": 58,
+  "hook_words": [
+   "actually",
+   "animal",
+   "error",
+   "just",
+   "scientists",
+   "tell",
+   "thinking",
+   "trial",
+   "using"
+  ],
+  "hook_sentences": 21,
+  "history_share": 0.04,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "In no case is an animal activity to be interpreted in terms of higher psychological processes if it can be fairly interpreted in terms of processes which stand lower in the scale of psychological evolution and development.",
+   "He believed that people should only equate the actions of animals to human states, such as emotions, intentions, or conscious awareness, if a less advanced description of the behaviour cannot be posed.",
+   "Morgan's behavioural descriptions, where those initially interpreted as using higher mental processes could be better explained by simple trial-and-error learning (what is now called operant conditioning).",
+   "Lloyd Morgan had watched and recorded the approximations leading to the dog's gradual procedural learning, and could demonstrate that no insight was required to explain it.",
+   "Alternatively, animal behaviours can be justified as complex when the animal's initiative involves components beyond instinctual practice (i.e. the animal is consciously aware of their own natural behaviours).",
+   "there is nothing really wrong with complex interpretations if an animal species has provided independent signs of high intelligence"
+  ],
+  "reason": "The article explains Morgan's Canon, a methodology used to determine if animal behavior can be explained by simple trial-and-error before assuming higher cognitive processes."
+ },
+ "pass": true
+}

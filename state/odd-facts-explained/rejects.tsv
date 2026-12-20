@@ -88,3 +88,5 @@
 2026-12-19	Integrated circuit	draw capacity: scenes not drawn: [10, 11, 12, 13, 14] (draw stage budget 900s used up); per-provider errors are in those scene entries; video stays unpublished (see paint_report.json)
 2026-12-19	Instagram	STAGE 0/1 candidate dropped: model says the article cannot answer the hook: The article provides only a single sentence explaining the square format, which is insufficient to meet the required 5 to 8 sentence step-by-step explanation.; only 0 verbatim quotes found in the article
 2026-12-20	Purr	draw capacity: scenes not drawn: [4, 5, 7, 8, 9] (draw stage budget 900s used up); per-provider errors are in those scene entries; video stays unpublished (see paint_report.json)
+2026-12-20	Darwin's tubercle	STAGE 0/1 candidate dropped: article body under 3500 chars after dropping history/reference sections; det check failed first
+2026-12-20	Dominance hierarchy	draw capacity: scenes not drawn: [3, 4] (every provider refused or timed out); per-provider errors are in those scene entries; video stays unpublished (see paint_report.json)

@@ -1,0 +1,35 @@
+{
+ "stage": "topic",
+ "title": "Darwin's tubercle",
+ "article": "Darwin's tubercle",
+ "source_url": "https://en.wikipedia.org/wiki/Darwin%27s_tubercle",
+ "hook": "Why do some people have a small bump on the outer rim of their ear?",
+ "article_sha256": "7ee75e010103d35b818faf92bc4f8b7955e54c527143baaa53e1c0a028dbaa59",
+ "det": {
+  "article_chars": 2373,
+  "body_chars": 1774,
+  "body_sentences": 13,
+  "hook_words": [
+   "bump",
+   "ear",
+   "outer",
+   "people",
+   "rim",
+   "small"
+  ],
+  "hook_sentences": 6,
+  "history_share": 0.25,
+  "pass": false,
+  "why": [
+   "article body under 3500 chars after dropping history/reference sections"
+  ]
+ },
+ "llm": {
+  "ran": false,
+  "pass": false,
+  "why": [
+   "det check failed first"
+  ]
+ },
+ "pass": false
+}
