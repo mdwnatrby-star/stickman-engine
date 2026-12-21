@@ -90,3 +90,4 @@
 2026-12-20	Purr	draw capacity: scenes not drawn: [4, 5, 7, 8, 9] (draw stage budget 900s used up); per-provider errors are in those scene entries; video stays unpublished (see paint_report.json)
 2026-12-20	Darwin's tubercle	STAGE 0/1 candidate dropped: article body under 3500 chars after dropping history/reference sections; det check failed first
 2026-12-20	Dominance hierarchy	draw capacity: scenes not drawn: [3, 4] (every provider refused or timed out); per-provider errors are in those scene entries; video stays unpublished (see paint_report.json)
+2026-12-21	Lip	draw capacity: scenes not drawn: [7, 8, 9, 10, 11, 12, 13, 14] (draw stage budget 900s used up); per-provider errors are in those scene entries; video stays unpublished (see paint_report.json)

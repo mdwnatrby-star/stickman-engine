@@ -1,0 +1,46 @@
+{
+ "stage": "topic",
+ "title": "Jeff Bezos",
+ "article": "Jeff Bezos",
+ "source_url": "https://en.wikipedia.org/wiki/Jeff_Bezos",
+ "hook": "How did Amazon evolve from selling books to providing the world’s largest cloud computing infrastructure?",
+ "article_sha256": "248155bb10c48d15107103495ac3694814a1e92501e1cd58741a1960efcdaf38",
+ "det": {
+  "article_chars": 51027,
+  "body_chars": 50311,
+  "body_sentences": 332,
+  "hook_words": [
+   "amazon",
+   "books",
+   "cloud",
+   "computing",
+   "did",
+   "evolve",
+   "infrastructure",
+   "largest",
+   "providing",
+   "selling",
+   "world"
+  ],
+  "hook_sentences": 96,
+  "history_share": 0.01,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "The company began as an online bookstore and expanded to a variety of other e-commerce products and services, including video and audio streaming, cloud computing, and artificial intelligence.",
+   "In 1998, Bezos diversified into the online sale of music and video, and by the end of the year he had expanded the company's product offerings to include a variety of other consumer goods.",
+   "However, the company continued to expand despite its losses, and in 2002, Bezos led Amazon to launch Amazon Web Services, which compiled data from weather channels and website traffic.",
+   "In 2003, Amazon rebounded from financial instability and turned a profit of $35 million (equivalent to $61,000,000 in 2025).",
+   "In 2013, Bezos secured a $600-million contract (equivalent to $830,000,000 in 2025) with the Central Intelligence Agency (CIA) on behalf of Amazon Web Services.",
+   "It is the world's largest online sales company, the largest Internet company by revenue, and the largest provider of virtual assistants and cloud infrastructure services through its Amazon Web Services branch."
+  ],
+  "reason": "The article tracks Amazon's evolution from a garage-based bookstore to a diversified retailer and details the specific launch and growth milestones of Amazon Web Services."
+ },
+ "pass": true
+}
