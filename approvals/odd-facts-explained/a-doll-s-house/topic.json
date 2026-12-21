@@ -1,0 +1,42 @@
+{
+ "stage": "topic",
+ "title": "A Doll's House",
+ "article": "A Doll's House",
+ "source_url": "https://en.wikipedia.org/wiki/A_Doll%27s_House",
+ "hook": "How does a secret debt expose the inequality in a 19th-century marriage?",
+ "article_sha256": "4e8fad922a274c8802b4ac3f30d27b66e8569552b7f23652c4801ce08e7f9722",
+ "det": {
+  "article_chars": 33858,
+  "body_chars": 31890,
+  "body_sentences": 221,
+  "hook_words": [
+   "century",
+   "debt",
+   "expose",
+   "inequality",
+   "marriage",
+   "secret"
+  ],
+  "hook_sentences": 14,
+  "history_share": 0.06,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "She told Torvald that her father gave her the money, but, in fact, she illegally borrowed it without his knowledge (women were forbidden from conducting financial activities such as signing cheques without a man's endorsement).",
+   "Krogstad blackmails her about the loan she took out from him for the trip to Italy; he knows that she obtained this loan by forging her father's signature after his death, a serious offence.",
+   "Enraged, he declares that she is now completely in Krogstad's power; she must yield to Krogstad's demands and keep quiet about the whole affair.",
+   "He berates Nora, calling her a dishonest and immoral woman and telling her that she is unfit to raise their children.",
+   "Torvald remarks when a man has forgiven his wife it makes him love her all the more since it reminds him that she is totally dependent on him, like a child.",
+   "Disillusioned, Nora tells Torvald that she is leaving him because the pair have become strangers to each other and she has been treated like a doll all her life by both her father and husband.",
+   "Nora says that she has duties to herself that are just as important and that she cannot be a good mother or wife without learning to be more than just a plaything."
+  ],
+  "reason": "The article details how legal prohibitions led to the secret debt and how its discovery revealed the husband's condescending and controlling nature."
+ },
+ "pass": true
+}

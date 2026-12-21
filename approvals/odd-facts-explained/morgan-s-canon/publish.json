@@ -1,0 +1,19 @@
+{
+ "ok": true,
+ "playlist": "Brains and Habits",
+ "tags": [
+  "animal psychology",
+  "morgan's canon",
+  "behaviorism",
+  "animal intelligence",
+  "anthropomorphism",
+  "trial and error",
+  "c lloyd morgan",
+  "animal cognition",
+  "penguin behavior",
+  "psychological rules"
+ ],
+ "title_ok": true,
+ "title_fix": "",
+ "model": "gemini:gemini-3-flash-preview"
+}

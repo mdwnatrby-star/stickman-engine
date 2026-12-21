@@ -86,3 +86,4 @@ Integrated circuit
 Purr
 Dominance hierarchy
 Lip
+Morgan's Canon
