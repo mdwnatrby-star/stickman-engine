@@ -1,0 +1,19 @@
+{
+ "ok": true,
+ "playlist": "Brains and Habits",
+ "tags": [
+  "dog body language",
+  "calming signals",
+  "canine communication",
+  "dog behavior",
+  "lip licking",
+  "yawning",
+  "freezing behavior",
+  "dog aggression prevention",
+  "child dog safety",
+  "evolution of dogs"
+ ],
+ "title_ok": true,
+ "title_fix": "",
+ "model": "nvidia:nemotron-3-ultra"
+}

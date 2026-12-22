@@ -1,0 +1,44 @@
+{
+ "stage": "topic",
+ "title": "Calming signals",
+ "article": "Calming signals",
+ "source_url": "https://en.wikipedia.org/wiki/Calming_signals",
+ "hook": "How do dogs use subtle body language to prevent fights before they start?",
+ "article_sha256": "b82e20342557ec4213e8f8887cc1c8b7aab82293d10b440c0ed409fe4ee08c25",
+ "det": {
+  "article_chars": 7839,
+  "body_chars": 6401,
+  "body_sentences": 37,
+  "hook_words": [
+   "before",
+   "body",
+   "dogs",
+   "fights",
+   "language",
+   "prevent",
+   "start",
+   "subtle",
+   "use"
+  ],
+  "hook_sentences": 32,
+  "history_share": 0.18,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "Calming signals, or appeasement signals, are communicative cues used by dogs to de-escalate aggressive encounters or to prevent the development of aggressive encounters completely.",
+   "The majority and most well-studied calming signals are visual, and are sometimes accompanied by auditory cues (i.e. a sharp whine accompanying a yawn).",
+   "Thus, calming signals are context-dependent behavioral responses to a dog's environment.",
+   "Calming signals that are most commonly displayed by dogs overall are freezing, licking of the nose, and turning of the body away from the source of the escalation (i.e. a dog baring its teeth or growling).",
+   "Lip-licking is a calming signal whose use is noted to increase in frequency as the distance between the sender and the recipient decreases.",
+   "When calming signals are ignored, a dog may display warning signals of aggression, and this has the potential to escalate to outright conflict between individuals."
+  ],
+  "reason": "The article identifies specific visual behaviors dogs use as context-dependent cues to communicate peaceful intentions and prevent the escalation of aggression."
+ },
+ "pass": true
+}
