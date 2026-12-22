@@ -1,0 +1,44 @@
+{
+ "stage": "topic",
+ "title": "Girneys",
+ "article": "Girneys",
+ "source_url": "https://en.wikipedia.org/wiki/Girneys",
+ "hook": "How do female monkeys safely approach unrelated mothers without getting attacked?",
+ "article_sha256": "22410a350976bb2210b345854604939c109d6e1c201288dd1a953e88db803d08",
+ "det": {
+  "article_chars": 6183,
+  "body_chars": 5752,
+  "body_sentences": 42,
+  "hook_words": [
+   "approach",
+   "attacked",
+   "female",
+   "getting",
+   "monkeys",
+   "mothers",
+   "safely",
+   "unrelated",
+   "without"
+  ],
+  "hook_sentences": 23,
+  "history_share": 0.07,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "Girneys are soft vocalizations used by species of Old World monkeys to ease affiliative social interactions between unrelated members of the same species.",
+   "The vocalizations are most commonly used by adult females around birthing season; the female will direct the call towards an unrelated mother and her offspring as an attempt to initiate friendly contact.",
+   "In all contexts, the vocalization is beneficial as it allows the signaler to inform potential aggressor that they are nonthreatening, thereby reducing the chance of attack and increasing fitness.",
+   "Girneys are often accompanied by lip-smacking and a hesitant approach towards the dominant monkey.",
+   "In attempt to establish friendly contact with mother and minimize chance of attack, the subordinate adult female will produce girneys.",
+   "Additionally, females without infants may be allowed access to handling an unrelated mothers infant after initiating friendly contact with girneys."
+  ],
+  "reason": "The article explains how specific vocalizations signal peaceful intent to protective mothers, allowing for safe proximity."
+ },
+ "pass": true
+}

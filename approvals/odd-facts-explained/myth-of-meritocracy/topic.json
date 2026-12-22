@@ -1,0 +1,41 @@
+{
+ "stage": "topic",
+ "title": "Myth of meritocracy",
+ "article": "Myth of meritocracy",
+ "source_url": "https://en.wikipedia.org/wiki/Myth_of_meritocracy",
+ "hook": "Why do some argue that believing in meritocracy actually makes wealth inequality worse?",
+ "article_sha256": "64db6aae4e90ca4d7777430673c328b9eaa1df8fdc3ce4a132c599863271f2cc",
+ "det": {
+  "article_chars": 7362,
+  "body_chars": 6259,
+  "body_sentences": 24,
+  "hook_words": [
+   "actually",
+   "argue",
+   "believing",
+   "inequality",
+   "wealth",
+   "worse"
+  ],
+  "hook_sentences": 9,
+  "history_share": 0.15,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3.5-flash",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "Some scholars argue that the wealth disparity has even increased because the \"myth\" of meritocracy has been so effectively promoted and defended by the political and private elite through the media, education, corporate culture, and elsewhere.",
+   "At the same time, the elite use their comparatively greater wealth, power, and influence to unequally benefit themselves and ensure their continued upper class status at the expense of lower classes, which further undermines beliefs in the existence of meritocracy.",
+   "The myth of meritocracy has been identified by scholars as a tool of the elite of a society to uphold and justify the reproduction of existing economic, social, and political hierarchies.",
+   "Furthermore, Markovits explicitly denounces the myth of the purported \"American meritocracy\", which for him \"has become precisely what it was invented to combat: a mechanism for the dynastic transmission of wealth and privilege across generations.\"",
+   "Phrases such as \"pull yourself up by your bootstraps\" have been identified as concealing the myth of meritocracy by placing the onus of upward class mobility solely on the individual while intentionally ignoring structural conditions.",
+   "As academic Tad Delay states, \"the fantasy of class mobility, of becoming bourgeois, is enough to defend the aristocracy.\""
+  ],
+  "reason": "The article details how promoting belief in meritocracy allows elites to justify economic hierarchies, shift blame onto individuals, and preserve dynastic wealth inequality."
+ },
+ "pass": true
+}

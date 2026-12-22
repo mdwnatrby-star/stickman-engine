@@ -1,0 +1,19 @@
+{
+ "ok": true,
+ "playlist": "How It Works",
+ "tags": [
+  "meritocracy",
+  "inequality",
+  "wealth",
+  "inheritance",
+  "mobility",
+  "class",
+  "elites",
+  "luck",
+  "caste",
+  "sandel"
+ ],
+ "title_ok": true,
+ "title_fix": "",
+ "model": "nvidia:nemotron-3-ultra"
+}

@@ -1,0 +1,23 @@
+{
+ "stage": "script",
+ "pass": true,
+ "why": [],
+ "notes": [
+  "only 8 of 16 lines carry a number or spine facts"
+ ],
+ "publish_eligible": false,
+ "publish_blockers": [
+  "1 unsupported claims: Four mechanisms show how the myth sustains hierarchy."
+ ],
+ "checks": {
+  "unsupported_claims": 1,
+  "words": 172,
+  "profile": "long80",
+  "filler_lines": 0,
+  "lines_with_hook_words": 5,
+  "grounded_lines": 8,
+  "emergency": ""
+ },
+ "lines_sha256": "02ddadec3ecb05b54ece6f35ee1256e8b13d577d736f2b35f1b3c1465173baf0",
+ "claims_sha256": "dc393415cc89d7e7e6764424a650addbbed652a53baeefcd27632f5b7eab7adb"
+}

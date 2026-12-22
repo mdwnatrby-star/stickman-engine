@@ -1,0 +1,42 @@
+{
+ "stage": "topic",
+ "title": "Hanuman Ansh",
+ "article": "Hanuman Ansh",
+ "source_url": "https://en.wikipedia.org/wiki/Hanuman_Ansh",
+ "hook": "How can a film with low initial earnings become a major success?",
+ "article_sha256": "adb7055f5d5835a0ab296b46237cd87e69a130444a3a28939b6d5f96b22e57c8",
+ "det": {
+  "article_chars": 9641,
+  "body_chars": 9282,
+  "body_sentences": 64,
+  "hook_words": [
+   "become",
+   "earnings",
+   "film",
+   "initial",
+   "low",
+   "major",
+   "success"
+  ],
+  "hook_sentences": 29,
+  "history_share": 0.04,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "Initially opening with low earnings at the box office, the film later garnered positive reception through word of mouth from the third week of release and emerged as a sleeper hit.",
+   "The film had a weak initial theatrical opening alongside Awarapan 2 and Batwara 1947., as it opened in approximately 250 theatres and made Rs 90 lakh in the first week.",
+   "The film opened on approximately 250 screens, which reduced to around 40 screens in its second week.",
+   "Gradually as the audience demand increased, distributor Cinepolis India progressively expanded its release to over 2,000 screens across India.",
+   "The film earned over ₹48 crore in its fifth weekend and became the highest earner, beating Dhurandhar: The Revenge.",
+   "The film was made on a budget of approximately ₹2 crore; the film crossed ₹100 crore at the domestic box office, earning more than 50 times its production budget, making it the most profitable Indian film of all time."
+  ],
+  "reason": "The article explains how positive word of mouth triggered a massive screen expansion and record-breaking returns after a weak start."
+ },
+ "pass": true
+}
