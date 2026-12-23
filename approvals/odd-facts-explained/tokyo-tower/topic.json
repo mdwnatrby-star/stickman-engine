@@ -1,0 +1,31 @@
+{
+ "stage": "topic",
+ "title": "Tokyo Tower",
+ "article": "Tokyo Tower",
+ "source_url": "https://en.wikipedia.org/wiki/Tokyo_Tower",
+ "hook": "Why is Tokyo Tower painted bright white and orange?",
+ "article_sha256": "bcb092f347da84744a41a2b8393d8d60e5f6fd06819d8dc2987b47c86fa90b98",
+ "det": {
+  "article_chars": 20669,
+  "body_chars": 20025,
+  "body_sentences": 137,
+  "hook_words": [
+   "bright",
+   "orange",
+   "painted",
+   "white"
+  ],
+  "hook_sentences": 12,
+  "history_share": 0.03,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": false,
+  "pass": false,
+  "why": [
+   "LLM unavailable: LLM unavailable after budget: nvidia:nemotron-3-ultra TimeoutError"
+  ]
+ },
+ "pass": false
+}
