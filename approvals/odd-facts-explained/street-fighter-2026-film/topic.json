@@ -1,0 +1,43 @@
+{
+ "stage": "topic",
+ "title": "Street Fighter (2026 film)",
+ "article": "Street Fighter (2026 film)",
+ "source_url": "https://en.wikipedia.org/wiki/Street_Fighter_%282026_film%29",
+ "hook": "How did the Street Fighter 2026 movie’s box office gross measure against its production budget?",
+ "article_sha256": "fff27f7746c384892a703d45af8c51ff95f5c5aae342ef16269d776e51b2d047",
+ "det": {
+  "article_chars": 12652,
+  "body_chars": 12264,
+  "body_sentences": 94,
+  "hook_words": [
+   "against",
+   "box",
+   "budget",
+   "did",
+   "gross",
+   "measure",
+   "movie",
+   "office",
+   "production"
+  ],
+  "hook_sentences": 9,
+  "history_share": 0.03,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "It received mixed reviews and grossed $103 million worldwide against a production budget of $82 million.",
+   "Street Fighter grossed $59.6 million in the United States and Canada, and $43 million in other territories, for a worldwide total of $103 million.",
+   "In the United States and Canada, it was released alongside Whalefall, You Can See Everything, and Sense and Sensibility, and was projected to gross $25–35 million from 3,575 theaters in its opening weekend.",
+   "It made $13 million on its first day, and went on to debut to $31 million, topping the box office.",
+   "In its second weekend, the film earned $8.6 million (a drop of 72%), finishing in fourth place."
+  ],
+  "reason": "The article explicitly states the production budget was $82 million and provides the domestic, international, and total worldwide gross figures."
+ },
+ "pass": true
+}

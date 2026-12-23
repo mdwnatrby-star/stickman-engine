@@ -1,0 +1,42 @@
+{
+ "stage": "topic",
+ "title": "Grand Theft Auto",
+ "article": "Grand Theft Auto",
+ "source_url": "https://en.wikipedia.org/wiki/Grand_Theft_Auto",
+ "hook": "How does Grand Theft Auto combine open-world freedom with a structured criminal story?",
+ "article_sha256": "8894dc5d05594c275437d47c8b3e5da9bbe7de2d650aabf809165fd86e217c99",
+ "det": {
+  "article_chars": 47486,
+  "body_chars": 46298,
+  "body_sentences": 272,
+  "hook_words": [
+   "combine",
+   "criminal",
+   "freedom",
+   "open",
+   "story",
+   "structured",
+   "world"
+  ],
+  "hook_sentences": 63,
+  "history_share": 0.03,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "Gameplay in the Grand Theft Auto games focuses on an open world where the player can complete missions to progress an overall story, as well as engage in various side activities.",
+   "Each game centres on different protagonists who attempt to rise through the criminal underworld for various motives, with the antagonists typically being rival criminals, former allies-turned-enemies, or corrupt authority figures.",
+   "The player is given various missions by kingpins and major idols in the criminal underworld, which must be completed to progress through the storyline.",
+   "The Grand Theft Auto series belongs to a genre of free-roaming role-playing video games called open world games, and each instalment grants a large amount of freedom to the player.",
+   "Traditional action games are structured as a single-track series of levels with linear gameplay, but in Grand Theft Auto the player can choose the missions they want to undertake, and their relationships with various characters are changed based on these choices.",
+   "However, main story missions are, for the most part, linear and follow a scripted path."
+  ],
+  "reason": "The article details how the series integrates non-linear exploration and choice with linear, scripted missions focused on rising through the criminal ranks."
+ },
+ "pass": true
+}
