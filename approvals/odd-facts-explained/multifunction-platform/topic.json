@@ -1,0 +1,38 @@
+{
+ "stage": "topic",
+ "title": "Multifunction platform",
+ "article": "Multifunction platform",
+ "source_url": "https://en.wikipedia.org/wiki/Multifunction_platform",
+ "hook": "How can a single village engine power local machinery and produce its own fuel?",
+ "article_sha256": "94deb7d479b5568f62ab332473d0387a823cf8baf65ebe9c67cd1577e7f9a93a",
+ "det": {
+  "article_chars": 2466,
+  "body_chars": 2006,
+  "body_sentences": 16,
+  "hook_words": [
+   "engine",
+   "fuel",
+   "local",
+   "machinery",
+   "own",
+   "power",
+   "produce",
+   "single",
+   "village"
+  ],
+  "hook_sentences": 9,
+  "history_share": 0.19,
+  "pass": false,
+  "why": [
+   "article body under 3500 chars after dropping history/reference sections"
+  ]
+ },
+ "llm": {
+  "ran": false,
+  "pass": false,
+  "why": [
+   "det check failed first"
+  ]
+ },
+ "pass": false
+}

@@ -1,0 +1,40 @@
+{
+ "stage": "topic",
+ "title": "Blockula",
+ "article": "Blockula",
+ "source_url": "https://en.wikipedia.org/wiki/Blockula",
+ "hook": "How were witches and children said to travel to the mythical island of Blockula?",
+ "article_sha256": "8ab6968da07c0e9e492407b54b8dac761182b594e525db8cba920a6f9e8dfffd",
+ "det": {
+  "article_chars": 7127,
+  "body_chars": 6489,
+  "body_sentences": 28,
+  "hook_words": [
+   "children",
+   "island",
+   "mythical",
+   "said",
+   "travel",
+   "witches"
+  ],
+  "hook_sentences": 18,
+  "history_share": 0.09,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3.5-flash",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "Children would be convinced to perform the ride after being given \"a Shirt, a Coat and a Doublet, which was either Red or Blew\", and being asked if they wanted to attend a faraway feast; if they did not accept the invitation they would be forcibly brought along, regardless.",
+   "Blockula could only be reached by magical flight, wherein witches and the taken children would ride fence-posts, spits, beasts (such as horses or goats) or even the bodies of sleeping men; one example claims that when room was lacking, a spit would be placed into the back-side of a goat, to increase the riding area.",
+   "They unanimously confessed, that Blockula is situated in a delicate large Meadow, whereof you can see no end.",
+   "The place or House they met at, had before it a Gate painted with divers colours; through this Gate they went into a little Meadow distinct from the other, where the Beasts went, that they used to ride on :",
+   "But the Men whom they made use of in their Journey, stood in the House by the Gate in a slumbering Posture, sleeping against the Wall."
+  ],
+  "reason": "The text details how children were recruited or forced, the objects and creatures ridden via magical flight, and where the ridden beasts and men were placed upon arrival."
+ },
+ "pass": true
+}

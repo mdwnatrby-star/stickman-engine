@@ -1,0 +1,39 @@
+{
+ "stage": "topic",
+ "title": "Stampede",
+ "article": "Stampede",
+ "source_url": "https://en.wikipedia.org/wiki/Stampede",
+ "hook": "What causes a whole herd of animals to suddenly stampede?",
+ "article_sha256": "66e61e0d065c3c8825bccc2afe59e5308fec8cb9052efd538701236da2ddc063",
+ "det": {
+  "article_chars": 4343,
+  "body_chars": 4193,
+  "body_sentences": 26,
+  "hook_words": [
+   "animals",
+   "causes",
+   "herd",
+   "suddenly"
+  ],
+  "hook_sentences": 21,
+  "history_share": 0.03,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3.5-flash",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "A stampede () is a situation in which a group of large animals start suddenly running in the same direction, mainly because they are excited or frightened.",
+   "Cattle herds tended to be nervous, and any unusual occurrence, particularly a sudden or unexpected noise, could scare the cattle and kick off a stampede.",
+   "Things such as a gunshot, a lightning strike, a clap of thunder, someone jumping off a horse, a horse shaking itself, or even a tumbleweed being blown into the herd have been known to cause stampedes.",
+   "Animals who stampede, especially cattle, are less likely to do so after having eaten and watered, and if they are spread out in smaller groups to digest.",
+   "Those on watch at night avoid doing things which could startle the herd and even distance themselves before dismounting a horse or lighting a match.",
+   "Sometimes humans purposefully induce stampedes, such as some Native Americans who were reported to provoke American bison herds to stampede off a buffalo jump, harvesting the animals after they are killed or incapacitated by the fall."
+  ],
+  "reason": "The article explains step-by-step how animal nervousness, sudden environmental triggers, biological conditions, and deliberate human actions cause herds to stampede."
+ },
+ "pass": true
+}
