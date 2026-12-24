@@ -1,0 +1,39 @@
+{
+ "stage": "topic",
+ "title": "Washington, D.C.",
+ "article": "Washington, D.C.",
+ "source_url": "https://en.wikipedia.org/wiki/Washington%2C_D.C.",
+ "hook": "Why is the U.S. capital not part of any state?",
+ "article_sha256": "61528afd69c1a2dd4df9139dd7c1c930785df5c48a4d6a969b447e2d37325278",
+ "det": {
+  "article_chars": 82238,
+  "body_chars": 80686,
+  "body_sentences": 562,
+  "hook_words": [
+   "any",
+   "capital",
+   "part",
+   "state"
+  ],
+  "hook_sentences": 195,
+  "history_share": 0.02,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "The U.S. Constitution in 1789 permitted the creation of a federal district under exclusive jurisdiction of the U.S. Congress, which would become a constituent part of the Union that is not part of any state or territory.",
+   "The Pennsylvania Mutiny of 1783 emphasized the need for the national government to not rely on any state for its own security.",
+   "In Federalist No. 43, published on January 23, 1788, James Madison argued that the new federal government would need authority over a national capital to provide for its own maintenance and safety.",
+   "Article One, Section Eight of the Constitution permits the establishment of a \"District (not exceeding ten miles square) as may, by cession of particular states, and the acceptance of Congress, become the seat of the government of the United States\".",
+   "Congress passed the District of Columbia Organic Act of 1801, which officially organized the district and placed the entire territory under the exclusive control of the federal government.",
+   "After the Act's passage, citizens in the district were no longer considered residents of Maryland or Virginia, and their representation in Congress ended."
+  ],
+  "reason": "The article explains the constitutional provision for a federal district and the security concerns following the Pennsylvania Mutiny that necessitated independence from state control."
+ },
+ "pass": true
+}

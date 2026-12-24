@@ -3,28 +3,28 @@
  "title": "Non-exercise activity thermogenesis",
  "article": "Non-exercise activity thermogenesis",
  "source_url": "https://en.wikipedia.org/wiki/Non-exercise_activity_thermogenesis",
- "hook": "Why do some people burn significantly more energy than others without any formal exercise?",
+ "hook": "Why do some people burn hundreds of extra calories a day without exercising?",
  "article_sha256": "86aefda36677ff12987d35eea54b0905a9bc0b7acae6da9123f889829f7fb74d",
  "det": {
   "article_chars": 1628,
   "body_chars": 1523,
   "body_sentences": 11,
   "hook_words": [
-   "any",
    "burn",
-   "energy",
-   "formal",
-   "others",
+   "calories",
+   "day",
+   "exercising",
+   "extra",
+   "hundreds",
    "people",
-   "significantly",
    "without"
   ],
-  "hook_sentences": 5,
+  "hook_sentences": 1,
   "history_share": 0.06,
   "pass": false,
   "why": [
    "article body under 3500 chars after dropping history/reference sections",
-   "only 5 non-history sentences carry a hook keyword (need 6)"
+   "only 1 non-history sentences carry a hook keyword (need 6)"
   ]
  },
  "llm": {

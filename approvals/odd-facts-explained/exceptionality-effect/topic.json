@@ -1,0 +1,42 @@
+{
+ "stage": "topic",
+ "title": "Exceptionality effect",
+ "article": "Exceptionality effect",
+ "source_url": "https://en.wikipedia.org/wiki/Exceptionality_effect",
+ "hook": "Why do we feel more regret when a bad outcome follows an unusual choice?",
+ "article_sha256": "b399b553ef764fc93b53884a5aff4cfed1adc417bcd8667c01dca197c6b0e125",
+ "det": {
+  "article_chars": 3961,
+  "body_chars": 3739,
+  "body_sentences": 29,
+  "hook_words": [
+   "bad",
+   "choice",
+   "feel",
+   "follows",
+   "outcome",
+   "regret",
+   "unusual"
+  ],
+  "hook_sentences": 10,
+  "history_share": 0.06,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "The exceptionality effect is a psychological bias describing the tendency for individuals to experience stronger negative emotional responses, such as regret, self-blame, or perceived injustice, when negative outcomes result from exceptional (abnormal) behavior compared to routine (normal) behavior.",
+   "Norm Theory suggests that people compare reality to its alternatives, and exceptional events more readily evoke counterfactual thinking (imagining 'what could have been') than routine events.",
+   "Consequently, outcomes resulting from exceptional behavior are perceived as more avoidable, leading to stronger emotional responses such as regret or blame.",
+   "The exceptionality effect underscores the psychological importance of norm adherence in decision-making and judgment.",
+   "It aligns with theories of counterfactual thinking, which suggest that individuals evaluate outcomes relative to alternative possibilities.",
+   "Exceptional actions are perceived as more avoidable, which amplifies regret and emotional responses."
+  ],
+  "reason": "The article explains that abnormal choices trigger counterfactual thinking, which makes negative outcomes seem more avoidable and thus intensifies the feeling of regret."
+ },
+ "pass": true
+}
