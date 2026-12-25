@@ -104,3 +104,4 @@
 2026-12-24	Multifunction platform	STAGE 0/1 candidate dropped: article body under 3500 chars after dropping history/reference sections; det check failed first
 2026-12-24	Non-exercise activity thermogenesis	STAGE 0/1 candidate dropped: article body under 3500 chars after dropping history/reference sections; only 1 non-history sentences carry a hook keyword (need 6); det check failed first
 2026-12-25	Blockula	draw capacity: scenes not drawn: [8, 9] (draw stage budget 900s used up); per-provider errors are in those scene entries; video stays unpublished (see paint_report.json)
+2026-12-25	Exceptionality effect	draw capacity: scenes not drawn: [2, 3, 4, 5] (every provider refused or timed out); per-provider errors are in those scene entries; video stays unpublished (see paint_report.json)

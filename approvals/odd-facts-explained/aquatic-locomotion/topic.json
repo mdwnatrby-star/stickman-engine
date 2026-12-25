@@ -1,0 +1,41 @@
+{
+ "stage": "topic",
+ "title": "Aquatic locomotion",
+ "article": "Aquatic locomotion",
+ "source_url": "https://en.wikipedia.org/wiki/Aquatic_locomotion",
+ "hook": "How do animals use their bodies to move through water?",
+ "article_sha256": "848e3f66703c27f0569eb6225b2cb810cfa28f44f00bdbcb00331b5c2584d88c",
+ "det": {
+  "article_chars": 22132,
+  "body_chars": 21576,
+  "body_sentences": 168,
+  "hook_words": [
+   "animals",
+   "bodies",
+   "move",
+   "through",
+   "use",
+   "water"
+  ],
+  "hook_sentences": 95,
+  "history_share": 0.03,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "Many single-celled organisms including bacteria and ciliates use motile organelles, cilia or flagella, while others use pseudopodia, temporary projections of the cell body powered by the cytoskeletal protein actin.",
+   "Jet propulsion is a method of aquatic locomotion where animals fill a muscular cavity and squirt out water to propel them in the opposite direction of the squirting water.",
+   "Many fish swim through water by creating undulations with their bodies or oscillating their fins.",
+   "Cheloniidae (sea turtles) have forelimbs adapted into flippers of high-aspect-ratio wing shape, with which they propel themselves in a bird's propulsive mode, as if flying through the water.",
+   "They have evolved webbed feet and a mode of tailless aquatic propulsion that resembles a wide-spreading squat-jump, with their muscular hindlimbs flexing and then kicking rearwards together to push water and provide most of the propulsion, while the forelimbs are recruited for additional paddling when more agile maneuvers are needed.",
+   "Drag swimmers use a cyclic motion, pushing water back in a power stroke, and return their limbs forward in the return or recovery stroke."
+  ],
+  "reason": "The article explains several physical mechanisms for aquatic movement, ranging from microscopic organelles and body undulations to jet propulsion and specialized limb actions."
+ },
+ "pass": true
+}
