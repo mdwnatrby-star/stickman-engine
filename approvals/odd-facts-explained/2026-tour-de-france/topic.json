@@ -1,0 +1,40 @@
+{
+ "stage": "topic",
+ "title": "2026 Tour de France",
+ "article": "2026 Tour de France",
+ "source_url": "https://en.wikipedia.org/wiki/2026_Tour_de_France",
+ "hook": "What average speed made the 2026 Tour de France the fastest race in history?",
+ "article_sha256": "d718b84d650d0ae5ef54dc3b2a3869faa4906d72fa88334e5c2b9743ff88b538",
+ "det": {
+  "article_chars": 19218,
+  "body_chars": 18814,
+  "body_sentences": 152,
+  "hook_words": [
+   "average",
+   "fastest",
+   "history",
+   "race",
+   "speed"
+  ],
+  "hook_sentences": 32,
+  "history_share": 0.02,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "The race began with a stage in Barcelona, Spain, on 4 July, and finished with the final stage at the Champs-Élysées, Paris, on 26 July.",
+   "Tadej Pogačar of UAE Team Emirates XRG won the general classification for the fifth time, and the third year running.",
+   "His attack on stage 6, at the Col du Tourmalet in the Pyrenees, established a lead over his main rival Jonas Vingegaard of Visma–Lease a Bike.",
+   "Pogačar extended his lead with victories on three mountain stages: stage 10 in the Massif Central, stage 14 in Vosges, and stage 19 to Alpe d'Huez in the French Alps.",
+   "Pogačar's final margin of victory was almost six and a half minutes.",
+   "It was the fastest race on record, with Pogačar having an average speed of 43.227 kilometres per hour (26.860 mph) over the three weeks of racing."
+  ],
+  "reason": "The article explicitly states that the 2026 race was the fastest on record and provides the specific average speed achieved by the winner, Tadej Pogačar."
+ },
+ "pass": true
+}
