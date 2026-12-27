@@ -1,0 +1,36 @@
+{
+ "stage": "topic",
+ "title": "Weather vane",
+ "article": "Weather vane",
+ "source_url": "https://en.wikipedia.org/wiki/Weather_vane",
+ "hook": "How does a simple weather vane point itself directly into the wind?",
+ "article_sha256": "500a83321ef347d113ae133dcecda6e7ba631d0bc2ee7f8562319cd618b3f0cd",
+ "det": {
+  "article_chars": 8340,
+  "body_chars": 4201,
+  "body_sentences": 34,
+  "hook_words": [
+   "directly",
+   "itself",
+   "point",
+   "simple",
+   "wind"
+  ],
+  "hook_sentences": 13,
+  "history_share": 0.5,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3.5-flash",
+  "pass": false,
+  "why": [
+   "model says the article cannot answer the hook: The article states that the weather vane points into the wind, but it does not explain the physical or aerodynamic mechanism of how it turns itself.",
+   "only 0 verbatim quotes found in the article (need 5; 0 quotes were not verbatim)"
+  ],
+  "spine": [],
+  "reason": "The article states that the weather vane points into the wind, but it does not explain the physical or aerodynamic mechanism of how it turns itself."
+ },
+ "pass": false
+}

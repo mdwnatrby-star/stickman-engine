@@ -1,0 +1,42 @@
+{
+ "stage": "topic",
+ "title": "Armillary sphere",
+ "article": "Armillary sphere",
+ "source_url": "https://en.wikipedia.org/wiki/Armillary_sphere",
+ "hook": "What do the nested rings of an armillary sphere actually represent in the sky?",
+ "article_sha256": "1692cc159fa01155c63aa8f52b50f9bb042ea721e1bad3ae22c2616b91459ef9",
+ "det": {
+  "article_chars": 21131,
+  "body_chars": 20566,
+  "body_sentences": 128,
+  "hook_words": [
+   "actually",
+   "nested",
+   "represent",
+   "rings",
+   "sky"
+  ],
+  "hook_sentences": 31,
+  "history_share": 0.03,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "An armillary sphere (variations are known as spherical astrolabe, armilla, or armil) is a model of objects in the sky (on the celestial sphere), consisting of a spherical framework of rings, centered on Earth or the Sun, that represent lines of celestial coordinate system and other astronomically important features, such as the ecliptic.",
+   "The equinoctial A, which is divided into 360 degrees (beginning at its intersection with the ecliptic in Aries) for showing the sun's right ascension in degrees; and also into 24 hours, for showing its right ascension in time.",
+   "The ecliptic B, which is divided into 12 signs, and each sign into 30 degrees, and also into the months and days of the year, in such a manner that the degree or point of the ecliptic on which the sun appears, on any given day, stands over that day in the circle of months.",
+   "The tropic of Cancer C, touching the ecliptic at the beginning of Cancer in e, and the tropic of Capricorn D, touching the ecliptic at the beginning of Capricorn (constellation) in f; each circle 231⁄2 degrees from the equinoctial circle.",
+   "The Arctic Circle E, and the Antarctic Circle F, each circle 231⁄2 degrees from its respective pole at N and S.",
+   "The equinoctial colure G, passing through the north and south poles of the heavens at N and S, and through the equinoctial points in Aries and Libra, in the ecliptic.",
+   "The solstitial colure H, passing through the poles of the heavens, and through the solstitial points in Cancer and Capricorn, in the ecliptic.",
+   "The horizon is divided into 360 degrees all around its outermost edge, within which are the points of the compass, for showing the amplitude of the sun and the moon, both in degrees and points."
+  ],
+  "reason": "The article explicitly identifies what each component of the ring framework represents, including the equator, ecliptic, tropics, and polar circles."
+ },
+ "pass": true
+}
