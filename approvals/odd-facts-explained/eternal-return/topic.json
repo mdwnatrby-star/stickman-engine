@@ -1,0 +1,40 @@
+{
+ "stage": "topic",
+ "title": "Eternal return",
+ "article": "Eternal return",
+ "source_url": "https://en.wikipedia.org/wiki/Eternal_return",
+ "hook": "What if every moment of your life repeated in an infinite loop?",
+ "article_sha256": "e597af1825db5ee87585fe25646aa27071b5351801fdd295a5051591f45f197a",
+ "det": {
+  "article_chars": 16268,
+  "body_chars": 15498,
+  "body_sentences": 87,
+  "hook_words": [
+   "every",
+   "infinite",
+   "life",
+   "loop",
+   "moment",
+   "repeated"
+  ],
+  "hook_sentences": 27,
+  "history_share": 0.05,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3.5-flash",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "In philosophy, eternal return (or eternal recurrence) is the concept stating that time repeats itself in an infinite loop, and that exactly the same events will continue to occur in exactly the same way, over and over again, for eternity.",
+   "Instead, the emotional reaction to the thought experiment serves to reveal whether one is living life to the best.",
+   "According to Heidegger, the significant point is the burden imposed by the question of eternal recurrence, regardless of whether or not such a thing could possibly be true.",
+   "In one of his unpublished notes, Nietzsche writes: \"The question which thou wilt have to answer before every deed that thou doest: 'is this such a deed as I am prepared to perform an incalculable number of times?' is the best ballast.\"",
+   "According to Ouspensky, everyone is reborn again into the same life at the moment of their death, and many people will indeed continue to live the exact same lives for eternity, but it is also possible to break the cycle and enter into a new plane of existence."
+  ],
+  "reason": "The article explains the philosophical, psychological, and ethical implications of living one's life in an infinite loop step by step."
+ },
+ "pass": true
+}
