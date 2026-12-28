@@ -1,0 +1,45 @@
+{
+ "stage": "topic",
+ "title": "Hŭngsu Child",
+ "article": "Hŭngsu Child",
+ "source_url": "https://en.wikipedia.org/wiki/H%C5%ADngsu_Child",
+ "hook": "How did this ancient human skeleton survive in a region where soil usually dissolves bone?",
+ "article_sha256": "20df37ff5541ffbce5cbff960b0351a8671ef40bc3e47359c52e2edc3924862a",
+ "det": {
+  "article_chars": 8620,
+  "body_chars": 7961,
+  "body_sentences": 51,
+  "hook_words": [
+   "ancient",
+   "bone",
+   "did",
+   "dissolves",
+   "human",
+   "region",
+   "skeleton",
+   "soil",
+   "survive",
+   "usually"
+  ],
+  "hook_sentences": 19,
+  "history_share": 0.08,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "The Korean peninsula is characterized by acidic soil which can easily dissolve remains, so a discovery like this one was unexpected.",
+   "In 1983, while looking for limestone mines around Turubong cave in Cheongwon-gun (청원군), he discovered some hominid bones inside the cave that seemed to belong to two young children; one was missing its bones from the chest up, but the other skull—today known as Hŭngsu Child – was special because it was 60% intact.",
+   "The Turubong Cave Complex is one of the most important archaeological/paleontological sites of the Middle/Upper Pleistocene age in South Korea.",
+   "The cave complex was formed in a Paleocene limestone basement during the Lower Pleistocene.",
+   "At discovery, the bones were lying on limestone rock and the back of the skull was protruded.",
+   "The child was found outlying in a perfectly arranged position: a large flat limestone rock lied underneath 10 centimeters of fine soil, over which the child was placed, with his skull sticking out."
+  ],
+  "reason": "The article explains that the skeleton survived because it was protected within a limestone cave and rested directly on alkaline limestone rock, which prevented the region's acidic soil from dissolvin"
+ },
+ "pass": true
+}

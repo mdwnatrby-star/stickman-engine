@@ -1,0 +1,34 @@
+{
+ "stage": "topic",
+ "title": "Neatsville, Kentucky",
+ "article": "Neatsville, Kentucky",
+ "source_url": "https://en.wikipedia.org/wiki/Neatsville%2C_Kentucky",
+ "hook": "Why was the town of Neatsville forced to relocate twice?",
+ "article_sha256": "a938358465f66e17e478ffee768b345fa5d0a60d566915b6a1552ecf43c54c16",
+ "det": {
+  "article_chars": 2247,
+  "body_chars": 1426,
+  "body_sentences": 12,
+  "hook_words": [
+   "forced",
+   "relocate",
+   "town",
+   "twice",
+   "was"
+  ],
+  "hook_sentences": 7,
+  "history_share": 0.37,
+  "pass": false,
+  "why": [
+   "article body under 3500 chars after dropping history/reference sections"
+  ]
+ },
+ "llm": {
+  "ran": false,
+  "pass": false,
+  "why": [
+   "det check failed first"
+  ]
+ },
+ "pass": false
+}

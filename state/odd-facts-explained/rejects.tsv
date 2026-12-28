@@ -109,3 +109,6 @@
 2026-12-27	Aquatic locomotion	draw capacity: scenes not drawn: [9] (draw stage budget 900s used up); per-provider errors are in those scene entries; video stays unpublished (see paint_report.json)
 2026-12-27	Weather vane	STAGE 0/1 candidate dropped: model says the article cannot answer the hook: The article states that the weather vane points into the wind, but it does not explain the physical or aerodynamic mechanism of how it turns itself.; only 0 verbatim quotes found in the article (need 5; 
 2026-12-27	2026 Tour de France	draw capacity: scenes not drawn: [5, 8] (every provider refused or timed out); per-provider errors are in those scene entries; video stays unpublished (see paint_report.json)
+2026-12-28	Neatsville, Kentucky	STAGE 0/1 candidate dropped: article body under 3500 chars after dropping history/reference sections; det check failed first
+2026-12-28	Eternal return	draw capacity: scenes not drawn: [4, 5, 6, 7, 8, 9, 10, 11] (draw stage budget 900s used up); per-provider errors are in those scene entries; video stays unpublished (see paint_report.json)
+2026-12-28	Armillary sphere	draw capacity: scenes not drawn: [2, 5, 6, 7, 8, 9] (draw stage budget 900s used up); per-provider errors are in those scene entries; video stays unpublished (see paint_report.json)
