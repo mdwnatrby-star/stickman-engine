@@ -1,0 +1,42 @@
+{
+ "stage": "topic",
+ "title": "Creation myth",
+ "article": "Creation myth",
+ "source_url": "https://en.wikipedia.org/wiki/Creation_myth",
+ "hook": "How do creation myths establish a culture's identity and sense of place in the universe?",
+ "article_sha256": "69be10a4811a9e2e6118a68dade7024c6ab41675183b4f4b3fa1e18a7356c750",
+ "det": {
+  "article_chars": 17163,
+  "body_chars": 16749,
+  "body_sentences": 109,
+  "hook_words": [
+   "culture",
+   "establish",
+   "identity",
+   "myths",
+   "place",
+   "sense",
+   "universe"
+  ],
+  "hook_sentences": 58,
+  "history_share": 0.02,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "Creation myths address questions deeply meaningful to the society that shares them, revealing their central worldview and the framework for the self-identity of the culture and individual in a universal context.",
+   "Creation myths are of central importance for the valuation of the world, for the orientation of humans in the universe, and for the basic patterns of life and culture.",
+   "As cultures, we identify ourselves through the collective dreams we call creation myths, or cosmogonies.",
+   "Creation myths explain in metaphorical terms our sense of who we are in the context of the world, and in so doing they reveal our real priorities, as well as our real prejudices.",
+   "They provide the basis of a worldview that reaffirms and guides how people relate to the natural world, to any assumed spiritual world, and to each other.",
+   "Creation myths also help to orient human beings in the world, giving them a sense of their place in the world and the regard that they must have for humans and nature."
+  ],
+  "reason": "The article explains how creation myths serve as a framework for self-identity and provide a symbolic orientation for humans within the universe."
+ },
+ "pass": true
+}

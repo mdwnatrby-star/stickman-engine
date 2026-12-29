@@ -1,0 +1,41 @@
+{
+ "stage": "topic",
+ "title": "John Steinbeck",
+ "article": "John Steinbeck",
+ "source_url": "https://en.wikipedia.org/wiki/John_Steinbeck",
+ "hook": "Why do John Steinbeck's novels focus on the struggles of ordinary people?",
+ "article_sha256": "098e14448caffb16bbbaa068b1473f85d508b8d1c58a5dcc144f5995deba44ae",
+ "det": {
+  "article_chars": 44567,
+  "body_chars": 42342,
+  "body_sentences": 305,
+  "hook_words": [
+   "focus",
+   "novels",
+   "ordinary",
+   "people",
+   "struggles"
+  ],
+  "hook_sentences": 40,
+  "history_share": 0.05,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3.5-flash",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "He spent his summers working on nearby ranches including the Post Ranch in Big Sur.",
+   "He later labored with migrant workers on Spreckels sugar beet farms.",
+   "There he learned of the harsher aspects of the migrant life and the darker side of human nature, which supplied him with material expressed in Of Mice and Men.",
+   "Steinbeck began to write a series of \"California novels\" and Dust Bowl fiction, set among common people during the Great Depression.",
+   "In August 1936, the San Francisco News asked Steinbeck to personally interview multiple families in the impoverished Hoovervilles of the San Joaquin Valley.",
+   "As Steinbeck visited the slums that hugged the highways across the Central Valley, he was harrowed by what he saw.",
+   "In 1939, Steinbeck published The Grapes of Wrath based on his observations and experiences."
+  ],
+  "reason": "The text explains how Steinbeck's firsthand labor alongside migrant workers and his later journalistic interviews in impoverished Hoovervilles provided the harrowing observations and experiences that "
+ },
+ "pass": true
+}
