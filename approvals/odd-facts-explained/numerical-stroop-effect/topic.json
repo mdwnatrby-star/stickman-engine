@@ -1,0 +1,45 @@
+{
+ "stage": "topic",
+ "title": "Numerical Stroop effect",
+ "article": "Numerical Stroop effect",
+ "source_url": "https://en.wikipedia.org/wiki/Numerical_Stroop_effect",
+ "hook": "Why does your brain slow down when a smaller number is printed larger than a bigger one?",
+ "article_sha256": "d6e596e16fc2556cd18fc697ef05279ce74bc995f708c845dfcd4235bf0e5e93",
+ "det": {
+  "article_chars": 5409,
+  "body_chars": 5335,
+  "body_sentences": 33,
+  "hook_words": [
+   "bigger",
+   "brain",
+   "down",
+   "larger",
+   "number",
+   "one",
+   "printed",
+   "slow",
+   "smaller"
+  ],
+  "hook_sentences": 14,
+  "history_share": 0.01,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "The numerical Stroop effect, a concept rooted in cognitive psychology, refers to the interference that occurs when individuals are asked to compare numerical values or physical sizes of digits presented together.",
+   "The effect arises when there is a mismatch—or incongruity—between the numerical value and the physical size of the digits.",
+   "For example, comparing a physically larger \"3\" and a smaller \"5\" can result in slower reaction times, as the brain encounters conflicting information between size and value.",
+   "Both irrelevant size and irrelevant numerical values can interfere with task performance, indicating that numerical and physical size processing occur in parallel.",
+   "The numerical Stroop effect also highlights the automatic nature of number processing, which can persist even when participants are explicitly instructed to ignore one dimension (e.g., size).",
+   "In these studies the most consistent finding was the involvement of the parietal cortex, with increased activation for incongruent in comparison to congruent trials.",
+   "In addition, behavioral, physiological, and computational studies support the view, although not unanimously, that the conflict between congruent and incongruent conditions is observed up to the response level, and is dependent on the developmental stage of the participant."
+  ],
+  "reason": "The article explains that slow reaction times occur because the brain processes numerical value and physical size automatically and in parallel, creating interference and conflict at the response leve"
+ },
+ "pass": true
+}

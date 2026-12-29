@@ -1,0 +1,19 @@
+{
+ "ok": true,
+ "playlist": "History Short",
+ "tags": [
+  "creation myths",
+  "cultural identity",
+  "mircea eliade",
+  "charles long",
+  "david christian",
+  "origin stories",
+  "sacred narratives",
+  "ethnology",
+  "cosmology",
+  "cultural values"
+ ],
+ "title_ok": true,
+ "title_fix": "",
+ "model": "nvidia:nemotron-3-ultra"
+}
