@@ -1,0 +1,19 @@
+{
+ "ok": true,
+ "playlist": "Brains and Habits",
+ "tags": [
+  "numerical stroop",
+  "stroop effect",
+  "cognitive psychology",
+  "brain processing",
+  "eeg",
+  "fmri",
+  "parietal cortex",
+  "henik tzelgov",
+  "besner coltheart",
+  "incongruent numbers"
+ ],
+ "title_ok": true,
+ "title_fix": "",
+ "model": "nvidia:nemotron-3-ultra"
+}

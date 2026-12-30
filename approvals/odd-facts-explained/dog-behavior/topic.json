@@ -1,0 +1,38 @@
+{
+ "stage": "topic",
+ "title": "Dog behavior",
+ "article": "Dog behavior",
+ "source_url": "https://en.wikipedia.org/wiki/Dog_behavior",
+ "hook": "How do dogs understand and communicate with humans?",
+ "article_sha256": "cebea9c54dc8ea8a8a268cd4e133a71e1f8dc9655c5b0004420e73ecaec518ac",
+ "det": {
+  "article_chars": 49026,
+  "body_chars": 47501,
+  "body_sentences": 325,
+  "hook_words": [
+   "communicate",
+   "dogs",
+   "humans",
+   "understand"
+  ],
+  "hook_sentences": 239,
+  "history_share": 0.03,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3.5-flash",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "Dogs are able to read and react appropriately to human body language such as gesturing and pointing, and to understand human voice commands.",
+   "After undergoing training to solve a simple manipulation task, dogs that are faced with an insolvable version of the same problem look at the human, while socialized wolves do not.",
+   "These communication behaviors include eye gaze, facial expression, vocalization, body posture (including movements of bodies and limbs) and gustatory communication (scents, pheromones and taste).",
+   "Humans communicate with dogs by using vocalization, hand signals, and body posture.",
+   "Dogs can also learn to understand the communication of emotions with humans by reading human facial expressions."
+  ],
+  "reason": "The article explains how dogs and humans communicate through vocalizations, body posture, facial expressions, and eye contact."
+ },
+ "pass": true
+}
