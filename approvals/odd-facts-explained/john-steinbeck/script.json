@@ -1,0 +1,21 @@
+{
+ "stage": "script",
+ "pass": true,
+ "why": [],
+ "notes": [
+  "only 1 lines carry a hook keyword ['focus', 'novels', 'ordinary', 'people', 'struggles']"
+ ],
+ "publish_eligible": true,
+ "publish_blockers": [],
+ "checks": {
+  "unsupported_claims": 0,
+  "words": 168,
+  "profile": "long80",
+  "filler_lines": 0,
+  "lines_with_hook_words": 1,
+  "grounded_lines": 11,
+  "emergency": ""
+ },
+ "lines_sha256": "902da6579f17a18375f30752349d396ecff4d73574d6e5e883b6607219f06bc1",
+ "claims_sha256": "271cd6df3194809d0801e025a2bf343a92b30efbe18202673536eaa6f0b59d09"
+}

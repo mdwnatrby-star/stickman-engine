@@ -1,0 +1,19 @@
+{
+ "ok": true,
+ "playlist": "History Short",
+ "tags": [
+  "john steinbeck",
+  "american literature",
+  "nobel prize",
+  "grapes of wrath",
+  "of mice and men",
+  "salinas california",
+  "migrant workers",
+  "ed ricketts",
+  "pulitzer prize",
+  "literary legacy"
+ ],
+ "title_ok": true,
+ "title_fix": "",
+ "model": "nvidia:nemotron-3-ultra"
+}

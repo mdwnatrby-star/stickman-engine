@@ -1,0 +1,38 @@
+{
+ "stage": "topic",
+ "title": "Wildwood (film)",
+ "article": "Wildwood (film)",
+ "source_url": "https://en.wikipedia.org/wiki/Wildwood_%28film%29",
+ "hook": "What record does the film Wildwood hold for its total runtime?",
+ "article_sha256": "b8742a54a3bdf06a8c38edef4a48bf3d625b421da6c8e8f958fbe833fd37063b",
+ "det": {
+  "article_chars": 16796,
+  "body_chars": 16410,
+  "body_sentences": 115,
+  "hook_words": [
+   "hold",
+   "record",
+   "runtime",
+   "total"
+  ],
+  "hook_sentences": 6,
+  "history_share": 0.02,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3.5-flash",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "Wildwood is a 2026 American stop motion animated fantasy film directed by Travis Knight and written by Chris Butler.",
+   "It is based on the first novel of The Wildwood Chronicles trilogy written by Colin Meloy and illustrated by Carson Ellis.",
+   "Produced by Laika, the film stars Carey Mulligan, Peyton Elizabeth Lee, Jacob Tremblay, Richard E. Grant, Awkwafina, Amandla Stenberg, Tom Waits, Charlie Day, Blythe Danner, Arthur Knight, Angela Bassett, and Mahershala Ali.",
+   "Wildwood premiered at the BFI London Film Festival on October 11, 2026, and was released in the United States by Fathom Entertainment on October 23, 2026.",
+   "With a theatrical runtime of 132 minutes, it is the longest stop-motion-animated film by run-time and Laika's first film to receive a PG-13 rating."
+  ],
+  "reason": "The article explicitly states that Wildwood holds the record for being the longest stop-motion-animated film by run-time, with a theatrical duration of 132 minutes."
+ },
+ "pass": true
+}
