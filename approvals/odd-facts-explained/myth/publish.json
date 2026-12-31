@@ -1,0 +1,19 @@
+{
+ "ok": true,
+ "playlist": "History Short",
+ "tags": [
+  "myth",
+  "mythology",
+  "etymology",
+  "folklore",
+  "linguistics",
+  "anthropology",
+  "word origins",
+  "plato",
+  "history",
+  "sacred narratives"
+ ],
+ "title_ok": true,
+ "title_fix": "",
+ "model": "gemini:gemini-3.5-flash"
+}

@@ -1,0 +1,41 @@
+{
+ "stage": "topic",
+ "title": "Picture superiority effect",
+ "article": "Picture superiority effect",
+ "source_url": "https://en.wikipedia.org/wiki/Picture_superiority_effect",
+ "hook": "Why does your brain remember pictures much better than words?",
+ "article_sha256": "1e4dbd30a75eb91711b065e50cf92202463fd26a4bfe58d06326eaa8741bdfa6",
+ "det": {
+  "article_chars": 10982,
+  "body_chars": 8931,
+  "body_sentences": 59,
+  "hook_words": [
+   "better",
+   "brain",
+   "much",
+   "pictures",
+   "remember",
+   "words"
+  ],
+  "hook_sentences": 49,
+  "history_share": 0.19,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "The picture superiority effect refers to the phenomenon in which pictures and images are more likely to be remembered than words.",
+   "Picture stimuli have an advantage over word stimuli because they are dually encoded; they generate a verbal and image code, whereas word stimuli only generate a verbal code.",
+   "Pictures are likely to generate a verbal label, whereas words are not likely to generate image labels.",
+   "Pictures are perceptually more distinct from one another than words, thus increasing their chance for retrieval.",
+   "Pictures are also believed to assess meaning more directly than words.",
+   "More recent research in associative recognition shows support that semantic meaning of nameable pictures is activated faster than that of words, allowing for more meaningful associations between items depicted as pictures to be generated."
+  ],
+  "reason": "The article explains the effect through dual-coding theory, perceptual distinctiveness, and the speed of semantic activation for images."
+ },
+ "pass": true
+}

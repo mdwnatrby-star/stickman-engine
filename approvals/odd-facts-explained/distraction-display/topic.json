@@ -1,0 +1,43 @@
+{
+ "stage": "topic",
+ "title": "Distraction display",
+ "article": "Distraction display",
+ "source_url": "https://en.wikipedia.org/wiki/Distraction_display",
+ "hook": "How do animals use fake injuries to trick predators away from their young?",
+ "article_sha256": "655c528b24b2b964a67818a5a6da97618c92efede83322c3e5cf8d25b7eb5e2b",
+ "det": {
+  "article_chars": 13955,
+  "body_chars": 13595,
+  "body_sentences": 79,
+  "hook_words": [
+   "animals",
+   "away",
+   "fake",
+   "injuries",
+   "predators",
+   "trick",
+   "use",
+   "young"
+  ],
+  "hook_sentences": 49,
+  "history_share": 0.03,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "Distraction displays, also known as diversionary displays, or paratrepsis are anti-predator behaviors used to attract the attention of an enemy away from something, typically the nest or young, that is being protected by a parent.",
+   "Distraction displays frequently take the form of injury-feigning.",
+   "Injury-feigning, including broken-wing and impeded flight displays, is one of the more common forms of distraction, simulating a wing injury.",
+   "In broken-wing displays, birds that are at the nest walk away from it with wings quivering so as to appear as an easy target for a predator.",
+   "Such injury-feigning displays are particularly well known in nesting waders and plovers, but also have been documented in other species, including snowy owls, the alpine accentor, and the mourning dove.",
+   "Impeded flight displays additionally may suggest an injured wing, but through an airborne display."
+  ],
+  "reason": "The article explains the mechanism of distraction displays, specifically how injury-feigning like the broken-wing display lures predators away from vulnerable young."
+ },
+ "pass": true
+}
