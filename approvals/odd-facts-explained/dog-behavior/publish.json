@@ -1,0 +1,19 @@
+{
+ "ok": true,
+ "playlist": "Brains and Habits",
+ "tags": [
+  "dog cognition",
+  "dog communication",
+  "canine intelligence",
+  "human dog bond",
+  "dog empathy",
+  "domestication",
+  "animal behavior",
+  "border collie",
+  "dog science",
+  "evolution"
+ ],
+ "title_ok": true,
+ "title_fix": "How Dogs Understand Humans",
+ "model": "nvidia:nemotron-3-ultra"
+}

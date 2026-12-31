@@ -1,0 +1,40 @@
+{
+ "stage": "topic",
+ "title": "Myth",
+ "article": "Myth",
+ "source_url": "https://en.wikipedia.org/wiki/Myth",
+ "hook": "Why do scholars define a myth differently than a false belief?",
+ "article_sha256": "33969903607bc8f312b1bd73f71c6c601b1fc4866b58bcef5ab38a194754ef2e",
+ "det": {
+  "article_chars": 30337,
+  "body_chars": 27710,
+  "body_sentences": 170,
+  "hook_words": [
+   "belief",
+   "define",
+   "differently",
+   "false",
+   "scholars"
+  ],
+  "hook_sentences": 32,
+  "history_share": 0.09,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3.5-flash",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "In colloquial use, myth can also be used of a collectively held belief that has no basis in fact, or any false story.",
+   "This usage, which is often pejorative, arose from labelling the religious myths and beliefs of other cultures as incorrect, but it has spread to cover non-religious beliefs as well.",
+   "For scholars, this is different from the ordinary sense of the term myth, meaning a belief that is not true, as the veracity of a piece of folklore is entirely irrelevant to determining whether it constitutes a myth.",
+   "As commonly used by folklorists and academics in other relevant fields, such as anthropology, myth has no implication whether the narrative may be understood as true or otherwise.",
+   "Myth is a genre of folklore consisting primarily of narratives that play a fundamental role in a society.",
+   "Hence, some scholars may label all religious narratives as \"myths\" for practical reasons, such as to avoid depreciating any one tradition because cultures interpret each other differently relative to one another."
+  ],
+  "reason": "The article explicitly details why academics separate the concept of myth from factual truth to focus on its role in society without deprecating traditions."
+ },
+ "pass": true
+}

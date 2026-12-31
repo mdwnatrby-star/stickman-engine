@@ -113,3 +113,4 @@
 2026-12-28	Eternal return	draw capacity: scenes not drawn: [4, 5, 6, 7, 8, 9, 10, 11] (draw stage budget 900s used up); per-provider errors are in those scene entries; video stays unpublished (see paint_report.json)
 2026-12-28	Armillary sphere	draw capacity: scenes not drawn: [2, 5, 6, 7, 8, 9] (draw stage budget 900s used up); per-provider errors are in those scene entries; video stays unpublished (see paint_report.json)
 2026-12-29	Hŭngsu Child	draw capacity: scenes not drawn: [8, 9] (draw stage budget 900s used up); per-provider errors are in those scene entries; video stays unpublished (see paint_report.json)
+2026-12-31	Wildwood (film)	draw capacity: scenes not drawn: [6, 7, 8] (draw stage budget 900s used up); per-provider errors are in those scene entries; video stays unpublished (see paint_report.json)

@@ -1,0 +1,19 @@
+{
+ "stage": "script",
+ "pass": true,
+ "why": [],
+ "notes": [],
+ "publish_eligible": true,
+ "publish_blockers": [],
+ "checks": {
+  "unsupported_claims": 0,
+  "words": 165,
+  "profile": "long80",
+  "filler_lines": 0,
+  "lines_with_hook_words": 7,
+  "grounded_lines": 8,
+  "emergency": ""
+ },
+ "lines_sha256": "c73dbc165b0dd024cf136154522747b9e1a5963cc32d14f8cab21415b8498b6c",
+ "claims_sha256": "9f7d5e12ac568043a89f82403215e20110111e4afecea747636e746f76ebc4e6"
+}
