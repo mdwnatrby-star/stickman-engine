@@ -1,0 +1,19 @@
+{
+ "ok": true,
+ "playlist": "How It Works",
+ "tags": [
+  "hibernation",
+  "torpor",
+  "winter survival",
+  "animal adaptation",
+  "metabolism",
+  "fat storage",
+  "urine recycling",
+  "bone protection",
+  "muscle protection",
+  "space travel"
+ ],
+ "title_ok": true,
+ "title_fix": "",
+ "model": "nvidia:nemotron-3-ultra"
+}

@@ -1,0 +1,21 @@
+{
+ "stage": "script",
+ "pass": true,
+ "why": [],
+ "notes": [],
+ "publish_eligible": false,
+ "publish_blockers": [
+  "3 unsupported claims: Before winter, large mammals store body fat, while deep hibernators plunge their temperatures 32 degrees Celsius. | Arctic ground squirrels chill their abdomens to minus 2.9 degrees Celsius, keeping heads at 0 degrees. | Bears break that rule, cooling just 3 to 5 degrees Celsius, yet 2016 brown bear research proved hibernation."
+ ],
+ "checks": {
+  "unsupported_claims": 3,
+  "words": 176,
+  "profile": "long80",
+  "filler_lines": 0,
+  "lines_with_hook_words": 6,
+  "grounded_lines": 9,
+  "emergency": ""
+ },
+ "lines_sha256": "db98d1d31d8765d25c868fc451b233f138470b12694111065af134891de89a2f",
+ "claims_sha256": "eda4cb36bf3b96cf476ff419f81be4c545d66f35b0123a4b7008e3597c97bbd2"
+}

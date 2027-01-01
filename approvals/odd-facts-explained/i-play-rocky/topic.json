@@ -1,0 +1,42 @@
+{
+ "stage": "topic",
+ "title": "I Play Rocky",
+ "article": "I Play Rocky",
+ "source_url": "https://en.wikipedia.org/wiki/I_Play_Rocky",
+ "hook": "Why was Sylvester Stallone advised not to produce the movie about his life?",
+ "article_sha256": "d2f2bcae75a2e5e798647a737bade0eacddd8aee8328788116d74c00a7756b9b",
+ "det": {
+  "article_chars": 9722,
+  "body_chars": 9467,
+  "body_sentences": 62,
+  "hook_words": [
+   "advised",
+   "his",
+   "life",
+   "movie",
+   "produce",
+   "stallone",
+   "sylvester",
+   "was"
+  ],
+  "hook_sentences": 42,
+  "history_share": 0.03,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3.5-flash",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "I Play Rocky is a 2026 American biographical drama film directed by Peter Farrelly and written by Peter Gamble.",
+   "In the film, Sylvester Stallone (Ippolito) battles with studio executives to portray the title character of his self-written film, Rocky (1976).",
+   "Stallone was not involved in the film's production, claiming he had not been contacted: this was disputed by Farrelly, who claimed he advised Stallone against being named as a producer to avoid audience concerns about the film's factual accuracy.",
+   "However, director Peter Farrelly disputed this, saying he got Stallone's approval to make the film and  advised against Stallone being involved as a producer, believing that the actor’s association with the project could lead audiences to question whether he had influenced the story.",
+   "Although Stallone isn't involved in the film's production, he made a deal that allows him to earn a small percentage of the film's profits."
+  ],
+  "reason": "Director Peter Farrelly advised Stallone against serving as a producer to prevent audiences from questioning the film's factual accuracy and story objectivity."
+ },
+ "pass": true
+}

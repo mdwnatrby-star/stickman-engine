@@ -1,0 +1,42 @@
+{
+ "stage": "topic",
+ "title": "Theo the Pipe Smoker",
+ "article": "Theo the Pipe Smoker",
+ "source_url": "https://en.wikipedia.org/wiki/Theo_the_Pipe_Smoker",
+ "hook": "How does smoking a clay pipe leave a permanent mark on a person's teeth?",
+ "article_sha256": "2ba690802f706d49a2e846c11b9fd6997b4a44b933f609ef6af092d412b9207f",
+ "det": {
+  "article_chars": 22209,
+  "body_chars": 21276,
+  "body_sentences": 174,
+  "hook_words": [
+   "clay",
+   "leave",
+   "mark",
+   "permanent",
+   "person",
+   "smoking",
+   "teeth"
+  ],
+  "hook_sentences": 33,
+  "history_share": 0.04,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3-flash-preview",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "Apart from that, the aforementioned oval gaps on the left side of the dentition are remarkable, as they almost form a circular cross-section when the jaw is slightly opened.",
+   "Examinations with a scanning electron microscope showed fine scratch marks on the tooth surface, indicating a wear process caused by the ceramic mouthpiece of a clay pipe and the fine quartz grains contained therein.",
+   "Excavations in graveyards with well-documented information on the deceased show that excessive smoking of clay pipes, which could also be smoked while working without using the hands, was more common in socially weak and hardworking classes.",
+   "Since the clay mouthpiece was harder than the tooth enamel, it ground into the surrounding teeth over time.",
+   "This exposed the softer dentin and intensified the wear process.",
+   "Pipe holes develop after five to ten years of intensive smoking."
+  ],
+  "reason": "The text explains the mechanical wear process where hard ceramic mouthpieces and quartz grains grind through enamel into the dentin over years."
+ },
+ "pass": true
+}
