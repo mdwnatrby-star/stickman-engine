@@ -110,3 +110,5 @@ Numerical Stroop effect
 Wildwood (film)
 Dog behavior
 Myth
+Distraction display
+Picture superiority effect

@@ -1,0 +1,19 @@
+{
+ "ok": true,
+ "playlist": "Brains and Habits",
+ "tags": [
+  "picture superiority",
+  "dual coding",
+  "visual memory",
+  "memory retention",
+  "cognitive psychology",
+  "sensory semantic",
+  "alzheimer memory",
+  "visual learning",
+  "memory research",
+  "learning science"
+ ],
+ "title_ok": true,
+ "title_fix": "",
+ "model": "nvidia:nemotron-3-ultra"
+}

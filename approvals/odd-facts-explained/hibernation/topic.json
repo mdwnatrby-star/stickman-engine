@@ -1,0 +1,43 @@
+{
+ "stage": "topic",
+ "title": "Hibernation",
+ "article": "Hibernation",
+ "source_url": "https://en.wikipedia.org/wiki/Hibernation",
+ "hook": "How do animals survive for months without eating during the winter?",
+ "article_sha256": "ed63e94dc7f03709be49aeaeb66c57ad182c35770487d7a98c598ad2f2e05a58",
+ "det": {
+  "article_chars": 21645,
+  "body_chars": 20206,
+  "body_sentences": 130,
+  "hook_words": [
+   "animals",
+   "during",
+   "eating",
+   "months",
+   "survive",
+   "winter",
+   "without"
+  ],
+  "hook_sentences": 52,
+  "history_share": 0.07,
+  "pass": true,
+  "why": []
+ },
+ "llm": {
+  "ran": true,
+  "model": "gemini:gemini-3.5-flash",
+  "pass": true,
+  "why": [],
+  "spine": [
+   "Before entering hibernation, animals need to store enough energy to last through the duration of their dormant period, possibly as long as an entire winter.",
+   "Larger species become hyperphagic, eating a large amount of food and storing the energy in their bodies in the form of fat deposits.",
+   "Hibernation functions to conserve energy when sufficient food is not available.",
+   "To achieve this energy saving, an endothermic animal decreases its metabolic rate and thereby its body temperature.",
+   "They also do not eat or drink while hibernating, but live off their stored fat.",
+   "Hibernating bears are able to recycle their proteins and urine, allowing them to stop urinating for months and to avoid muscle atrophy.",
+   "They stay hydrated with the metabolic water that is produced in sufficient quantities to satisfy the water needs of the bear."
+  ],
+  "reason": "The article explains how animals build up fat reserves, reduce their metabolic rate, and recycle internal resources to survive without food."
+ },
+ "pass": true
+}
